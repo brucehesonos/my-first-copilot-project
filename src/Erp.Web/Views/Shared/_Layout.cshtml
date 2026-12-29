@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ERP</title>
+    <link rel="stylesheet" href="~/lib/tabler/css/tabler.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/tabler/icons/tabler-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#main">Skip to content</a>
+    <div class="page">
+        <aside class="navbar navbar-vertical navbar-expand-lg d-print-none" data-bs-theme="dark">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+                        aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                <div class="navbar-brand navbar-brand-autodark">
+                    <a asp-controller="Home" asp-action="Index"><i class="ti ti-building-factory-2 me-2" aria-hidden="true"></i>ERP</a>
+                </div>
+                <div class="collapse navbar-collapse" id="sidebar-menu">
+                    <partial name="_NavMenu" />
+                </div>
+            </div>
+        </aside>
+        <div class="page-wrapper">
+            <header class="navbar navbar-expand-md d-print-none">
+                <div class="container-xl">
+                    <div class="navbar-nav flex-row ms-auto">
+                        <partial name="_UserMenu" />
+                    </div>
+                </div>
+            </header>
+            <div class="page-body">
+                <main class="container-xl" id="main">
+                    <partial name="_Flash" />
+                    @RenderBody()
+                </main>
+            </div>
+            <footer class="footer footer-transparent d-print-none">
+                <div class="container-xl">
+                    <div class="text-secondary">&copy; 2026 ERP &middot; <a asp-controller="Home" asp-action="Privacy" class="link-secondary">Privacy</a></div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/tabler/js/tabler.min.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

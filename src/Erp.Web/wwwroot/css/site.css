@@ -1,0 +1,21 @@
+:root,
+[data-bs-theme=light] {
+  --tblr-primary: #206bc4;
+  --tblr-primary-rgb: 32, 107, 196;
+  --tblr-font-sans-serif: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tblr-body-font-size: .875rem;
+  --tblr-border-radius: 4px;
+}
+
+.user-name { max-width: 14rem; }
+.search-box { max-width: 24rem; }
+main .page-header { margin-bottom: 1.25rem !important; }
+
+.input-validation-error { border-color: var(--tblr-form-invalid-color, var(--tblr-danger)); }
+.input-validation-error:focus { box-shadow: 0 0 0 .25rem rgba(var(--tblr-danger-rgb), .25); }
+.form-check-input.input-validation-error { border-color: var(--tblr-danger); }
+span.field-validation-error,
+.invalid-feedback.field-validation-error { display: block; color: var(--tblr-danger); font-size: .875em; margin-top: .25rem; }
+.field-validation-valid:empty { display: none; }
+.validation-summary-errors ul { margin: 0; padding-left: 1.25rem; }
+.validation-summary-valid { display: none; }

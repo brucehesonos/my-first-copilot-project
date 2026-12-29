@@ -1,0 +1,101 @@
+using Erp.Infrastructure.Identity;
+using Erp.Infrastructure.Persistence;
+using Erp.Web.Security;
+using Erp.Web.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddDbContext<ErpDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("ErpDb"), s => s.MigrationsAssembly("Erp.Infrastructure")));
+
+builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(o =>
+    {
+        o.Password.RequiredLength = 10;
+        o.Password.RequireUppercase = true;
+        o.Password.RequireLowercase = true;
+        o.Password.RequireDigit = true;
+        o.Password.RequireNonAlphanumeric = false;
+        o.User.RequireUniqueEmail = true;
+        o.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-";
+        o.Lockout.AllowedForNewUsers = true;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<ErpDbContext>()
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<AppIdentityErrorDescriber>();
+
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Account/Login";
+    o.AccessDeniedPath = "/Account/AccessDenied";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+    o.ExpireTimeSpan = TimeSpan.FromHours(8);
+    o.SlidingExpiration = true;
+    // Forbidden requests keep their 403 status (also for POSTs); the status-code page renders Access Denied.
+    o.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
+
+builder.Services.AddScoped<IUserContext, UserContext>();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+using (var scope = app.Services.CreateScope())
+{
+    var sp = scope.ServiceProvider;
+    if (app.Environment.IsDevelopment())
+        await sp.GetRequiredService<ErpDbContext>().Database.MigrateAsync();
+    await IdentitySeeder.SeedAsync(sp.GetRequiredService<UserManager<ApplicationUser>>(),
+        sp.GetRequiredService<RoleManager<ApplicationRole>>(),
+        app.Configuration["Seed:AdminPassword"], sp.GetRequiredService<ILogger<Program>>());
+}
+
+app.UseHttpsRedirection();
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
+app.Use((ctx, next) =>
+{
+    if (ctx.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>() is not null)
+    {
+        ctx.Request.Method = HttpMethods.Get;
+        ctx.Request.ContentLength = null;
+        ctx.Request.Body = Stream.Null;
+    }
+    return next();
+});
+app.UseRouting();
+
+app.UseAuthentication();
+app.UseMiddleware<UserContextMiddleware>();
+app.UseAuthorization();
+
+app.MapStaticAssets().AllowAnonymous();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.Run();

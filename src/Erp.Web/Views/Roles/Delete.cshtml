@@ -1,0 +1,26 @@
+@model ApplicationRole
+@using Erp.Infrastructure.Identity
+@{ ViewData["Title"] = "Delete role"; }
+
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">Administration</div>
+            <h1 class="page-title">Delete role</h1>
+        </div>
+    </div>
+</div>
+
+<div class="card col-md-6 col-lg-5">
+    <div class="card-status-top bg-danger"></div>
+    <form method="post">
+        <div class="card-body">
+            <h2 class="card-title">Delete role '@Model.Name'?</h2>
+            <p class="text-secondary mb-0">This cannot be undone.</p>
+        </div>
+        <div class="card-footer text-end">
+            <a asp-action="Index" class="btn btn-link">Cancel</a>
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+    </form>
+</div>

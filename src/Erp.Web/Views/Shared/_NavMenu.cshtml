@@ -1,0 +1,35 @@
+@{
+    var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+    bool Is(string c) => string.Equals(c, controller, StringComparison.OrdinalIgnoreCase);
+    string Active(string c) => Is(c) ? "active" : "";
+    string? Current(string c) => Is(c) ? "page" : null;
+}
+<ul class="navbar-nav pt-lg-3" aria-label="Main">
+@if (User.Identity?.IsAuthenticated == true && !Ctx.MustChangePassword)
+{
+    <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index" aria-current="@Current("Home")">
+        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-home" aria-hidden="true"></i></span><span class="nav-link-title">Home</span></a></li>
+    @if (Ctx.Has(Permissions.MasterDataView))
+    {
+        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Master Data</div></li>
+        <li class="nav-item"><a class="nav-link @Active("Items")" asp-controller="Items" asp-action="Index" aria-current="@Current("Items")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-package" aria-hidden="true"></i></span><span class="nav-link-title">Items</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("ItemCategories")" asp-controller="ItemCategories" asp-action="Index" aria-current="@Current("ItemCategories")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-category" aria-hidden="true"></i></span><span class="nav-link-title">Item Categories</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("UnitsOfMeasure")" asp-controller="UnitsOfMeasure" asp-action="Index" aria-current="@Current("UnitsOfMeasure")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-ruler-measure" aria-hidden="true"></i></span><span class="nav-link-title">Units of Measure</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("Customers")" asp-controller="Customers" asp-action="Index" aria-current="@Current("Customers")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-users" aria-hidden="true"></i></span><span class="nav-link-title">Customers</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index" aria-current="@Current("Suppliers")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="nav-link-title">Suppliers</span></a></li>
+    }
+    @if (Ctx.Has(Permissions.SecurityManage))
+    {
+        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Administration</div></li>
+        <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index" aria-current="@Current("Users")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-user-cog" aria-hidden="true"></i></span><span class="nav-link-title">Users</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("Roles")" asp-controller="Roles" asp-action="Index" aria-current="@Current("Roles")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-shield-lock" aria-hidden="true"></i></span><span class="nav-link-title">Roles</span></a></li>
+    }
+}
+</ul>

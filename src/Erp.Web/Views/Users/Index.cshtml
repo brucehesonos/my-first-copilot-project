@@ -1,0 +1,65 @@
+@model UsersIndexViewModel
+@{ ViewData["Title"] = "Users"; }
+
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">Administration</div>
+            <h1 class="page-title">Users</h1>
+        </div>
+        <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New user</a></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="d-flex w-100 gap-2" role="search">
+            <div class="input-icon flex-grow-1 search-box">
+                <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
+                <input name="search" value="@Model.Search" class="form-control" placeholder="Search username, name or email" aria-label="Search username, name or email" />
+            </div>
+            <button class="btn">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a asp-action="Index" class="btn btn-link">Clear</a> }
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter table-hover text-nowrap">
+            <caption class="visually-hidden">Users</caption>
+            <thead><tr>
+                <th scope="col">Username</th><th scope="col">Full name</th><th scope="col">Email</th><th scope="col">Roles</th>
+                <th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col" class="w-1"><span class="visually-hidden">Actions</span></th>
+            </tr></thead>
+            <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr class="@(u.IsActive ? "" : "text-secondary")">
+                    <td><a asp-action="Edit" asp-route-id="@u.Id" class="fw-bold">@u.UserName</a></td>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td><partial name="_RoleChips" model="u.Roles" /></td>
+                    <td><partial name="_StatusBadges" model="u" /></td>
+                    <td>@if (u.LastSignInAt is { } t) { @t.ToLocalTime().ToString("yyyy-MM-dd HH:mm") } else { <span class="text-secondary">Never</span> }</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1" aria-hidden="true"></i>Edit</a>
+                        <a asp-action="ResetPassword" asp-route-id="@u.Id" class="btn btn-sm btn-ghost-secondary"><i class="ti ti-key me-1" aria-hidden="true"></i>Reset password</a>
+                        @if (u.IsLocked)
+                        {
+                            <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-ghost-warning"><i class="ti ti-lock-open me-1" aria-hidden="true"></i>Unlock</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Users.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-database-off" aria-hidden="true"></i></div>
+            <p class="empty-title">@(string.IsNullOrWhiteSpace(Model.Search) ? "No users found." : $"No users match '{Model.Search}'.")</p>
+        </div>
+    }
+    <partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.Search)" />
+</div>

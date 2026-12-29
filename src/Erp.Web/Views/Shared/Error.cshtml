@@ -1,0 +1,22 @@
+@model ErrorViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnv
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="empty">
+    <div class="empty-icon"><i class="ti ti-alert-triangle text-danger" aria-hidden="true"></i></div>
+    <h1 class="empty-title">Something went wrong</h1>
+    <p class="empty-subtitle text-secondary">An error occurred while processing your request.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+    }
+    @if (HostEnv.IsDevelopment())
+    {
+        <div class="alert alert-info text-start">
+            <strong>Development Mode.</strong> Swapping to the Production environment hides exception details from end users; the Development environment shouldn't be enabled for deployed applications.
+        </div>
+    }
+    <div class="empty-action"><a asp-controller="Home" asp-action="Index" class="btn btn-primary">Go to Home</a></div>
+</div>
