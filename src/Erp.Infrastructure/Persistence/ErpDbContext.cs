@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
 using Erp.Domain.Common;
 using Erp.Domain.MasterData;
+using Erp.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Erp.Infrastructure.Persistence;
@@ -10,7 +12,7 @@ public interface ICurrentUser
     string UserName { get; }
 }
 
-public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser currentUser) : DbContext(options)
+public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser currentUser) : IdentityDbContext<ApplicationUser, ApplicationRole, int>(options)
 {
     public DbSet<UnitOfMeasure> UnitsOfMeasure => Set<UnitOfMeasure>();
     public DbSet<ItemCategory> ItemCategories => Set<ItemCategory>();
@@ -20,6 +22,12 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<ApplicationUser>().Property(u => u.FullName).HasMaxLength(100);
+        modelBuilder.Entity<ApplicationUser>().Property(u => u.CreatedBy).HasMaxLength(100);
+        modelBuilder.Entity<ApplicationUser>().Property(u => u.UpdatedBy).HasMaxLength(100);
+        modelBuilder.Entity<ApplicationRole>().Property(r => r.Description).HasMaxLength(200);
+
         foreach (var type in modelBuilder.Model.GetEntityTypes().Select(t => t.ClrType).ToList())
         {
             if (!typeof(BaseEntity).IsAssignableFrom(type)) continue;

@@ -1,4 +1,6 @@
 using Erp.Domain.Common;
+using Erp.Domain.Security;
+using Erp.Web.Security;
 using Erp.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -17,6 +19,7 @@ public class CrudIndexViewModel
 }
 
 /// <summary>Generic CRUD for code/name master-data entities (search, paging, soft delete, concurrency).</summary>
+[HasPermission(Permissions.MasterDataView)]
 public abstract class MasterController<T>(ErpDbContext db) : Controller where T : MasterEntity, new()
 {
     private const int PageSize = 20;
@@ -59,13 +62,14 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         });
     }
 
+    [HasPermission(Permissions.MasterDataManage)]
     public async Task<IActionResult> Create()
     {
         await PrepareForm("Create");
         return View("~/Views/Shared/Crud/Form.cshtml", new T());
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, HasPermission(Permissions.MasterDataManage)]
     public async Task<IActionResult> Create(IFormCollection _)
     {
         var entity = new T();
@@ -79,6 +83,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         return View("~/Views/Shared/Crud/Form.cshtml", entity);
     }
 
+    [HasPermission(Permissions.MasterDataManage)]
     public async Task<IActionResult> Edit(int id)
     {
         var entity = await db.Set<T>().FindAsync(id);
@@ -87,7 +92,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         return View("~/Views/Shared/Crud/Form.cshtml", entity);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, HasPermission(Permissions.MasterDataManage)]
     public async Task<IActionResult> Edit(int id, IFormCollection form)
     {
         var entity = await db.Set<T>().FindAsync(id);
@@ -104,6 +109,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         return View("~/Views/Shared/Crud/Form.cshtml", entity);
     }
 
+    [HasPermission(Permissions.MasterDataManage)]
     public async Task<IActionResult> Delete(int id)
     {
         var entity = await Query().FirstOrDefaultAsync(e => e.Id == id);
@@ -113,7 +119,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         return View("~/Views/Shared/Crud/Delete.cshtml", entity);
     }
 
-    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken, HasPermission(Permissions.MasterDataManage)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var entity = await db.Set<T>().FindAsync(id);

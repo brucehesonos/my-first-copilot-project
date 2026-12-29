@@ -1,0 +1,6 @@
+@model IEnumerable<string>
+@foreach (var r in Model)
+{
+    <span class="badge @(r == Permissions.AdministratorRole ? "text-bg-dark" : "text-bg-primary") me-1">@r</span>
+}
+@if (!Model.Any()) { <span class="text-muted">None</span> }

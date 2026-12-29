@@ -1,0 +1,16 @@
+@{ ViewData["Title"] = "Access denied"; }
+
+<h1 class="h3">Access denied</h1>
+<div class="alert alert-warning">
+    You do not have permission to view this page.<br />
+    Ask an administrator to grant you access.
+</div>
+<div class="d-flex gap-2">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Go to Home</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button class="btn btn-outline-secondary">Sign out</button>
+        </form>
+    }
+</div>

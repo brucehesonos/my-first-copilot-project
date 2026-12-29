@@ -1,0 +1,4 @@
+@model UserListItem
+@if (Model.IsActive) { <span class="badge text-bg-success">Active</span> } else { <span class="badge text-bg-secondary">Inactive</span> }
+@if (Model.IsLocked) { <span class="badge text-bg-warning" title="Locked until @Model.LockoutEnd!.Value.ToLocalTime():yyyy-MM-dd HH:mm">Locked until @Model.LockoutEnd!.Value.ToLocalTime().ToString("HH:mm")</span> }
+@if (Model.MustChangePassword) { <span class="badge text-bg-info">Must change password</span> }

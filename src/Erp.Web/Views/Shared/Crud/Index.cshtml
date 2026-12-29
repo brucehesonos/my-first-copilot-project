@@ -10,16 +10,17 @@
     var props = Model.EntityType.GetProperties()
         .Where(p => !typeof(BaseEntity).IsAssignableFrom(p.PropertyType) && p.PropertyType != typeof(byte[])
                     && p.GetCustomAttribute<ScaffoldColumnAttribute>()?.Scaffold != false).ToList();
+    var canManage = Ctx.Has(Permissions.MasterDataManage);
     string Label(PropertyInfo p) => p.GetCustomAttribute<DisplayAttribute>()?.Name ?? p.Name;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">@ViewData["Title"]</h1>
-    <a asp-action="Create" class="btn btn-primary">New</a>
+    @if (canManage) { <a asp-action="Create" class="btn btn-primary">New</a> }
 </div>
 
-@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
-@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+<partial name="_Flash" />
+@if (!canManage) { <p class="text-muted small">You have read-only access.</p> }
 
 <form method="get" class="row g-2 mb-3">
     <div class="col-auto"><input name="search" value="@Model.Search" class="form-control" placeholder="Search code or name" /></div>
@@ -30,7 +31,7 @@
 <table class="table table-striped table-sm align-middle">
     <thead><tr>
         @foreach (var p in props) { <th>@Label(p)</th> }
-        <th></th>
+        @if (canManage) { <th></th> }
     </tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
@@ -49,13 +50,16 @@
                 else { @value }
                 </td>
             }
-            <td class="text-end text-nowrap">
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
+            @if (canManage)
+            {
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            }
         </tr>
     }
-    @if (Model.Items.Count == 0) { <tr><td colspan="@(props.Count + 1)" class="text-muted">No records.</td></tr> }
+    @if (Model.Items.Count == 0) { <tr><td colspan="@(props.Count + (canManage ? 1 : 0))" class="text-muted">No records.</td></tr> }
     </tbody>
 </table>
 </div>
