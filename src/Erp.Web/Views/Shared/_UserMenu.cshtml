@@ -1,0 +1,19 @@
+@if (User.Identity?.IsAuthenticated == true && Ctx.IsLoaded)
+{
+    <div class="nav-item dropdown">
+        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="User menu" aria-haspopup="true">
+            <span class="avatar avatar-sm">@(string.IsNullOrEmpty(Ctx.FullName) ? "?" : Ctx.FullName.Substring(0, 1).ToUpperInvariant())</span>
+            <div class="ps-2 d-none d-xl-block"><div class="text-truncate user-name">@Ctx.FullName</div></div>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            @if (!Ctx.MustChangePassword)
+            {
+                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="ti ti-key me-2" aria-hidden="true"></i>Change password</a>
+                <div class="dropdown-divider"></div>
+            }
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button class="dropdown-item"><i class="ti ti-logout me-2" aria-hidden="true"></i>Sign out</button>
+            </form>
+        </div>
+    </div>
+}

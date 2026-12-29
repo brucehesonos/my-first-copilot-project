@@ -1,4 +1,6 @@
 @model UserListItem
-@if (Model.IsActive) { <span class="badge text-bg-success">Active</span> } else { <span class="badge text-bg-secondary">Inactive</span> }
-@if (Model.IsLocked) { <span class="badge text-bg-warning" title="Locked until @Model.LockoutEnd!.Value.ToLocalTime():yyyy-MM-dd HH:mm">Locked until @Model.LockoutEnd!.Value.ToLocalTime().ToString("HH:mm")</span> }
-@if (Model.MustChangePassword) { <span class="badge text-bg-info">Must change password</span> }
+<div class="d-flex flex-wrap gap-1">
+    @if (Model.IsActive) { <span class="badge bg-success-lt">Active</span> } else { <span class="badge bg-secondary-lt">Inactive</span> }
+    @if (Model.IsLocked) { <span class="badge bg-warning-lt" title="Locked until @Model.LockoutEnd!.Value.ToLocalTime():yyyy-MM-dd HH:mm"><i class="ti ti-lock me-1" aria-hidden="true"></i>Locked until @Model.LockoutEnd!.Value.ToLocalTime().ToString("HH:mm")</span> }
+    @if (Model.MustChangePassword) { <span class="badge bg-info-lt">Must change password</span> }
+</div>

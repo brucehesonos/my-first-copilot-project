@@ -1,8 +1,44 @@
-﻿@{
+@{
     ViewData["Title"] = "Home Page";
+    var shortcuts = new List<(string Controller, string Label, string Icon)>();
+    if (Ctx.Has(Permissions.MasterDataView))
+    {
+        shortcuts.Add(("Items", "Items", "ti-package"));
+        shortcuts.Add(("ItemCategories", "Item Categories", "ti-category"));
+        shortcuts.Add(("UnitsOfMeasure", "Units of Measure", "ti-ruler-measure"));
+        shortcuts.Add(("Customers", "Customers", "ti-users"));
+        shortcuts.Add(("Suppliers", "Suppliers", "ti-truck"));
+    }
+    if (Ctx.Has(Permissions.SecurityManage))
+    {
+        shortcuts.Add(("Users", "Users", "ti-user-cog"));
+        shortcuts.Add(("Roles", "Roles", "ti-shield-lock"));
+    }
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><h1 class="page-title">Home</h1></div>
+    </div>
 </div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="card-title">Welcome@(string.IsNullOrEmpty(Ctx.FullName) ? "" : ", " + Ctx.FullName)</h2>
+        <p class="text-secondary mb-0">Use the menu on the left to open a module.</p>
+    </div>
+</div>
+
+@if (shortcuts.Count > 0)
+{
+    <div class="row row-cards">
+        @foreach (var s in shortcuts)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <a asp-controller="@s.Controller" asp-action="Index" class="card card-link">
+                    <div class="card-body d-flex align-items-center"><i class="ti @s.Icon fs-2 me-3 text-primary" aria-hidden="true"></i>@s.Label</div>
+                </a>
+            </div>
+        }
+    </div>
+}

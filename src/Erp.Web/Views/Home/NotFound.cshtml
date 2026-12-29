@@ -1,5 +1,8 @@
 @{ ViewData["Title"] = "Not found"; }
 
-<h1 class="h3">Page not found</h1>
-<p>The page you requested does not exist.</p>
-<a asp-controller="Home" asp-action="Index" class="btn btn-primary">Go to Home</a>
+<div class="empty">
+    <div class="empty-icon"><i class="ti ti-error-404" aria-hidden="true"></i></div>
+    <h1 class="empty-title">Page not found</h1>
+    <p class="empty-subtitle text-secondary">The page you requested does not exist.</p>
+    <div class="empty-action"><a asp-controller="Home" asp-action="Index" class="btn btn-primary">Go to Home</a></div>
+</div>

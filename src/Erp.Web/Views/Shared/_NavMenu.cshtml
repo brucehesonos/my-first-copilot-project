@@ -1,50 +1,35 @@
-<ul class="navbar-nav flex-grow-1" aria-label="Main">
+@{
+    var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+    bool Is(string c) => string.Equals(c, controller, StringComparison.OrdinalIgnoreCase);
+    string Active(string c) => Is(c) ? "active" : "";
+    string? Current(string c) => Is(c) ? "page" : null;
+}
+<ul class="navbar-nav pt-lg-3" aria-label="Main">
 @if (User.Identity?.IsAuthenticated == true && !Ctx.MustChangePassword)
 {
-        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a></li>
-        @if (Ctx.Has(Permissions.MasterDataView))
-        {
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" aria-expanded="false" data-bs-toggle="dropdown">Master Data</a>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" asp-controller="Items" asp-action="Index">Items</a></li>
-                    <li><a class="dropdown-item" asp-controller="ItemCategories" asp-action="Index">Item Categories</a></li>
-                    <li><a class="dropdown-item" asp-controller="UnitsOfMeasure" asp-action="Index">Units of Measure</a></li>
-                    <li><a class="dropdown-item" asp-controller="Customers" asp-action="Index">Customers</a></li>
-                    <li><a class="dropdown-item" asp-controller="Suppliers" asp-action="Index">Suppliers</a></li>
-                </ul>
-            </li>
-        }
-        @if (Ctx.Has(Permissions.SecurityManage))
-        {
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" aria-expanded="false" data-bs-toggle="dropdown">Administration</a>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" asp-controller="Users" asp-action="Index">Users</a></li>
-                    <li><a class="dropdown-item" asp-controller="Roles" asp-action="Index">Roles</a></li>
-                </ul>
-            </li>
-        }
+    <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index" aria-current="@Current("Home")">
+        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-home" aria-hidden="true"></i></span><span class="nav-link-title">Home</span></a></li>
+    @if (Ctx.Has(Permissions.MasterDataView))
+    {
+        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Master Data</div></li>
+        <li class="nav-item"><a class="nav-link @Active("Items")" asp-controller="Items" asp-action="Index" aria-current="@Current("Items")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-package" aria-hidden="true"></i></span><span class="nav-link-title">Items</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("ItemCategories")" asp-controller="ItemCategories" asp-action="Index" aria-current="@Current("ItemCategories")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-category" aria-hidden="true"></i></span><span class="nav-link-title">Item Categories</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("UnitsOfMeasure")" asp-controller="UnitsOfMeasure" asp-action="Index" aria-current="@Current("UnitsOfMeasure")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-ruler-measure" aria-hidden="true"></i></span><span class="nav-link-title">Units of Measure</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("Customers")" asp-controller="Customers" asp-action="Index" aria-current="@Current("Customers")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-users" aria-hidden="true"></i></span><span class="nav-link-title">Customers</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index" aria-current="@Current("Suppliers")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="nav-link-title">Suppliers</span></a></li>
+    }
+    @if (Ctx.Has(Permissions.SecurityManage))
+    {
+        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Administration</div></li>
+        <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index" aria-current="@Current("Users")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-user-cog" aria-hidden="true"></i></span><span class="nav-link-title">Users</span></a></li>
+        <li class="nav-item"><a class="nav-link @Active("Roles")" asp-controller="Roles" asp-action="Index" aria-current="@Current("Roles")">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-shield-lock" aria-hidden="true"></i></span><span class="nav-link-title">Roles</span></a></li>
+    }
 }
 </ul>
-@if (User.Identity?.IsAuthenticated == true && Ctx.IsLoaded)
-{
-    <ul class="navbar-nav ms-auto">
-        <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle text-dark text-truncate" style="max-width: 14rem" href="#" role="button" aria-label="User menu"
-               aria-haspopup="true" aria-expanded="false" data-bs-toggle="dropdown">@Ctx.FullName</a>
-            <ul class="dropdown-menu dropdown-menu-end">
-                @if (!Ctx.MustChangePassword)
-                {
-                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a></li>
-                    <li><hr class="dropdown-divider" /></li>
-                }
-                <li>
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="px-3">
-                        <button class="dropdown-item px-0">Sign out</button>
-                    </form>
-                </li>
-            </ul>
-        </li>
-    </ul>
-}

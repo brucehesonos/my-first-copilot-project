@@ -6,26 +6,32 @@
     var dis = Model.ReadOnly ? "disabled" : null;
 }
 <fieldset class="mb-3">
-    <legend class="form-label fs-6">Permissions</legend>
-    <table class="table table-sm w-auto align-middle text-center" data-permission-matrix>
-        <thead><tr><th scope="col" class="text-start">Module</th><th scope="col">View</th><th scope="col">Manage</th></tr></thead>
-        <tbody>
-        @foreach (var m in Permissions.Modules)
-        {
-            <tr>
-                <th scope="row" class="text-start fw-normal">@(m.Module == "Security" ? "Security (users & roles)" : m.Label)</th>
-                <td>
-                    @if (m.HasView)
-                    {
-                        <input type="checkbox" class="form-check-input" name="Permissions" value="@(m.Module).View" checked="@selected.Contains(m.Module + ".View")" disabled="@(dis != null)" aria-label="@m.Label View" data-view />
-                    }
-                    else { <span class="text-muted">-</span> }
-                </td>
-                <td><input type="checkbox" class="form-check-input" name="Permissions" value="@(m.Module).Manage" checked="@selected.Contains(m.Module + ".Manage")" disabled="@(dis != null)" aria-label="@m.Label Manage" data-manage /></td>
-            </tr>
-        }
-        </tbody>
-    </table>
-    <div class="form-text">Manage includes View: ticking Manage also ticks View.</div>
-    <div class="form-text">Purchasing, Sales, Inventory and Finance screens are not available yet; permissions can be configured ahead of time.</div>
+    <legend class="form-label">Permissions</legend>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table text-center" data-permission-matrix>
+                <thead><tr><th scope="col" class="text-start">Module</th><th scope="col">View</th><th scope="col">Manage</th></tr></thead>
+                <tbody>
+                @foreach (var m in Permissions.Modules)
+                {
+                    <tr>
+                        <th scope="row" class="text-start fw-normal">@(m.Module == "Security" ? "Security (users & roles)" : m.Label)</th>
+                        <td>
+                            @if (m.HasView)
+                            {
+                                <input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).View" checked="@selected.Contains(m.Module + ".View")" disabled="@(dis != null)" aria-label="@m.Label View" data-view />
+                            }
+                            else { <span class="text-secondary">-</span> }
+                        </td>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).Manage" checked="@selected.Contains(m.Module + ".Manage")" disabled="@(dis != null)" aria-label="@m.Label Manage" data-manage /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-secondary small">
+            <div class="form-hint">Manage includes View: ticking Manage also ticks View.</div>
+            <div class="form-hint">Purchasing, Sales, Inventory and Finance screens are not available yet; permissions can be configured ahead of time.</div>
+        </div>
+    </div>
 </fieldset>

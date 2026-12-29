@@ -4,32 +4,46 @@
     ViewData["Title"] = Model.IsSystem ? "Role: " + Model.Name : isEdit ? "Edit role: " + Model.Name : "New role";
 }
 
-<h1 class="h3">@ViewData["Title"]</h1>
-@if (Model.IsSystem) { <div class="alert alert-info col-lg-8">System role. It cannot be changed or deleted.</div> }
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">Administration</div>
+            <h1 class="page-title">@ViewData["Title"]</h1>
+        </div>
+    </div>
+</div>
+@if (Model.IsSystem) { <div class="alert alert-info col-lg-8"><i class="ti ti-info-circle me-2" aria-hidden="true"></i>System role. It cannot be changed or deleted.</div> }
 
 <form method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">Name *</label>
-        <input asp-for="Name" class="form-control" autofocus="@(!isEdit)" readonly="@isEdit" disabled="@Model.IsSystem" />
-        <span asp-validation-for="Name" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label">Description</label>
-        <input asp-for="Description" class="form-control" disabled="@Model.IsSystem" />
-        <div class="form-text">Shown on the Roles and Users pages.</div>
-        <span asp-validation-for="Description" class="text-danger"></span>
+    <div class="card mb-3">
+        <div class="card-header"><h2 class="card-title">Details</h2></div>
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label required">Name</label>
+                <input asp-for="Name" class="form-control" autofocus="@(!isEdit)" readonly="@isEdit" disabled="@Model.IsSystem" />
+                <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-0">
+                <label asp-for="Description" class="form-label">Description</label>
+                <input asp-for="Description" class="form-control" disabled="@Model.IsSystem" />
+                <div class="form-hint">Shown on the Roles and Users pages.</div>
+                <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
+            </div>
+        </div>
     </div>
     <partial name="_PermissionMatrix" model="(Model.Permissions.AsEnumerable(), Model.IsSystem)" />
-    @if (Model.IsSystem)
-    {
-        <a asp-action="Index" class="btn btn-primary">Back</a>
-    }
-    else
-    {
-        <button class="btn btn-primary">Save</button>
-        <a asp-action="Index" class="btn btn-link">Cancel</a>
-    }
+    <div class="text-end">
+        @if (Model.IsSystem)
+        {
+            <a asp-action="Index" class="btn btn-primary">Back</a>
+        }
+        else
+        {
+            <a asp-action="Index" class="btn btn-link">Cancel</a>
+            <button class="btn btn-primary">Save</button>
+        }
+    </div>
 </form>
 
 @section Scripts {

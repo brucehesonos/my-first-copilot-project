@@ -6,43 +6,54 @@
         .Where(p => p.ShowForEdit && !typeof(BaseEntity).IsAssignableFrom(p.ModelType)).ToList();
 }
 
-<h1 class="h3">@ViewData["Title"]</h1>
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">Master Data</div>
+            <h1 class="page-title">@ViewData["Title"]</h1>
+        </div>
+    </div>
+</div>
 
-<form method="post" class="col-md-6">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    @if (Model.RowVersion is not null)
-    {
-        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
-    }
-    @foreach (var p in props)
-    {
-        var name = p.PropertyName!;
-        <div class="mb-3">
-            @if (p.ModelType == typeof(bool))
-            {
-                <div class="form-check">
-                    @Html.CheckBox(name, (bool)(p.PropertyGetter!(Model) ?? false), new { @class = "form-check-input" })
-                    <label class="form-check-label" for="@name">@p.GetDisplayName()</label>
-                </div>
-            }
-            else
-            {
-                <label class="form-label" for="@name">@p.GetDisplayName()</label>
-                @if (lookups is not null && lookups.TryGetValue(name, out var opts))
+<form method="post" class="card col-md-8 col-lg-6">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        @if (Model.RowVersion is not null)
+        {
+            <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+        }
+        @foreach (var p in props)
+        {
+            var name = p.PropertyName!;
+            <div class="mb-3">
+                @if (p.ModelType == typeof(bool))
                 {
-                    @Html.DropDownList(name, opts.Select(o => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(o.Text, o.Value, o.Value == p.PropertyGetter!(Model)?.ToString())),
-                        "-- Select --", new { @class = "form-select" })
+                    <label class="form-check form-switch">
+                        @Html.CheckBox(name, (bool)(p.PropertyGetter!(Model) ?? false), new { @class = "form-check-input" })
+                        <span class="form-check-label">@p.GetDisplayName()</span>
+                    </label>
                 }
                 else
                 {
-                    @Html.Editor(name, new { htmlAttributes = new { @class = "form-control" } })
+                    <label class="form-label" for="@name">@p.GetDisplayName()</label>
+                    @if (lookups is not null && lookups.TryGetValue(name, out var opts))
+                    {
+                        @Html.DropDownList(name, opts.Select(o => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(o.Text, o.Value, o.Value == p.PropertyGetter!(Model)?.ToString())),
+                            "-- Select --", new { @class = "form-select" })
+                    }
+                    else
+                    {
+                        @Html.Editor(name, new { htmlAttributes = new { @class = "form-control" } })
+                    }
                 }
-            }
-            @Html.ValidationMessage(name, "", new { @class = "text-danger" })
-        </div>
-    }
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-action="Index" class="btn btn-link">Cancel</a>
+                @Html.ValidationMessage(name, "", new { @class = "invalid-feedback d-block" })
+            </div>
+        }
+    </div>
+    <div class="card-footer text-end">
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
 </form>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
