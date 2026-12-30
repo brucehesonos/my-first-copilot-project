@@ -214,3 +214,9 @@ Requisition â”€â–º (approve) â”€â–º Purchase order â”€â�
 3. **Test engineer** â€“ `03-test-report.md` covering AC-1â€¦AC-25, including concurrency.
 4. I review, commit and open the PR.
 
+
+### Raised by UI design review – confirmed by owner (v1.1)
+| # | Decision |
+|---|---|
+| Q15 | All 25 open questions in `02-ui-design.md` (section 21) are accepted as the designer proposed, including: approval above 10,000 needs `Purchasing.Approve` plus Administrator/Finance role (configurable role list; also expense invoices); partial invoicing of a receipt is allowed. |
+
