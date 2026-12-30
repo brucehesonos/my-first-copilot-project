@@ -1,3 +1,4 @@
+@inject Erp.Web.Services.InventoryAlertService Alerts
 @{
     var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
     bool Is(string c) => string.Equals(c, controller, StringComparison.OrdinalIgnoreCase);
@@ -22,6 +23,25 @@
             <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-users" aria-hidden="true"></i></span><span class="nav-link-title">Customers</span></a></li>
         <li class="nav-item"><a class="nav-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index" aria-current="@Current("Suppliers")">
             <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="nav-link-title">Suppliers</span></a></li>
+    }
+    @if (Ctx.Has(Permissions.InventoryView))
+    {
+        var low = (await Alerts.LowStockAsync()).Count;
+        var expired = await Alerts.ExpiredLotCountAsync();
+        var invLinks = new List<(string C, string Label, string Icon, int Badge)>
+        {
+            ("StockOnHand", "Stock on hand", "ti-packages", 0), ("StockLedger", "Stock ledger", "ti-list-details", 0), ("Traceability", "Traceability", "ti-barcode", 0),
+            ("LowStock", "Low stock", "ti-alert-triangle", low), ("ExpiryReport", "Expiry report", "ti-calendar-time", expired),
+            ("Receipts", "Receipts", "ti-download", 0), ("Issues", "Issues", "ti-upload", 0), ("Transfers", "Transfers", "ti-arrows-exchange", 0),
+            ("Adjustments", "Adjustments", "ti-adjustments", 0), ("StockCounts", "Stock counts", "ti-clipboard-list", 0), ("Warehouses", "Warehouses", "ti-building-warehouse", 0),
+        };
+        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Inventory</div></li>
+        @foreach (var l in invLinks)
+        {
+            <li class="nav-item"><a class="nav-link @Active(l.C)" asp-controller="@l.C" asp-action="Index" aria-current="@Current(l.C)">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti @l.Icon" aria-hidden="true"></i></span><span class="nav-link-title">@l.Label</span>
+                @if (l.Badge > 0) { <span class="badge bg-red-lt ms-auto" aria-label="@l.Badge need attention">@l.Badge</span> }</a></li>
+        }
     }
     @if (Ctx.Has(Permissions.SecurityManage))
     {

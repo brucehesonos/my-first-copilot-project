@@ -13,6 +13,7 @@ public static class Permissions
     public const string SalesManage = "Sales.Manage";
     public const string InventoryView = "Inventory.View";
     public const string InventoryManage = "Inventory.Manage";
+    public const string InventoryViewCost = "Inventory.ViewCost";
     public const string FinanceView = "Finance.View";
     public const string FinanceManage = "Finance.Manage";
     public const string SecurityManage = "Security.Manage";
@@ -30,6 +31,7 @@ public static class Permissions
 
     public static readonly IReadOnlyList<string> All = Modules
         .SelectMany(m => m.HasView ? new[] { $"{m.Module}.View", $"{m.Module}.Manage" } : [$"{m.Module}.Manage"])
+        .Append(InventoryViewCost)
         .ToList();
 
     /// <summary>Drops unknown names and adds View for every Manage permission (Manage implies View).</summary>

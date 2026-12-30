@@ -11,12 +11,12 @@ public class ExtraTests(ServerFixture fx)
     {
         var expected = new Dictionary<string, string[]>
         {
-            ["Administrator"] = ["Finance.Manage", "Finance.View", "Inventory.Manage", "Inventory.View", "MasterData.Manage", "MasterData.View", "Purchasing.Manage", "Purchasing.View", "Sales.Manage", "Sales.View", "Security.Manage"],
-            ["Purchasing"] = ["MasterData.View", "Purchasing.Manage", "Purchasing.View"],
-            ["Sales"] = ["MasterData.View", "Sales.Manage", "Sales.View"],
-            ["Warehouse"] = ["Inventory.Manage", "Inventory.View", "MasterData.View"],
-            ["Finance"] = ["Finance.Manage", "Finance.View", "MasterData.View"],
-            ["Viewer"] = ["MasterData.View"],
+            ["Administrator"] = ["Finance.Manage", "Finance.View", "Inventory.Manage", "Inventory.View", "Inventory.ViewCost", "MasterData.Manage", "MasterData.View", "Purchasing.Manage", "Purchasing.View", "Sales.Manage", "Sales.View", "Security.Manage"],
+            ["Purchasing"] = ["Inventory.View", "MasterData.View", "Purchasing.Manage", "Purchasing.View"],
+            ["Sales"] = ["Inventory.View", "MasterData.View", "Sales.Manage", "Sales.View"],
+            ["Warehouse"] = ["Inventory.Manage", "Inventory.View", "Inventory.ViewCost", "MasterData.View"],
+            ["Finance"] = ["Finance.Manage", "Finance.View", "Inventory.View", "Inventory.ViewCost", "MasterData.View"],
+            ["Viewer"] = ["Inventory.View", "MasterData.View"],
         };
         foreach (var (role, perms) in expected)
             Assert.Equal(perms.OrderBy(x => x, StringComparer.Ordinal), (await fx.RolePermissions(role)).OrderBy(x => x, StringComparer.Ordinal));

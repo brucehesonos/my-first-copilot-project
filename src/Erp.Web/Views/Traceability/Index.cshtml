@@ -1,0 +1,59 @@
+@model TraceModel
+@{ ViewData["Title"] = "Traceability"; }
+<div class="page-header d-print-none">
+    <div class="page-pretitle">Inventory</div><h1 class="page-title">Traceability</h1>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body">
+    <form method="get" class="d-flex gap-2" role="search">
+        <input name="q" value="@Model.Query" class="form-control" placeholder="Lot number or serial number" aria-label="Lot number or serial number" />
+        <button class="btn btn-primary">Search</button>
+    </form>
+</div></div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Query) && Model.Hits.Count == 0)
+{
+    <div class="card"><div class="empty"><p class="empty-title">No lot or serial number "@Model.Query" found.</p></div></div>
+}
+@foreach (var h in Model.Hits)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title">@(h.IsLot ? "Lot" : "Serial") @h.Number - @h.Item</h2>
+            <div class="card-actions">
+                <span class="badge @(h.Status == TrackingStatus.Blocked ? "bg-danger-lt" : "bg-success-lt")">@(h.Status == TrackingStatus.Blocked ? "Blocked" : "Available")</span>
+                @if (h.Expired) { <span class="badge bg-warning-lt">Expired</span> }
+            </div>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                @if (h.Expiry != null) { <dt class="col-sm-3">Expiry</dt><dd class="col-sm-9">@h.Expiry?.ToString("yyyy-MM-dd")</dd> }
+                <dt class="col-sm-3">Where</dt><dd class="col-sm-9">@h.Where</dd>
+            </dl>
+            @if (Model.CanManage)
+            {
+                <form method="post" asp-action="SetStatus" class="row g-2 align-items-end mt-2">
+                    <input type="hidden" name="q" value="@Model.Query" /><input type="hidden" name="isLot" value="@h.IsLot.ToString().ToLowerInvariant()" /><input type="hidden" name="id" value="@h.Id" />
+                    <input type="hidden" name="block" value="@((h.Status != TrackingStatus.Blocked).ToString().ToLowerInvariant())" />
+                    <div class="col-md-6"><label class="form-label required" for="note-@h.Id">Note</label><input id="note-@h.Id" name="note" maxlength="250" class="form-control" required /></div>
+                    <div class="col-auto"><button class="btn @(h.Status == TrackingStatus.Blocked ? "btn-primary" : "btn-danger")">@(h.Status == TrackingStatus.Blocked ? "Unblock" : "Block")</button></div>
+                </form>
+            }
+        </div>
+        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+            <caption class="visually-hidden">Movement history</caption>
+            <thead><tr><th scope="col">Date</th><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Location</th><th scope="col" class="text-end">Quantity</th></tr></thead>
+            <tbody>
+            @foreach (var e in h.History)
+            {
+                var ctl = e.Type switch { "Receipt" or "Opening" => "Receipts", "Issue" => "Issues", "Transfer" => "Transfers", _ => "Adjustments" };
+                <tr><td>@e.Date.ToString("yyyy-MM-dd")</td><td><a asp-controller="@ctl" asp-action="Details" asp-route-id="@e.DocId">@e.DocNumber</a></td><td>@e.Type</td><td>@e.Location</td><td class="text-end">@e.Qty.ToString("+0.####;-0.####")</td></tr>
+            }
+            </tbody></table></div>
+        @if (h.Log.Count > 0)
+        {
+            <div class="card-body border-top"><h3 class="card-subtitle">Block history</h3>
+                <ul class="list-unstyled mb-0">@foreach (var l in h.Log) { <li>@l.At.ToString("yyyy-MM-dd HH:mm") - @l.Who - @l.Change - @l.Note</li> }</ul></div>
+        }
+    </div>
+}

@@ -1,5 +1,9 @@
+@inject Erp.Web.Services.InventoryAlertService Alerts
 @{
     ViewData["Title"] = "Home Page";
+    var canInv = Ctx.Has(Permissions.InventoryView);
+    var lowCount = canInv ? (await Alerts.LowStockAsync()).Count : 0;
+    var expiredCount = canInv ? await Alerts.ExpiredLotCountAsync() : 0;
     var shortcuts = new List<(string Controller, string Label, string Icon)>();
     if (Ctx.Has(Permissions.MasterDataView))
     {
@@ -28,6 +32,16 @@
         <p class="text-secondary mb-0">Use the menu on the left to open a module.</p>
     </div>
 </div>
+
+@if (canInv)
+{
+    <div class="row row-cards mb-3">
+        <div class="col-sm-6 col-lg-3"><a asp-controller="LowStock" asp-action="Index" class="card card-link"><div class="card-body">
+            <div class="subheader">Low stock items</div><div class="h1 mb-0" id="home-low-stock">@lowCount</div></div></a></div>
+        <div class="col-sm-6 col-lg-3"><a asp-controller="ExpiryReport" asp-action="Index" asp-route-days="0" class="card card-link"><div class="card-body">
+            <div class="subheader">Expired lots in stock</div><div class="h1 mb-0" id="home-expired-lots">@expiredCount</div></div></a></div>
+    </div>
+}
 
 @if (shortcuts.Count > 0)
 {
