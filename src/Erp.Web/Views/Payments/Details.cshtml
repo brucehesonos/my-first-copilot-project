@@ -1,0 +1,39 @@
+@model PayDetails
+@{
+    var p = Model.Pay;
+    ViewData["Title"] = "Payment " + p.Number;
+    var amounts = Ctx.CanSeePurchaseAmounts;
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Payables</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col-auto ms-auto"><span class="badge @(p.Status == PaymentStatus.Posted ? "bg-green-lt" : "bg-secondary-lt")" id="doc-status">@p.Status</span></div>
+    </div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Supplier</dt><dd class="col-sm-9">@p.Supplier?.Name</dd>
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@p.PaymentDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Method</dt><dd class="col-sm-9">@p.Method</dd>
+    <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@p.Reference</dd>
+    @if (amounts) { <dt class="col-sm-3">Amount</dt><dd class="col-sm-9"><strong>@p.Amount.ToString("N2")</strong></dd> }
+    @if (!string.IsNullOrEmpty(p.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@p.Note</dd> }
+    @if (p.Status == PaymentStatus.Voided) { <dt class="col-sm-3">Voided</dt><dd class="col-sm-9">@p.VoidedBy: @p.VoidReason</dd> }
+</dl></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table card-table">
+    <caption class="visually-hidden">Allocations</caption>
+    <thead><tr><th scope="col">Document</th>@if (amounts) { <th scope="col" class="text-end">Amount</th> }</tr></thead>
+    <tbody>
+    @foreach (var a in p.Allocations)
+    {
+        <tr><td>@if (a.SupplierInvoiceId is int iid) { <a asp-controller="SupplierInvoices" asp-action="Details" asp-route-id="@iid">@Model.InvoiceNumbers.GetValueOrDefault(iid)</a> } else if (a.DebitNoteId is int did) { <a asp-controller="DebitNotes" asp-action="Details" asp-route-id="@did">@Model.NoteNumbers.GetValueOrDefault(did)</a> }</td>
+        @if (amounts) { <td class="text-end">@a.Amount.ToString("N2")</td> }</tr>
+    }
+    </tbody>
+</table></div></div>
+@if (p.Status == PaymentStatus.Posted && Ctx.Has(Permissions.PayablesPay))
+{
+    <form method="post" asp-action="Void" asp-route-id="@p.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Void this payment? The invoices become open again.');">
+        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Void reason" /><button class="btn btn-outline-danger">Void payment</button></form>
+}
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

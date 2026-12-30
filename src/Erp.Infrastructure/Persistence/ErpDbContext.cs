@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Erp.Domain.Common;
 using Erp.Domain.Inventory;
 using Erp.Domain.MasterData;
+using Erp.Domain.Purchasing;
 using Erp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,22 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
     public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
     public DbSet<StockCount> StockCounts => Set<StockCount>();
     public DbSet<StockCountLine> StockCountLines => Set<StockCountLine>();
+    public DbSet<TaxCode> TaxCodes => Set<TaxCode>();
+    public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
+    public DbSet<DocumentEvent> DocumentEvents => Set<DocumentEvent>();
+    public DbSet<Requisition> Requisitions => Set<Requisition>();
+    public DbSet<RequisitionLine> RequisitionLines => Set<RequisitionLine>();
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
+    public DbSet<GoodsReceipt> GoodsReceipts => Set<GoodsReceipt>();
+    public DbSet<GoodsReceiptLine> GoodsReceiptLines => Set<GoodsReceiptLine>();
+    public DbSet<SupplierReturn> SupplierReturns => Set<SupplierReturn>();
+    public DbSet<SupplierReturnLine> SupplierReturnLines => Set<SupplierReturnLine>();
+    public DbSet<DebitNote> DebitNotes => Set<DebitNote>();
+    public DbSet<SupplierInvoice> SupplierInvoices => Set<SupplierInvoice>();
+    public DbSet<SupplierInvoiceLine> SupplierInvoiceLines => Set<SupplierInvoiceLine>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -76,7 +93,7 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
         modelBuilder.Entity<Customer>().Property(c => c.CreditLimit).HasPrecision(18, 2);
 
         ConfigureInventory(modelBuilder);
-
+        ConfigurePurchasing(modelBuilder);
         var seedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         modelBuilder.Entity<UnitOfMeasure>().HasData(
             new UnitOfMeasure { Id = 1, Code = "PCS", Name = "Piece", IsWholeNumber = true, CreatedAt = seedDate, CreatedBy = "seed" },
@@ -84,6 +101,76 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
             new UnitOfMeasure { Id = 3, Code = "BOX", Name = "Box", IsWholeNumber = true, CreatedAt = seedDate, CreatedBy = "seed" });
         modelBuilder.Entity<ItemCategory>().HasData(
             new ItemCategory { Id = 1, Code = "GENERAL", Name = "General", CreatedAt = seedDate, CreatedBy = "seed" });
+    }
+
+    private static void ConfigurePurchasing(ModelBuilder mb)
+    {
+        mb.Entity<Supplier>(b =>
+        {
+            b.HasOne(s => s.DefaultTaxCode).WithMany().HasForeignKey(s => s.DefaultTaxCodeId).OnDelete(DeleteBehavior.Restrict);
+        });
+        mb.Entity<TaxCode>(b =>
+        {
+            b.Property(x => x.Code).HasMaxLength(10);
+            b.Property(x => x.Name).HasMaxLength(60);
+            b.Property(x => x.Rate).HasPrecision(5, 2);
+            b.HasIndex(x => x.Code).IsUnique().HasFilter("[IsDeleted] = 0");
+        });
+        mb.Entity<ExpenseCategory>(b =>
+        {
+            b.Property(x => x.Code).HasMaxLength(30);
+            b.Property(x => x.Name).HasMaxLength(100);
+            b.HasIndex(x => x.Code).IsUnique().HasFilter("[IsDeleted] = 0");
+        });
+        mb.Entity<DocumentEvent>().HasIndex(e => new { e.DocType, e.DocumentId });
+        mb.Entity<Requisition>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasMany(x => x.Lines).WithOne(l => l.Requisition).HasForeignKey(l => l.RequisitionId);
+        });
+        mb.Entity<PurchaseOrder>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.Status, x.SupplierId });
+            b.HasMany(x => x.Lines).WithOne(l => l.PurchaseOrder).HasForeignKey(l => l.PurchaseOrderId);
+        });
+        mb.Entity<GoodsReceipt>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasOne(x => x.StockDocument).WithMany().HasForeignKey(x => x.StockDocumentId);
+            b.HasOne(x => x.ReversalStockDocument).WithMany().HasForeignKey(x => x.ReversalStockDocumentId);
+            b.HasMany(x => x.Lines).WithOne(l => l.GoodsReceipt).HasForeignKey(l => l.GoodsReceiptId);
+        });
+        mb.Entity<SupplierReturn>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasMany(x => x.Lines).WithOne(l => l.SupplierReturn).HasForeignKey(l => l.SupplierReturnId);
+        });
+        mb.Entity<DebitNote>().HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+        mb.Entity<SupplierInvoice>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.SupplierId, x.SupplierInvoiceNumber }).IsUnique().HasFilter("[IsDeleted] = 0 AND [Status] <> 6");
+            b.HasIndex(x => x.Status);
+            b.HasMany(x => x.Lines).WithOne(l => l.SupplierInvoice).HasForeignKey(l => l.SupplierInvoiceId);
+        });
+        mb.Entity<Payment>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasMany(x => x.Allocations).WithOne(l => l.Payment).HasForeignKey(l => l.PaymentId);
+        });
+
+        foreach (var t in mb.Model.GetEntityTypes().Where(t => t.ClrType.Namespace == typeof(TaxCode).Namespace).ToList())
+        {
+            foreach (var p in t.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
+            {
+                if (t.ClrType == typeof(TaxCode)) continue;
+                var qty = p.Name.Contains("Quantity") || p.Name.Contains("Price") || p.Name.Contains("Pct");
+                p.SetPrecision(18);
+                p.SetScale(qty ? 4 : 2);
+            }
+            foreach (var fk in t.GetForeignKeys()) fk.DeleteBehavior = DeleteBehavior.Restrict;
+        }
     }
 
     private static void ConfigureInventory(ModelBuilder mb)

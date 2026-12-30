@@ -1,9 +1,12 @@
-@inject Erp.Web.Services.InventoryAlertService Alerts
+﻿@inject Erp.Web.Services.InventoryAlertService Alerts
+@inject Erp.Web.Services.PurchasingAlertService PAlerts
 @{
     ViewData["Title"] = "Home Page";
     var canInv = Ctx.Has(Permissions.InventoryView);
     var lowCount = canInv ? (await Alerts.LowStockAsync()).Count : 0;
     var expiredCount = canInv ? await Alerts.ExpiredLotCountAsync() : 0;
+    var canPur = Ctx.Has(Permissions.PurchasingView);
+    var canPay = Ctx.Has(Permissions.PayablesView);
     var shortcuts = new List<(string Controller, string Label, string Icon)>();
     if (Ctx.Has(Permissions.MasterDataView))
     {
@@ -43,6 +46,23 @@
     </div>
 }
 
+@if (canPur || canPay)
+{
+    <div class="row row-cards mb-3">
+        @if (canPur)
+        {
+            <div class="col-sm-6 col-lg-3"><a asp-controller="PurchaseOrders" asp-action="Index" asp-route-status="PendingApproval" class="card card-link"><div class="card-body">
+                <div class="subheader">POs awaiting my approval</div><div class="h1 mb-0" id="home-pos-pending">@(await PAlerts.PendingMyApprovalAsync())</div></div></a></div>
+            <div class="col-sm-6 col-lg-3"><a asp-controller="OverduePos" asp-action="Index" class="card card-link"><div class="card-body">
+                <div class="subheader">Overdue purchase orders</div><div class="h1 mb-0" id="home-pos-overdue">@(await PAlerts.OverduePosAsync())</div></div></a></div>
+        }
+        @if (canPay)
+        {
+            <div class="col-sm-6 col-lg-3"><a asp-controller="InvoicesOnHold" asp-action="Index" class="card card-link"><div class="card-body">
+                <div class="subheader">Invoices on hold</div><div class="h1 mb-0" id="home-invoices-hold">@(await PAlerts.InvoicesOnHoldAsync())</div></div></a></div>
+        }
+    </div>
+}
 @if (shortcuts.Count > 0)
 {
     <div class="row row-cards">
@@ -56,3 +76,4 @@
         }
     </div>
 }
+

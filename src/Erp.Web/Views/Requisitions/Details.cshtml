@@ -1,0 +1,60 @@
+@model ReqDetails
+@{
+    var r = Model.Req;
+    ViewData["Title"] = "Requisition " + r.Number;
+    var manage = Ctx.Has(Permissions.PurchasingManage);
+    var approve = Ctx.Has(Permissions.PurchasingApprove);
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Purchasing</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col-auto ms-auto d-flex gap-2 align-items-center">
+            <span class="badge bg-secondary-lt" id="doc-status">@r.Status</span>
+            @if (manage && r.Status is RequisitionStatus.Draft or RequisitionStatus.Rejected)
+            {
+                <a asp-action="Edit" asp-route-id="@r.Id" class="btn">Edit</a>
+                <form method="post" asp-action="Submit" asp-route-id="@r.Id"><button class="btn btn-primary">Submit for approval</button></form>
+            }
+        </div>
+    </div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Requester</dt><dd class="col-sm-9">@r.Requester</dd>
+    <dt class="col-sm-3">Department</dt><dd class="col-sm-9">@r.Department</dd>
+    <dt class="col-sm-3">Required date</dt><dd class="col-sm-9">@r.RequiredDate.ToString("yyyy-MM-dd")</dd>
+    @if (!string.IsNullOrEmpty(r.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@r.Note</dd> }
+    @if (!string.IsNullOrEmpty(r.RejectReason)) { <dt class="col-sm-3">Rejection reason</dt><dd class="col-sm-9">@r.RejectReason</dd> }
+    @if (Model.Orders.Count > 0) { <dt class="col-sm-3">Purchase orders</dt><dd class="col-sm-9">@foreach (var o in Model.Orders) { <a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@o.Id" class="me-2">@o.Number</a> }</dd> }
+</dl></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
+    <caption class="visually-hidden">Lines</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col" class="text-end">Quantity</th>@if (Ctx.CanSeePurchaseAmounts) { <th scope="col" class="text-end">Estimated price</th> }<th scope="col">Note</th></tr></thead>
+    <tbody>@foreach (var l in r.Lines.OrderBy(x => x.LineNo)) { <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="text-end">@l.Quantity.ToString("0.####")</td>@if (Ctx.CanSeePurchaseAmounts) { <td class="text-end">@l.EstimatedPrice?.ToString("N2")</td> }<td>@l.Note</td></tr> }</tbody>
+</table></div></div>
+
+@if (r.Status == RequisitionStatus.Submitted && approve)
+{
+    <div class="card mb-3"><div class="card-body d-flex gap-2 flex-wrap align-items-end">
+        <form method="post" asp-action="Approve" asp-route-id="@r.Id"><button class="btn btn-success">Approve</button></form>
+        <form method="post" asp-action="Reject" asp-route-id="@r.Id" class="d-flex gap-2">
+            <input name="reason" class="form-control" placeholder="Reason" maxlength="250" aria-label="Rejection reason" /><button class="btn btn-outline-danger">Reject</button></form>
+    </div></div>
+}
+@if (r.Status == RequisitionStatus.Approved && manage)
+{
+    <div class="card mb-3"><div class="card-header"><h2 class="card-title">Convert to purchase order</h2></div><div class="card-body">
+        <form method="post" asp-action="Convert" asp-route-id="@r.Id" class="row g-2 align-items-end">
+            <div class="col-md-5"><label class="form-label required" for="supplierId">Supplier</label>
+                <select id="supplierId" name="supplierId" class="form-select"><option value="">-- Select --</option>@foreach (var o in Model.Suppliers) { <option value="@o.Value">@o.Text</option> }</select></div>
+            <div class="col-md-4"><label class="form-label required" for="warehouseId">Warehouse</label>
+                <select id="warehouseId" name="warehouseId" class="form-select"><option value="">-- Select --</option>@foreach (var o in Model.Warehouses) { <option value="@o.Value">@o.Text</option> }</select></div>
+            <div class="col-md-3"><button class="btn btn-primary w-100">Create draft PO</button></div>
+        </form></div></div>
+}
+@if (manage && r.Status is RequisitionStatus.Draft or RequisitionStatus.Submitted or RequisitionStatus.Approved or RequisitionStatus.Rejected)
+{
+    <form method="post" asp-action="Cancel" asp-route-id="@r.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Cancel this requisition?');">
+        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Cancel reason" /><button class="btn btn-outline-danger">Cancel requisition</button></form>
+}
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

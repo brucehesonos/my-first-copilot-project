@@ -1,4 +1,4 @@
-using Erp.Domain.Security;
+﻿using Erp.Domain.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 
@@ -12,12 +12,17 @@ public interface IUserContext
     bool MustChangePassword { get; }
     bool Has(string permission);
     bool HasAny(params string[] permissions);
-    void Load(string fullName, bool mustChangePassword, IEnumerable<string> permissions);
+    IReadOnlyCollection<string> Roles { get; }
+    /// <summary>Amounts on purchasing/payables screens and reports are hidden from users without any money-related permission.</summary>
+    bool CanSeePurchaseAmounts { get; }
+    void Load(string fullName, bool mustChangePassword, IEnumerable<string> permissions, IEnumerable<string>? roles = null);
 }
 
 public class UserContext : IUserContext
 {
     private HashSet<string> _permissions = [];
+    public IReadOnlyCollection<string> Roles { get; private set; } = [];
+    public bool CanSeePurchaseAmounts => HasAny(Permissions.PurchasingManage, Permissions.PurchasingApprove, Permissions.PayablesView, Permissions.PayablesManage, Permissions.PayablesPay, Permissions.InventoryViewCost);
 
     public bool IsLoaded { get; private set; }
     public string FullName { get; private set; } = string.Empty;
@@ -26,8 +31,9 @@ public class UserContext : IUserContext
     public bool Has(string permission) => !MustChangePassword && _permissions.Contains(permission);
     public bool HasAny(params string[] permissions) => permissions.Any(Has);
 
-    public void Load(string fullName, bool mustChangePassword, IEnumerable<string> permissions)
+    public void Load(string fullName, bool mustChangePassword, IEnumerable<string> permissions, IEnumerable<string>? roles = null)
     {
+        Roles = (roles ?? []).ToArray();
         FullName = fullName;
         MustChangePassword = mustChangePassword;
         _permissions = Permissions.Normalize(permissions);
@@ -65,3 +71,4 @@ public class HasPermissionAttribute : AuthorizeAttribute
 {
     public HasPermissionAttribute(string permission) : base(permission) { }
 }
+

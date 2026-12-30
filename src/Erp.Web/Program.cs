@@ -1,4 +1,4 @@
-using Erp.Infrastructure.Identity;
+﻿using Erp.Infrastructure.Identity;
 using Erp.Infrastructure.Persistence;
 using Erp.Web.Security;
 using Erp.Web.Services;
@@ -63,6 +63,11 @@ builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<Erp.Infrastructure.Inventory.StockService>();
 builder.Services.AddScoped<InventoryAlertService>();
+builder.Services.AddSingleton<Erp.Infrastructure.Purchasing.ApprovalPolicy>();
+builder.Services.AddScoped<Erp.Infrastructure.Purchasing.PurchasingService>();
+builder.Services.AddScoped<Erp.Infrastructure.Purchasing.PayablesService>();
+builder.Services.AddScoped<Erp.Infrastructure.Purchasing.PurchasingReports>();
+builder.Services.AddScoped<PurchasingAlertService>();
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.ValueLengthLimit = 1024 * 1024);
 builder.Services.Configure<MvcOptions>(o => o.MaxModelBindingCollectionSize = 2000);
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
@@ -114,3 +119,5 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+

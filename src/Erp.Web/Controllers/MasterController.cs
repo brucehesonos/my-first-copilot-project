@@ -28,6 +28,10 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
          nameof(BaseEntity.UpdatedAt), nameof(BaseEntity.UpdatedBy), nameof(BaseEntity.IsDeleted),
          nameof(BaseEntity.RowVersion)];
 
+    /// <summary>Entity properties that must never be bound from the generic create/edit form.</summary>
+    protected virtual IReadOnlySet<string> ExtraProtectedProperties => EmptySet;
+    private static readonly HashSet<string> EmptySet = [];
+
     protected ErpDbContext Db => db;
     protected abstract string Title { get; }
     protected virtual IQueryable<T> Query() => db.Set<T>().AsNoTracking();
@@ -73,7 +77,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
     public async Task<IActionResult> Create(IFormCollection _)
     {
         var entity = new T();
-        if (await TryUpdateModelAsync(entity, "", m => !ProtectedProperties.Contains(m.PropertyName ?? "") && !typeof(BaseEntity).IsAssignableFrom(m.ModelType))
+        if (await TryUpdateModelAsync(entity, "", m => !ProtectedProperties.Contains(m.PropertyName ?? "") && !ExtraProtectedProperties.Contains(m.PropertyName ?? "") && !typeof(BaseEntity).IsAssignableFrom(m.ModelType))
             && await ValidateCodeAsync(entity))
         {
             db.Add(entity);
@@ -98,7 +102,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         var entity = await db.Set<T>().FindAsync(id);
         if (entity is null) return NotFound();
 
-        if (await TryUpdateModelAsync(entity, "", m => !ProtectedProperties.Contains(m.PropertyName ?? "") && !typeof(BaseEntity).IsAssignableFrom(m.ModelType))
+        if (await TryUpdateModelAsync(entity, "", m => !ProtectedProperties.Contains(m.PropertyName ?? "") && !ExtraProtectedProperties.Contains(m.PropertyName ?? "") && !typeof(BaseEntity).IsAssignableFrom(m.ModelType))
             && await ValidateCodeAsync(entity))
         {
             if (form.TryGetValue(nameof(BaseEntity.RowVersion), out var rv) && !string.IsNullOrEmpty(rv))
@@ -125,6 +129,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         var entity = await db.Set<T>().FindAsync(id);
         if (entity is not null)
         {
+            if (await DeleteBlockAsync(entity) is { } block) { TempData["Error"] = block; return RedirectToAction(nameof(Index)); }
             db.Remove(entity);
             try { await db.SaveChangesAsync(); }
             catch (DbUpdateException)
@@ -134,6 +139,8 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         }
         return RedirectToAction(nameof(Index));
     }
+
+    protected virtual Task<string?> DeleteBlockAsync(T entity) => Task.FromResult<string?>(null);
 
     private async Task PrepareForm(string action)
     {
