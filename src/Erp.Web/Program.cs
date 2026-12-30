@@ -60,6 +60,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 });
 
 builder.Services.AddScoped<IUserContext, UserContext>();
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<Erp.Infrastructure.Inventory.StockService>();
 builder.Services.AddScoped<InventoryAlertService>();
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.ValueLengthLimit = 1024 * 1024);
