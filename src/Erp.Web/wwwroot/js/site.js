@@ -1,4 +1,14 @@
 (function ($) {
+    // Sidebar accordion: opening one group closes the others.
+    document.addEventListener("show.bs.collapse", function (e) {
+        var open = e.target;
+        if (!open.closest("#nav-accordion")) return;
+        document.querySelectorAll("#nav-accordion .collapse.show").forEach(function (el) {
+            if (el === open) return;
+            var t = document.querySelector('[href="#' + el.id + '"]');
+            if (t) t.click();
+        });
+    });
     $(function () {
         var v = $.validator;
         if (!v) return;
