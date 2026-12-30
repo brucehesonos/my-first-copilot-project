@@ -42,7 +42,7 @@ public class CountSheetModel
 }
 
 [HasPermission(Permissions.InventoryView)]
-public class StockCountsController(ErpDbContext db, StockService stock, IUserContext user) : Controller
+public class StockCountsController(ErpDbContext db, StockService stock) : Controller
 {
     public async Task<IActionResult> Index() => View(new CountListModel
     {
