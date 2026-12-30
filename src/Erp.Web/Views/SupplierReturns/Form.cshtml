@@ -1,0 +1,47 @@
+@model ReturnPage
+@{
+    var f = Model.Form;
+    var g = Model.Grn;
+    ViewData["Title"] = "Return goods from " + g.Number;
+}
+<div class="page-header d-print-none"><div class="page-pretitle">Purchasing</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<partial name="_Flash" />
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">Fix the following:</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+}
+<form method="post" class="card">
+    <input type="hidden" name="GoodsReceiptId" value="@f.GoodsReceiptId" />
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-3"><label class="form-label required" for="ReturnDate">Return date</label>
+                <input type="date" id="ReturnDate" name="ReturnDate" value="@f.ReturnDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label required" for="Reason">Reason</label>
+                <select id="Reason" name="Reason" class="form-select"><option value="">-- Select --</option>
+                @foreach (var r in Enum.GetValues<ReturnReason>()) { <option value="@((int)r)" selected="@(f.Reason == r)">@r</option> }</select></div>
+            <div class="col-md-3"><label class="form-label" for="Reference">Reference</label>
+                <input id="Reference" name="Reference" value="@f.Reference" maxlength="50" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="Note">Note</label>
+                <input id="Note" name="Note" value="@f.Note" maxlength="500" class="form-control" /></div>
+        </div>
+        <div class="table-responsive"><table class="table table-vcenter">
+            <caption class="visually-hidden">Lines to return</caption>
+            <thead><tr><th scope="col">Item</th><th scope="col" class="text-end">Received</th><th scope="col" class="text-end">Already returned</th><th scope="col">Return quantity</th><th scope="col">Serial numbers</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < f.Lines.Count; i++)
+            {
+                var l = f.Lines[i];
+                var gl = g.Lines.First(x => x.Id == l.GoodsReceiptLineId);
+                <tr><td>@gl.Item?.Code - @gl.Item?.Name<input type="hidden" name="Lines[@i].GoodsReceiptLineId" value="@l.GoodsReceiptLineId" /></td>
+                    <td class="text-end">@gl.Quantity.ToString("0.####")</td><td class="text-end">@gl.ReturnedQuantity.ToString("0.####")</td>
+                    <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@(l.Quantity == 0 ? "" : l.Quantity.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="Return quantity, @gl.Item?.Code" /></td>
+                    <td><textarea name="Lines[@i].SerialsText" rows="1" class="form-control" aria-label="Serial numbers, @gl.Item?.Code" disabled="@(gl.Item?.TrackingType != TrackingType.Serial)">@l.SerialsText</textarea></td></tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a asp-controller="GoodsReceipts" asp-action="Details" asp-route-id="@g.Id" class="btn btn-link ms-auto">Cancel</a>
+        <button type="submit" class="btn btn-primary">Post return</button>
+    </div>
+</form>

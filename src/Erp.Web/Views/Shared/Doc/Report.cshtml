@@ -1,0 +1,101 @@
+@model ReportPageModel
+@{
+    ViewData["Title"] = Model.Data.Title;
+    var d = Model.Data;
+    string Fmt(object? v, int col) => v switch
+    {
+        null => "",
+        decimal m => d.AmountColumns.Contains(col) ? m.ToString("N2") : m.ToString("0.####"),
+        DateOnly dt => dt.ToString("yyyy-MM-dd"),
+        DateTime dt => dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+        _ => v.ToString() ?? "",
+    };
+    bool Right(object? v) => v is decimal or int;
+    var q = new Dictionary<string, string?>(Model.Query);
+    foreach (var f in Model.Filters) q[f.Name] = f.Value;
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">@Model.PreTitle</div>
+            <h1 class="page-title">@Model.Data.Title</h1>
+        </div>
+        @if (Model.Ready)
+        {
+            <div class="col-auto ms-auto">
+                <a asp-action="@Model.ExportAction" asp-all-route-data="q" class="btn btn-outline-secondary" aria-label="Export @Model.Data.Title.ToLowerInvariant() to CSV"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a>
+            </div>
+        }
+    </div>
+</div>
+
+<partial name="_Flash" />
+
+<div class="card">
+    @if (Model.Filters.Count > 0)
+    {
+        <div class="card-header">
+            <form method="get" asp-action="@Model.Action" class="d-flex w-100 gap-2 flex-wrap align-items-end">
+                @foreach (var kv in Model.Query.Where(k => Model.Filters.All(f => f.Name != k.Key))) { <input type="hidden" name="@kv.Key" value="@kv.Value" /> }
+                @foreach (var f in Model.Filters)
+                {
+                    <div>
+                        <label class="form-label mb-1" for="f-@f.Name">@f.Label</label>
+                        @if (f.Type == "date")
+                        {
+                            <input type="date" id="f-@f.Name" name="@f.Name" value="@f.Value" class="form-control" />
+                        }
+                        else
+                        {
+                            <select id="f-@f.Name" name="@f.Name" class="form-select">
+                                @if (!f.Required) { <option value="">All</option> } else { <option value="">-- Select --</option> }
+                                @foreach (var o in f.Options) { <option value="@o.Value" selected="@(o.Value == f.Value)">@o.Text</option> }
+                            </select>
+                        }
+                    </div>
+                }
+                <button class="btn btn-primary">Show</button>
+            </form>
+        </div>
+    }
+    @if (!Model.Ready)
+    {
+        <div class="card-body text-secondary">@(Model.Intro ?? "Choose the filters and press Show.")</div>
+    }
+    else if (d.Rows.Count == 0)
+    {
+        <div class="empty"><div class="empty-icon"><i class="ti ti-file-off" aria-hidden="true"></i></div><p class="empty-title">No rows match.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table card-table table-vcenter table-hover text-nowrap">
+                <caption class="visually-hidden">@Model.Data.Title</caption>
+                <thead><tr>@for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@d.Headers[c]</th> }</tr></thead>
+                <tbody>
+                @for (var r = 0; r < d.Rows.Count; r++)
+                {
+                    var row = d.Rows[r];
+                    var hold = d.Headers.Contains("Days on hold") && row.Length > 4 && row[4] is int days && days > 7;
+                    <tr>
+                        @for (var c = 0; c < row.Length; c++)
+                        {
+                            var text = Fmt(row[c], c);
+                            <td class="@(Right(row[c]) ? "text-end" : "")">
+                                @if (c == 0 && r < d.RowLinks.Count && d.RowLinks[r] != null) { <a href="@d.RowLinks[r]">@text</a> }
+                                else if (hold && c == 4) { <span class="badge bg-red-lt">@text</span> }
+                                else { @text }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (Model.Ready && Model.Data.Footer is { } foot && Amounts())
+    {
+        <div class="card-footer text-secondary small">@foot</div>
+    }
+</div>
+@functions { bool Amounts() => Ctx.CanSeePurchaseAmounts; }

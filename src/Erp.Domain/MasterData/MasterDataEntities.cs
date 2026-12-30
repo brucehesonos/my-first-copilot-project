@@ -79,4 +79,17 @@ public class Customer : BusinessPartner
 
 public class Supplier : BusinessPartner
 {
+    [Display(Name = "Payment terms")]
+    public Purchasing.PaymentTerm PaymentTerm { get; set; } = Purchasing.PaymentTerm.Net30;
+
+    [Display(Name = "Default tax code")]
+    public int? DefaultTaxCodeId { get; set; }
+    public Purchasing.TaxCode? DefaultTaxCode { get; set; }
+
+    // Bank details: edited only through the Payables.Manage page, never on the generic form.
+    [ScaffoldColumn(false), StringLength(100)] public string? BankName { get; set; }
+    [ScaffoldColumn(false), StringLength(100)] public string? BankAccountName { get; set; }
+    [ScaffoldColumn(false), StringLength(34)] public string? BankAccountNumber { get; set; }
+    [ScaffoldColumn(false), StringLength(11)] public string? BankSwift { get; set; }
+    [ScaffoldColumn(false), StringLength(20)] public string? BankBranch { get; set; }
 }

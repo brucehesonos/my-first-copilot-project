@@ -1,4 +1,4 @@
-using Erp.Domain.Security;
+﻿using Erp.Domain.Security;
 using Erp.Infrastructure.Identity;
 using Erp.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -58,7 +58,7 @@ public class UserContextMiddleware(RequestDelegate next)
                 return;
             }
 
-            userContext.Load(snapshot.DisplayName, snapshot.MustChangePassword, snapshot.Permissions);
+            userContext.Load(snapshot.DisplayName, snapshot.MustChangePassword, snapshot.Permissions, snapshot.Roles);
 
             if (snapshot.MustChangePassword && context.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is { } action
                 && !AllowedWhileForced.Contains($"{action.ControllerName}.{action.ActionName}"))
@@ -82,11 +82,12 @@ public class UserContextMiddleware(RequestDelegate next)
             from ur in db.UserRoles.Where(x => x.UserId == user.Id)
             join rc in db.RoleClaims.Where(c => c.ClaimType == Permissions.ClaimType) on ur.RoleId equals rc.RoleId
             select rc.ClaimValue).Distinct().ToListAsync(ct);
+        var roleNames = await (from ur in db.UserRoles.Where(x => x.UserId == user.Id) join r in db.Roles on ur.RoleId equals r.Id select r.Name).ToListAsync(ct);
         return new UserSnapshot(string.IsNullOrWhiteSpace(user.FullName) ? user.UserName! : user.FullName, user.MustChangePassword,
-            permissions.OfType<string>().ToArray());
+            permissions.OfType<string>().ToArray(), roleNames.OfType<string>().ToArray());
     }
 
-    private sealed record UserSnapshot(string DisplayName, bool MustChangePassword, string[] Permissions);
+    private sealed record UserSnapshot(string DisplayName, bool MustChangePassword, string[] Permissions, string[] Roles);
 }
 
 /// <summary>Customises Identity messages to the exact texts from the UI design.</summary>
@@ -102,3 +103,4 @@ public class AppIdentityErrorDescriber : IdentityErrorDescriber
     public override IdentityError InvalidUserName(string? userName) => new() { Code = nameof(InvalidUserName), Description = "Username may contain letters, digits, '.', '_' and '-' only." };
     public override IdentityError InvalidEmail(string? email) => new() { Code = nameof(InvalidEmail), Description = "Enter a valid email address." };
 }
+

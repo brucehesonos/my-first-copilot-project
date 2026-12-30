@@ -1,4 +1,4 @@
-@* Model: (IEnumerable<string> Selected, bool ReadOnly). Manage implies View is also enforced server-side. *@
+﻿@* Model: (IEnumerable<string> Selected, bool ReadOnly). Manage implies View is also enforced server-side. *@
 @model (IEnumerable<string> Selected, bool ReadOnly)
 @{
     var selected = Permissions.Normalize(Model.Selected);
@@ -31,12 +31,22 @@
                         <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.InventoryViewCost" checked="@selected.Contains(Permissions.InventoryViewCost)" disabled="@(dis != null)" aria-label="Inventory unit costs View" /></td>
                         <td><span class="text-secondary">-</span></td>
                     </tr>
-                </tbody>
+                    <tr>
+                        <th scope="row" class="text-start fw-normal">Purchase order &amp; requisition approval</th>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.PurchasingApprove" checked="@selected.Contains(Permissions.PurchasingApprove)" disabled="@(dis != null)" aria-label="Purchasing approval" /></td>
+                        <td><span class="text-secondary">-</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="text-start fw-normal">Supplier payments</th>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.PayablesPay" checked="@selected.Contains(Permissions.PayablesPay)" disabled="@(dis != null)" aria-label="Payables payments" /></td>
+                        <td><span class="text-secondary">-</span></td>
+                    </tr>                </tbody>
             </table>
         </div>
         <div class="card-footer text-secondary small">
             <div class="form-hint">Manage includes View: ticking Manage also ticks View.</div>
-            <div class="form-hint">Purchasing, Sales and Finance screens are not available yet; permissions can be configured ahead of time. Inventory unit costs controls who sees costs and valuation.</div>
+            <div class="form-hint">Approval implies Purchasing View and payments imply Payables View. Sales and Finance screens are not available yet. Inventory unit costs controls who sees costs and valuation.</div>
         </div>
     </div>
 </fieldset>
+

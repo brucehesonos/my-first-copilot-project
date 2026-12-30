@@ -1,4 +1,5 @@
-@inject Erp.Web.Services.InventoryAlertService Alerts
+﻿@inject Erp.Web.Services.InventoryAlertService Alerts
+@inject Erp.Web.Services.PurchasingAlertService PAlerts
 @{
     var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
     bool Is(string c) => string.Equals(c, controller, StringComparison.OrdinalIgnoreCase);
@@ -14,6 +15,7 @@
             {
                 ("Items", "Items", "ti-package", 0), ("ItemCategories", "Item Categories", "ti-category", 0),
                 ("UnitsOfMeasure", "Units of Measure", "ti-ruler-measure", 0), ("Customers", "Customers", "ti-users", 0), ("Suppliers", "Suppliers", "ti-truck", 0),
+                ("TaxCodes", "Tax codes", "ti-percentage", 0), ("ExpenseCategories", "Expense categories", "ti-tags", 0),
             }));
         }
         if (Ctx.Has(Permissions.InventoryView))
@@ -26,6 +28,28 @@
                 ("LowStock", "Low stock", "ti-alert-triangle", low), ("ExpiryReport", "Expiry report", "ti-calendar-time", expired),
                 ("Receipts", "Receipts", "ti-download", 0), ("Issues", "Issues", "ti-upload", 0), ("Transfers", "Transfers", "ti-arrows-exchange", 0),
                 ("Adjustments", "Adjustments", "ti-adjustments", 0), ("StockCounts", "Stock counts", "ti-clipboard-list", 0), ("Warehouses", "Warehouses", "ti-building-warehouse", 0),
+            }));
+        }
+        if (Ctx.Has(Permissions.PurchasingView))
+        {
+            var pend = await PAlerts.PendingMyApprovalAsync();
+            var over = await PAlerts.OverduePosAsync();
+            groups.Add(("purchasing", "Purchasing", "ti-shopping-cart", new()
+            {
+                ("Requisitions", "Requisitions", "ti-file-description", 0), ("PurchaseOrders", "Purchase orders", "ti-file-invoice", pend),
+                ("GoodsReceipts", "Goods receipts", "ti-package-import", 0), ("SupplierReturns", "Supplier returns", "ti-package-export", 0),
+                ("OpenPos", "Open POs", "ti-list-check", 0), ("OverduePos", "Overdue POs", "ti-alarm", over),
+                ("ReceivedNotInvoiced", "Received, not invoiced", "ti-receipt-off", 0), ("PurchaseHistory", "Purchase history", "ti-history", 0),
+            }));
+        }
+        if (Ctx.Has(Permissions.PayablesView))
+        {
+            var hold = await PAlerts.InvoicesOnHoldAsync();
+            groups.Add(("payables", "Payables", "ti-cash", new()
+            {
+                ("SupplierInvoices", "Supplier invoices", "ti-file-dollar", 0), ("ExpenseInvoices", "Expense invoices", "ti-receipt", 0),
+                ("InvoicesOnHold", "Invoices on hold", "ti-hand-stop", hold), ("DebitNotes", "Debit notes", "ti-file-minus", 0), ("Payments", "Payments", "ti-credit-card", 0),
+                ("ApAging", "AP aging", "ti-chart-bar", 0), ("SupplierStatement", "Supplier statement", "ti-file-text", 0),
             }));
         }
         if (Ctx.Has(Permissions.SecurityManage))
@@ -68,3 +92,4 @@
     }
 }
 </ul>
+

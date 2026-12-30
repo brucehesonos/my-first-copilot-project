@@ -94,7 +94,7 @@ public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
     }
 
     /// <summary>Creates a posted reversal that exactly undoes <paramref name="documentId"/> (IN-16).</summary>
-    public async Task<StockResult> ReverseAsync(int documentId, string? note)
+    public async Task<StockResult> ReverseAsync(int documentId, string? note, Func<StockDocument, Task>? inTransaction = null)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
         try
@@ -182,6 +182,7 @@ public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
 
             reversal.Number = await NextNumberAsync(Prefix(reversal.Type));
             original.ReversedByDocument = reversal;
+            if (inTransaction is not null) await inTransaction(reversal);
             await db.SaveChangesAsync();
             await tx.CommitAsync();
             return new StockResult(true, [], reversal);

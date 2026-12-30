@@ -1,0 +1,108 @@
+@model DocListModel
+@{
+    ViewData["Title"] = Model.Data.Title;
+    var d = Model.Data;
+    string Fmt(object? v, int col) => v switch
+    {
+        null => "",
+        decimal m => d.AmountColumns.Contains(col) ? m.ToString("N2") : m.ToString("0.####"),
+        DateOnly dt => dt.ToString("yyyy-MM-dd"),
+        DateTime dt => dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+        _ => v.ToString() ?? "",
+    };
+    bool Right(object? v) => v is decimal or int;
+    var exportQuery = new Dictionary<string, string?>(Model.Query) { ["search"] = Model.Search, ["status"] = Model.Status, ["supplierId"] = Model.SupplierId?.ToString() };
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">@Model.PreTitle</div>
+            <h1 class="page-title">@Model.Data.Title</h1>
+        </div>
+        <div class="col-auto ms-auto d-flex gap-2">
+            <a asp-action="Export" asp-all-route-data="exportQuery" class="btn btn-outline-secondary" aria-label="Export @Model.Data.Title.ToLowerInvariant() to CSV"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a>
+            @if (Model.CanCreate)
+            {
+                <a asp-action="@(Model.CreateAction ?? "Create")" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@Model.CreateText</a>
+            }
+        </div>
+    </div>
+</div>
+
+<partial name="_Flash" />
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="d-flex w-100 gap-2 flex-wrap" role="search">
+            <div class="input-icon flex-grow-1 search-box">
+                <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
+                <input name="search" value="@Model.Search" class="form-control" placeholder="Search number or reference" aria-label="Search number or reference" />
+            </div>
+            @if (Model.Suppliers != null)
+            {
+                <select name="supplierId" class="form-select w-auto" aria-label="Supplier">
+                    <option value="">All suppliers</option>
+                    @foreach (var o in Model.Suppliers) { <option value="@o.Value" selected="@(o.Value == Model.SupplierId?.ToString())">@o.Text</option> }
+                </select>
+            }
+            @if (Model.StatusNames.Length > 0)
+            {
+                <select name="status" class="form-select w-auto" aria-label="Status">
+                    <option value="">All statuses</option>
+                    @foreach (var s in Model.StatusNames) { <option value="@s" selected="@(Model.Status == s)">@s</option> }
+                </select>
+            }
+            <button class="btn">Search</button>
+        </form>
+    </div>
+    @if (d.Rows.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-file-off" aria-hidden="true"></i></div>
+            <p class="empty-title">No @Model.Data.Title.ToLowerInvariant() found.</p>
+            @if (Model.CanCreate) { <div class="empty-action"><a asp-action="@(Model.CreateAction ?? "Create")" class="btn btn-primary">@Model.CreateText</a></div> }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table card-table table-vcenter table-hover text-nowrap">
+                <caption class="visually-hidden">@Model.Data.Title</caption>
+                <thead><tr>
+                    @for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@d.Headers[c]</th> }
+                </tr></thead>
+                <tbody>
+                @for (var r = 0; r < d.Rows.Count; r++)
+                {
+                    var row = d.Rows[r];
+                    <tr>
+                        @for (var c = 0; c < row.Length; c++)
+                        {
+                            var text = Fmt(row[c], c);
+                            <td class="@(Right(row[c]) ? "text-end" : "")">
+                                @if (c == 0 && r < d.RowLinks.Count && d.RowLinks[r] != null) { <a href="@d.RowLinks[r]">@text</a> }
+                                else if (d.Headers.Length > c && (d.Headers[c] == "Status")) { <span class="badge bg-secondary-lt">@text</span> }
+                                else { @text }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        var pq = new Dictionary<string, string?>(exportQuery);
+        <div class="card-footer d-flex align-items-center flex-wrap gap-2">
+            <p class="m-0 text-secondary">Page <b>@Model.Page</b> of <b>@Model.TotalPages</b></p>
+            <ul class="pagination m-0 ms-auto flex-wrap">
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    pq["page"] = i.ToString();
+                    <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" asp-action="Index" asp-all-route-data="pq" aria-current="@(i == Model.Page ? "page" : null)">@i</a></li>
+                }
+            </ul>
+        </div>
+    }
+</div>

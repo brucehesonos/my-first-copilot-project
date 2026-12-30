@@ -1,0 +1,61 @@
+@model PayPage
+@{
+    var f = Model.Form;
+    ViewData["Title"] = "New payment";
+}
+<div class="page-header d-print-none"><div class="page-pretitle">Payables</div><h1 class="page-title">New payment</h1></div>
+<partial name="_Flash" />
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">Fix the following:</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+}
+<form method="post" class="card">
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-4"><label class="form-label required" for="SupplierId">Supplier</label>
+                <select id="SupplierId" name="SupplierId" class="form-select"><option value="0">-- Select --</option>
+                @foreach (var o in Model.Suppliers) { <option value="@o.Value" selected="@(o.Value == f.SupplierId.ToString())">@o.Text</option> }</select>
+                <button type="submit" formmethod="get" formaction="@Url.Action("Create")" class="btn btn-sm btn-link px-0" id="load-open">Show open invoices</button></div>
+            <div class="col-md-2"><label class="form-label required" for="PaymentDate">Payment date</label>
+                <input type="date" id="PaymentDate" name="PaymentDate" value="@f.PaymentDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label required" for="Method">Method</label>
+                <select id="Method" name="Method" class="form-select">
+                @foreach (var m in Enum.GetValues<PaymentMethod>()) { <option value="@((int)m)" selected="@(m == f.Method)">@(m == PaymentMethod.BankTransfer ? "Bank transfer" : m.ToString())</option> }</select></div>
+            <div class="col-md-3"><label class="form-label" for="Reference">Reference</label>
+                <input id="Reference" name="Reference" value="@f.Reference" maxlength="50" class="form-control" /></div>
+            <div class="col-12"><label class="form-label" for="Note">Note</label>
+                <input id="Note" name="Note" value="@f.Note" maxlength="250" class="form-control" /></div>
+        </div>
+        @if (f.SupplierId > 0)
+        {
+            <div class="table-responsive"><table class="table table-vcenter">
+                <caption class="visually-hidden">Open items</caption>
+                <thead><tr><th scope="col">Document</th><th scope="col">Supplier ref.</th><th scope="col">Due / date</th><th scope="col" class="text-end">Open</th><th scope="col">Pay / apply</th></tr></thead>
+                <tbody>
+                @{ var n = 0; }
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td>@r.Number</td><td>@r.Ref</td><td>@r.Due.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Open.ToString("N2")</td>
+                        <td style="min-width:9rem">
+                            @if (r.Disabled) { <span class="text-secondary small">@r.Hint</span> }
+                            else
+                            {
+                                if (r.InvoiceId != null) { <input type="hidden" name="Lines[@n].SupplierInvoiceId" value="@r.InvoiceId" /> } else { <input type="hidden" name="Lines[@n].DebitNoteId" value="@r.DebitNoteId" /> }
+                                <input name="Lines[@n].Amount" value="@(f.Lines.FirstOrDefault(x => x.SupplierInvoiceId == r.InvoiceId && x.DebitNoteId == r.DebitNoteId)?.Amount.ToString("0.##") ?? "0")" inputmode="decimal" class="form-control" aria-label="Amount for @r.Number" />
+                                n++;
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-4">No open invoices for this supplier.</td></tr> }
+                </tbody>
+            </table></div>
+            <p class="text-secondary small mb-0">Enter the amount to pay against each invoice. Amounts on debit notes are deducted from the payment.</p>
+        }
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a asp-action="Index" class="btn btn-link ms-auto">Cancel</a>
+        <button type="submit" class="btn btn-primary">Post payment</button>
+    </div>
+</form>

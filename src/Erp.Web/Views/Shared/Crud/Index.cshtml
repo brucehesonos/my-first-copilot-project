@@ -78,6 +78,7 @@
                         @if (canManage)
                         {
                             <td class="text-end">
+                                @if (item is Erp.Domain.MasterData.Supplier && Ctx.Has(Permissions.PayablesManage)) { <a asp-action="PaymentDetails" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-building-bank me-1" aria-hidden="true"></i>Payment details</a> }
                                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1" aria-hidden="true"></i>Edit</a>
                                 <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-danger"><i class="ti ti-trash me-1" aria-hidden="true"></i>Delete</a>
                             </td>

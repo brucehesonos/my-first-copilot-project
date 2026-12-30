@@ -1,4 +1,4 @@
-namespace Erp.Domain.Security;
+﻿namespace Erp.Domain.Security;
 
 public static class Permissions
 {
@@ -9,6 +9,10 @@ public static class Permissions
     public const string MasterDataManage = "MasterData.Manage";
     public const string PurchasingView = "Purchasing.View";
     public const string PurchasingManage = "Purchasing.Manage";
+    public const string PurchasingApprove = "Purchasing.Approve";
+    public const string PayablesView = "Payables.View";
+    public const string PayablesManage = "Payables.Manage";
+    public const string PayablesPay = "Payables.Pay";
     public const string SalesView = "Sales.View";
     public const string SalesManage = "Sales.Manage";
     public const string InventoryView = "Inventory.View";
@@ -23,6 +27,7 @@ public static class Permissions
     [
         ("MasterData", "Master Data", true),
         ("Purchasing", "Purchasing", true),
+        ("Payables", "Payables", true),
         ("Sales", "Sales", true),
         ("Inventory", "Inventory", true),
         ("Finance", "Finance", true),
@@ -32,6 +37,8 @@ public static class Permissions
     public static readonly IReadOnlyList<string> All = Modules
         .SelectMany(m => m.HasView ? new[] { $"{m.Module}.View", $"{m.Module}.Manage" } : [$"{m.Module}.Manage"])
         .Append(InventoryViewCost)
+        .Append(PurchasingApprove)
+        .Append(PayablesPay)
         .ToList();
 
     /// <summary>Drops unknown names and adds View for every Manage permission (Manage implies View).</summary>
@@ -43,6 +50,10 @@ public static class Permissions
             var view = manage[..^".Manage".Length] + ".View";
             if (All.Contains(view)) set.Add(view);
         }
+        // Approve implies Purchasing.View, Pay implies Payables.View.
+        if (set.Contains(PurchasingApprove)) set.Add(PurchasingView);
+        if (set.Contains(PayablesPay)) set.Add(PayablesView);
         return set;
     }
 }
+
