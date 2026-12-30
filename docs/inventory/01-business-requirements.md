@@ -222,6 +222,13 @@ affect stock. A posted document can **not** be edited or deleted; it is correcte
 | Q13 | Cost granularity | Per item (moving average), not per lot or serial | Per-lot cost (needs FIFO/specific identification – much bigger) |
 | Q14 | Mixed tracking | An item can't change tracking type after its first movement | Allow conversion with an adjustment wizard (later) |
 
+### Raised by UI design review – confirmed by owner (v1.1)
+| # | Decision |
+|---|---|
+| Q15 | Receipt, Opening balance and Adjustment-up require `Inventory.ViewCost` to post (message: "You need cost permission to post receipts."). Adjustment-up cost defaults to the current average cost. |
+| Q16 | Locations get a **Quarantine** flag (amends IN-02). An expired lot may be transferred only into a Quarantine location; a Blocked lot can never be transferred (amends IN-36 / AC-19). |
+| Q17 | All other open questions in `02-ui-design.md` §16 (items 2–14) are accepted as the designer proposed/assumed. |
+
 ## 9. Delivery plan (document approved)
 1. **UI designer** – `02-ui-design.md`: screens for warehouses, documents (with lot/serial entry), stock on hand, ledger, traceability, expiry report, counts, low-stock.
 2. **Developer** – entities (including lots and serials), migration, posting service, controllers and views.
