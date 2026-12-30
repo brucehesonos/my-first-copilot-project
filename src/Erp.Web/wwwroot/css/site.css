@@ -19,3 +19,8 @@ span.field-validation-error,
 .field-validation-valid:empty { display: none; }
 .validation-summary-errors ul { margin: 0; padding-left: 1.25rem; }
 .validation-summary-valid { display: none; }
+
+/* Collapsible sidebar groups */
+.nav-group-toggle .nav-group-caret { transition: transform .15s; font-size: 1rem; }
+.nav-group-toggle:not(.collapsed) .nav-group-caret { transform: rotate(180deg); }
+.nav-group-items { padding-left: 1.25rem; }

@@ -4,52 +4,67 @@
     bool Is(string c) => string.Equals(c, controller, StringComparison.OrdinalIgnoreCase);
     string Active(string c) => Is(c) ? "active" : "";
     string? Current(string c) => Is(c) ? "page" : null;
+
+    var groups = new List<(string Key, string Label, string Icon, List<(string C, string Label, string Icon, int Badge)> Links)>();
+    if (User.Identity?.IsAuthenticated == true && !Ctx.MustChangePassword)
+    {
+        if (Ctx.Has(Permissions.MasterDataView))
+        {
+            groups.Add(("master", "Master Data", "ti-database", new()
+            {
+                ("Items", "Items", "ti-package", 0), ("ItemCategories", "Item Categories", "ti-category", 0),
+                ("UnitsOfMeasure", "Units of Measure", "ti-ruler-measure", 0), ("Customers", "Customers", "ti-users", 0), ("Suppliers", "Suppliers", "ti-truck", 0),
+            }));
+        }
+        if (Ctx.Has(Permissions.InventoryView))
+        {
+            var low = (await Alerts.LowStockAsync()).Count;
+            var expired = await Alerts.ExpiredLotCountAsync();
+            groups.Add(("inventory", "Inventory", "ti-building-warehouse", new()
+            {
+                ("StockOnHand", "Stock on hand", "ti-packages", 0), ("StockLedger", "Stock ledger", "ti-list-details", 0), ("Traceability", "Traceability", "ti-barcode", 0),
+                ("LowStock", "Low stock", "ti-alert-triangle", low), ("ExpiryReport", "Expiry report", "ti-calendar-time", expired),
+                ("Receipts", "Receipts", "ti-download", 0), ("Issues", "Issues", "ti-upload", 0), ("Transfers", "Transfers", "ti-arrows-exchange", 0),
+                ("Adjustments", "Adjustments", "ti-adjustments", 0), ("StockCounts", "Stock counts", "ti-clipboard-list", 0), ("Warehouses", "Warehouses", "ti-building-warehouse", 0),
+            }));
+        }
+        if (Ctx.Has(Permissions.SecurityManage))
+        {
+            groups.Add(("admin", "Administration", "ti-settings", new()
+            {
+                ("Users", "Users", "ti-user-cog", 0), ("Roles", "Roles", "ti-shield-lock", 0),
+            }));
+        }
+    }
 }
-<ul class="navbar-nav pt-lg-3" aria-label="Main">
+<ul class="navbar-nav pt-lg-3" id="nav-accordion" aria-label="Main">
 @if (User.Identity?.IsAuthenticated == true && !Ctx.MustChangePassword)
 {
     <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index" aria-current="@Current("Home")">
         <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-home" aria-hidden="true"></i></span><span class="nav-link-title">Home</span></a></li>
-    @if (Ctx.Has(Permissions.MasterDataView))
+    @foreach (var g in groups)
     {
-        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Master Data</div></li>
-        <li class="nav-item"><a class="nav-link @Active("Items")" asp-controller="Items" asp-action="Index" aria-current="@Current("Items")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-package" aria-hidden="true"></i></span><span class="nav-link-title">Items</span></a></li>
-        <li class="nav-item"><a class="nav-link @Active("ItemCategories")" asp-controller="ItemCategories" asp-action="Index" aria-current="@Current("ItemCategories")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-category" aria-hidden="true"></i></span><span class="nav-link-title">Item Categories</span></a></li>
-        <li class="nav-item"><a class="nav-link @Active("UnitsOfMeasure")" asp-controller="UnitsOfMeasure" asp-action="Index" aria-current="@Current("UnitsOfMeasure")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-ruler-measure" aria-hidden="true"></i></span><span class="nav-link-title">Units of Measure</span></a></li>
-        <li class="nav-item"><a class="nav-link @Active("Customers")" asp-controller="Customers" asp-action="Index" aria-current="@Current("Customers")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-users" aria-hidden="true"></i></span><span class="nav-link-title">Customers</span></a></li>
-        <li class="nav-item"><a class="nav-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index" aria-current="@Current("Suppliers")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="nav-link-title">Suppliers</span></a></li>
-    }
-    @if (Ctx.Has(Permissions.InventoryView))
-    {
-        var low = (await Alerts.LowStockAsync()).Count;
-        var expired = await Alerts.ExpiredLotCountAsync();
-        var invLinks = new List<(string C, string Label, string Icon, int Badge)>
-        {
-            ("StockOnHand", "Stock on hand", "ti-packages", 0), ("StockLedger", "Stock ledger", "ti-list-details", 0), ("Traceability", "Traceability", "ti-barcode", 0),
-            ("LowStock", "Low stock", "ti-alert-triangle", low), ("ExpiryReport", "Expiry report", "ti-calendar-time", expired),
-            ("Receipts", "Receipts", "ti-download", 0), ("Issues", "Issues", "ti-upload", 0), ("Transfers", "Transfers", "ti-arrows-exchange", 0),
-            ("Adjustments", "Adjustments", "ti-adjustments", 0), ("StockCounts", "Stock counts", "ti-clipboard-list", 0), ("Warehouses", "Warehouses", "ti-building-warehouse", 0),
-        };
-        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Inventory</div></li>
-        @foreach (var l in invLinks)
-        {
-            <li class="nav-item"><a class="nav-link @Active(l.C)" asp-controller="@l.C" asp-action="Index" aria-current="@Current(l.C)">
-                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti @l.Icon" aria-hidden="true"></i></span><span class="nav-link-title">@l.Label</span>
-                @if (l.Badge > 0) { <span class="badge bg-red-lt ms-auto" aria-label="@l.Badge need attention">@l.Badge</span> }</a></li>
-        }
-    }
-    @if (Ctx.Has(Permissions.SecurityManage))
-    {
-        <li class="nav-item mt-2"><div class="nav-link text-uppercase text-secondary fs-5 fw-bold disabled" role="presentation">Administration</div></li>
-        <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index" aria-current="@Current("Users")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-user-cog" aria-hidden="true"></i></span><span class="nav-link-title">Users</span></a></li>
-        <li class="nav-item"><a class="nav-link @Active("Roles")" asp-controller="Roles" asp-action="Index" aria-current="@Current("Roles")">
-            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-shield-lock" aria-hidden="true"></i></span><span class="nav-link-title">Roles</span></a></li>
+        var open = g.Links.Any(l => Is(l.C));
+        var total = g.Links.Sum(l => l.Badge);
+        <li class="nav-item">
+            <a class="nav-link nav-group-toggle @(open ? "" : "collapsed")" href="#menu-@g.Key" data-bs-toggle="collapse" data-bs-parent="#nav-accordion"
+               role="button" aria-expanded="@(open ? "true" : "false")" aria-controls="menu-@g.Key">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti @g.Icon" aria-hidden="true"></i></span>
+                <span class="nav-link-title text-uppercase fw-bold">@g.Label</span>
+                @if (total > 0) { <span class="badge bg-red-lt ms-2" aria-label="@total need attention">@total</span> }
+                <i class="ti ti-chevron-down nav-group-caret ms-auto" aria-hidden="true"></i>
+            </a>
+            <div class="collapse @(open ? "show" : "")" id="menu-@g.Key">
+                <ul class="nav flex-column nav-group-items">
+                    @foreach (var l in g.Links)
+                    {
+                        <li class="nav-item"><a class="nav-link @Active(l.C)" asp-controller="@l.C" asp-action="Index" aria-current="@Current(l.C)">
+                            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti @l.Icon" aria-hidden="true"></i></span><span class="nav-link-title">@l.Label</span>
+                            @if (l.Badge > 0) { <span class="badge bg-red-lt ms-auto" aria-label="@l.Badge need attention">@l.Badge</span> }</a></li>
+                    }
+                </ul>
+            </div>
+        </li>
     }
 }
 </ul>
