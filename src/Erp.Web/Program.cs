@@ -3,6 +3,7 @@ using Erp.Infrastructure.Persistence;
 using Erp.Web.Security;
 using Erp.Web.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddHttpContextAccessor();
+
+// Under IIS the app-pool identity has no user profile, so keys would otherwise live in memory only and every
+// recycle would invalidate login/antiforgery cookies. Persist them to a folder the app pool can write to.
+var keysPath = builder.Configuration["DataProtection:KeysPath"];
+if (string.IsNullOrWhiteSpace(keysPath) && !builder.Environment.IsDevelopment())
+    keysPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Erp", "keys");
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("Erp");
+if (!string.IsNullOrWhiteSpace(keysPath))
+    dataProtection.PersistKeysToFileSystem(Directory.CreateDirectory(keysPath));
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddDbContext<ErpDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("ErpDb"), s => s.MigrationsAssembly("Erp.Infrastructure")));
