@@ -1,0 +1,79 @@
+@model WarehouseListViewModel
+@{
+    ViewData["Title"] = "Warehouses";
+    var canManage = Ctx.Has(Permissions.InventoryManage);
+}
+
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">Inventory</div>
+            <h1 class="page-title">Warehouses</h1>
+        </div>
+        @if (canManage)
+        {
+            <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New warehouse</a></div>
+        }
+    </div>
+</div>
+
+<partial name="_Flash" />
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="d-flex w-100 gap-2" role="search">
+            <div class="input-icon flex-grow-1 search-box">
+                <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
+                <input name="search" value="@Model.Search" class="form-control" placeholder="Search code or name" aria-label="Search code or name" />
+            </div>
+            <button class="btn">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a asp-action="Index" class="btn btn-link">Clear</a> }
+        </form>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-building-warehouse" aria-hidden="true"></i></div>
+            <p class="empty-title">@(string.IsNullOrWhiteSpace(Model.Search) ? "No warehouses yet." : $"No warehouses match \"{Model.Search}\".")</p>
+            @if (canManage && string.IsNullOrWhiteSpace(Model.Search)) { <div class="empty-action"><a asp-action="Create" class="btn btn-primary">New warehouse</a></div> }
+            else if (string.IsNullOrWhiteSpace(Model.Search)) { <p class="empty-subtitle text-secondary">Ask a warehouse administrator to create one.</p> }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table card-table table-vcenter table-hover text-nowrap">
+                <caption class="visually-hidden">Warehouses</caption>
+                <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Locations</th><th scope="col">Status</th><th scope="col" class="w-1"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var (w, locs, used) in Model.Rows)
+                {
+                    <tr>
+                        <td><a asp-action="Edit" asp-route-id="@w.Id">@w.Code</a></td>
+                        <td>@w.Name</td>
+                        <td>@locs</td>
+                        <td><span class="badge @(w.IsActive ? "bg-success-lt" : "bg-secondary-lt")">@(w.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end">
+                            @if (canManage)
+                            {
+                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn-sm btn-ghost-primary" aria-label="Edit @w.Code"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+                                @if (used)
+                                {
+                                    <span class="btn btn-sm btn-ghost-secondary disabled" title="Has stock history: deactivate instead"><i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">Has stock history: deactivate instead</span></span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-action="Delete" asp-route-id="@w.Id" class="d-inline" onsubmit="return confirm('Delete warehouse @w.Code?');">
+                                        <button class="btn btn-sm btn-ghost-danger" aria-label="Delete @w.Code"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                                    </form>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.Search)" />
+</div>

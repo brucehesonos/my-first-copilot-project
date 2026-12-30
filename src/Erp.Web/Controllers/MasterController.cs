@@ -141,6 +141,9 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
         await LoadLookupsAsync();
     }
 
+    /// <summary>Entity-specific validation run after the code check; add ModelState errors to reject.</summary>
+    protected virtual Task ValidateEntityAsync(T entity) => Task.CompletedTask;
+
     private async Task<bool> ValidateCodeAsync(T entity)
     {
         entity.Code = entity.Code?.Trim() ?? string.Empty;
@@ -149,6 +152,7 @@ public abstract class MasterController<T>(ErpDbContext db) : Controller where T 
             ModelState.AddModelError(nameof(MasterEntity.Code), "This code is already in use.");
             return false;
         }
+        await ValidateEntityAsync(entity);
         return ModelState.IsValid;
     }
 

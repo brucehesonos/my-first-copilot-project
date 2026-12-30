@@ -60,6 +60,10 @@ builder.Services.ConfigureApplicationCookie(o =>
 });
 
 builder.Services.AddScoped<IUserContext, UserContext>();
+builder.Services.AddScoped<Erp.Infrastructure.Inventory.StockService>();
+builder.Services.AddScoped<InventoryAlertService>();
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.ValueLengthLimit = 1024 * 1024);
+builder.Services.Configure<MvcOptions>(o => o.MaxModelBindingCollectionSize = 2000);
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
 builder.Services.AddAuthorizationBuilder()

@@ -12,11 +12,11 @@ public static class IdentitySeeder
     private static readonly (string Name, string Description, string[] Permissions)[] Roles =
     [
         (Permissions.AdministratorRole, "Full access, including user and role management.", [.. Permissions.All]),
-        ("Purchasing", "Purchasing staff.", [Permissions.MasterDataView, Permissions.PurchasingView, Permissions.PurchasingManage]),
-        ("Sales", "Sales staff.", [Permissions.MasterDataView, Permissions.SalesView, Permissions.SalesManage]),
-        ("Warehouse", "Warehouse staff.", [Permissions.MasterDataView, Permissions.InventoryView, Permissions.InventoryManage]),
-        ("Finance", "Finance staff.", [Permissions.MasterDataView, Permissions.FinanceView, Permissions.FinanceManage]),
-        ("Viewer", "Read-only access to master data.", [Permissions.MasterDataView]),
+        ("Purchasing", "Purchasing staff.", [Permissions.MasterDataView, Permissions.InventoryView, Permissions.PurchasingView, Permissions.PurchasingManage]),
+        ("Sales", "Sales staff.", [Permissions.MasterDataView, Permissions.InventoryView, Permissions.SalesView, Permissions.SalesManage]),
+        ("Warehouse", "Warehouse staff.", [Permissions.MasterDataView, Permissions.InventoryView, Permissions.InventoryManage, Permissions.InventoryViewCost]),
+        ("Finance", "Finance staff.", [Permissions.MasterDataView, Permissions.FinanceView, Permissions.FinanceManage, Permissions.InventoryView, Permissions.InventoryViewCost]),
+        ("Viewer", "Read-only access to master data and stock.", [Permissions.MasterDataView, Permissions.InventoryView]),
     ];
 
     /// <summary>Idempotent: creates missing roles and the initial admin; keeps the Administrator role complete.</summary>

@@ -41,6 +41,11 @@
                         @Html.DropDownList(name, opts.Select(o => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(o.Text, o.Value, o.Value == p.PropertyGetter!(Model)?.ToString())),
                             "-- Select --", new { @class = "form-select" })
                     }
+                    else if (p.IsEnum)
+                    {
+                        @Html.DropDownList(name, Html.GetEnumSelectList(p.ModelType).Select(o => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(o.Text, o.Value, o.Value == Convert.ToInt32(p.PropertyGetter!(Model)).ToString())),
+                            new { @class = "form-select" })
+                    }
                     else
                     {
                         @Html.Editor(name, new { htmlAttributes = new { @class = "form-control" } })

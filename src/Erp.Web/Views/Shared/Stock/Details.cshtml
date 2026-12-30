@@ -1,0 +1,86 @@
+@model StockDocumentDetails
+@using Erp.Domain.Inventory
+@{
+    var d = Model.Document;
+    ViewData["Title"] = (d.Type == StockDocumentType.Opening ? "Opening balance" : d.Type.ToString()) + " " + d.Number;
+    var canManage = Ctx.Has(Permissions.InventoryManage);
+    var canReverse = canManage && d.Status == StockDocumentStatus.Posted && d.ReversesDocumentId == null && d.ReversedByDocumentId == null;
+    var costVisible = Model.ShowCost;
+}
+
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col">
+            <div class="page-pretitle">Inventory</div>
+            <h1 class="page-title">@ViewData["Title"]</h1>
+        </div>
+        <div class="col-auto ms-auto">
+            <span class="badge bg-success-lt">Posted</span>
+            @if (d.ReversedByDocument != null) { <span class="badge bg-danger-lt">Reversed</span> }
+            @if (d.ReversesDocument != null) { <span class="badge bg-secondary-lt">Reversal</span> }
+        </div>
+    </div>
+</div>
+
+<partial name="_Flash" />
+
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Posting date</dt><dd class="col-sm-9">@d.PostingDate.ToString("yyyy-MM-dd")</dd>
+            @if (d.Warehouse != null) { <dt class="col-sm-3">Warehouse</dt><dd class="col-sm-9">@d.Warehouse.Code - @d.Warehouse.Name</dd> }
+            @if (d.FromLocation != null) { <dt class="col-sm-3">From</dt><dd class="col-sm-9">@d.FromLocation.Warehouse?.Code/@d.FromLocation.Code</dd> }
+            @if (d.ToLocation != null) { <dt class="col-sm-3">To</dt><dd class="col-sm-9">@d.ToLocation.Warehouse?.Code/@d.ToLocation.Code</dd> }
+            @if (d.Reason != null) { <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">@d.Reason</dd> }
+            @if (!string.IsNullOrEmpty(d.Reference)) { <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@d.Reference</dd> }
+            @if (!string.IsNullOrEmpty(d.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@d.Note</dd> }
+            <dt class="col-sm-3">Posted</dt><dd class="col-sm-9">@d.PostedAt?.ToString("yyyy-MM-dd HH:mm") by @d.PostedBy</dd>
+            @if (d.ReversedByDocument != null) { <dt class="col-sm-3">Reversed by</dt><dd class="col-sm-9"><a asp-action="Details" asp-route-id="@d.ReversedByDocument.Id">@d.ReversedByDocument.Number</a></dd> }
+            @if (d.ReversesDocument != null) { <dt class="col-sm-3">Reverses</dt><dd class="col-sm-9"><a asp-action="Details" asp-route-id="@d.ReversesDocument.Id">@d.ReversesDocument.Number</a></dd> }
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+            <caption class="visually-hidden">Lines</caption>
+            <thead><tr>
+                <th scope="col">#</th><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Expiry</th><th scope="col">Serial numbers</th>
+                <th scope="col" class="text-end">Quantity</th>
+                @if (costVisible) { <th scope="col" class="text-end">Unit cost</th> }
+            </tr></thead>
+            <tbody>
+            @foreach (var l in d.Lines)
+            {
+                <tr>
+                    <td>@l.LineNo</td>
+                    <td>@l.Item?.Code - @l.Item?.Name</td>
+                    <td>@(l.LocationId is { } lid && Model.Locations.TryGetValue(lid, out var lab) ? lab : "")</td>
+                    <td>@l.LotNumber</td>
+                    <td>@l.ExpiryDate?.ToString("yyyy-MM-dd")</td>
+                    <td class="text-break">@l.SerialsText</td>
+                    <td class="text-end">@(d.Type == StockDocumentType.Adjustment && !l.IsIncrease ? "-" : "")@l.Quantity.ToString("0.####")</td>
+                    @if (costVisible) { <td class="text-end">@l.UnitCost?.ToString("N4")</td> }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (canReverse)
+{
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">Reverse this document</h2></div>
+        <form method="post" asp-action="Reverse" asp-route-id="@d.Id" class="card-body row g-2 align-items-end" onsubmit="return confirm('Reverse @d.Number? A new posted document undoing it will be created.');">
+            <div class="col-md-8">
+                <label class="form-label required" for="note">Note</label>
+                <input id="note" name="note" maxlength="500" class="form-control" required />
+            </div>
+            <div class="col-auto"><button class="btn btn-danger">Reverse</button></div>
+        </form>
+    </div>
+}
+
+<div class="mt-3"><a asp-action="Index" class="btn btn-link ps-0">Back to list</a></div>

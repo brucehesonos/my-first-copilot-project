@@ -26,12 +26,17 @@
                         <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).Manage" checked="@selected.Contains(m.Module + ".Manage")" disabled="@(dis != null)" aria-label="@m.Label Manage" data-manage /></td>
                     </tr>
                 }
+                    <tr>
+                        <th scope="row" class="text-start fw-normal">Inventory unit costs</th>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.InventoryViewCost" checked="@selected.Contains(Permissions.InventoryViewCost)" disabled="@(dis != null)" aria-label="Inventory unit costs View" /></td>
+                        <td><span class="text-secondary">-</span></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
         <div class="card-footer text-secondary small">
             <div class="form-hint">Manage includes View: ticking Manage also ticks View.</div>
-            <div class="form-hint">Purchasing, Sales, Inventory and Finance screens are not available yet; permissions can be configured ahead of time.</div>
+            <div class="form-hint">Purchasing, Sales and Finance screens are not available yet; permissions can be configured ahead of time. Inventory unit costs controls who sees costs and valuation.</div>
         </div>
     </div>
 </fieldset>

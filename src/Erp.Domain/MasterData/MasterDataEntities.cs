@@ -5,6 +5,9 @@ namespace Erp.Domain.MasterData;
 
 public class UnitOfMeasure : MasterEntity
 {
+    /// <summary>Piece-type unit: quantities are whole numbers (required for serial-tracked items).</summary>
+    [Display(Name = "Whole numbers only")]
+    public bool IsWholeNumber { get; set; }
 }
 
 public class ItemCategory : MasterEntity
@@ -37,6 +40,16 @@ public class Item : MasterEntity
 
     [Display(Name = "Stock tracked")]
     public bool IsStockTracked { get; set; } = true;
+
+    [Display(Name = "Tracking type")]
+    public Inventory.TrackingType TrackingType { get; set; }
+
+    [Display(Name = "Expiry tracked")]
+    public bool IsExpiryTracked { get; set; }
+
+    /// <summary>Moving average cost per base unit, maintained by the stock posting service.</summary>
+    [ScaffoldColumn(false)]
+    public decimal AverageCost { get; set; }
 }
 
 /// <summary>Shared fields for trading partners.</summary>

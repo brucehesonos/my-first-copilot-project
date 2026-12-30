@@ -322,7 +322,7 @@ public class AcceptanceTests(ServerFixture fx)
         var editPage = await admin.Follow(edit);
         Assert.True(editPage.Has("System roles cannot be modified."));
         Assert.Contains("Security.Manage", await fx.RolePermissions("Administrator"));
-        Assert.Equal(10 + 1, (await fx.RolePermissions("Administrator")).Count);
+        Assert.Equal(12, (await fx.RolePermissions("Administrator")).Count);
 
         Assert.True((await fx.CreateRole(admin, "InUse1", "Sales.View")).IsRedirect);
         await fx.EnsureUserAsync("ac14user", "InUse1");

@@ -1,0 +1,36 @@
+@model ExpiryModel
+@{ ViewData["Title"] = "Expiry report"; }
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Inventory</div><h1 class="page-title">Expiry report</h1></div>
+        <div class="col-auto ms-auto"><a class="btn" asp-action="Csv" asp-route-days="@Model.Days"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a></div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <label for="days" class="mb-0">Expiring within (days)</label>
+            <input id="days" type="number" min="0" max="3650" name="days" value="@Model.Days" class="form-control w-auto" />
+            <button class="btn">Apply</button>
+        </form>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty"><div class="empty-icon"><i class="ti ti-calendar-check" aria-hidden="true"></i></div><p class="empty-title">No lots expire within @Model.Days days.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+            <caption class="visually-hidden">Expiring lots</caption>
+            <thead><tr><th scope="col">Item</th><th scope="col">Lot</th><th scope="col">Expiry</th><th scope="col" class="text-end">Days left</th><th scope="col">Status</th><th scope="col" class="text-end">Quantity</th><th scope="col">Locations</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr><td>@r.ItemCode - @r.ItemName</td><td><a asp-controller="Traceability" asp-action="Index" asp-route-q="@r.LotNumber">@r.LotNumber</a></td><td>@r.Expiry.ToString("yyyy-MM-dd")</td>
+                    <td class="text-end">@(r.DaysLeft < 0 ? "Expired" : r.DaysLeft.ToString())</td>
+                    <td><span class="badge @(r.Status == TrackingStatus.Blocked ? "bg-danger-lt" : "bg-success-lt")">@r.Status</span></td>
+                    <td class="text-end">@r.Quantity.ToString("0.####")</td><td>@r.Locations</td></tr>
+            }
+            </tbody></table></div>
+    }
+</div>
