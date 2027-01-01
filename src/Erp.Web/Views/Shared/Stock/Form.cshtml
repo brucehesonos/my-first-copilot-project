@@ -14,10 +14,10 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Inventory</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Inventory"]</div>
+            <h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1>
         </div>
-        <div class="col-auto ms-auto"><span class="badge bg-warning-lt">Draft</span></div>
+        <div class="col-auto ms-auto"><span class="badge bg-warning-lt">@L["Draft"]</span></div>
     </div>
 </div>
 
@@ -26,34 +26,34 @@
 @if (Model.Errors.Count > 0)
 {
     <div class="alert alert-danger" role="alert">
-        <div class="fw-bold mb-1">Nothing was posted. Fix the following:</div>
-        <ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul>
+        <div class="fw-bold mb-1">@L["Nothing was posted. Fix the following:"]</div>
+        <ul class="mb-0">@foreach (var e in Model.Errors) { <li>@L.Translate(e)</li> }</ul>
     </div>
 }
 
 <form method="post" class="card">
-    <button type="submit" name="cmd" value="save" class="d-none" tabindex="-1" aria-hidden="true">Save</button>
+    <button type="submit" name="cmd" value="save" class="d-none" tabindex="-1" aria-hidden="true">@L["Save"]</button>
     <input type="hidden" name="Type" value="@((int)t)" />
     <div class="card-body">
         <div class="row g-3 mb-3">
             <div class="col-md-3">
-                <label class="form-label required" for="PostingDate">Posting date</label>
+                <label class="form-label required" for="PostingDate">@L["Posting date"]</label>
                 <input type="date" id="PostingDate" name="PostingDate" value="@f.PostingDate.ToString("yyyy-MM-dd")" class="form-control" />
-                <div class="form-hint">Today or up to 30 days back.</div>
+                <div class="form-hint">@L["Today or up to 30 days back."]</div>
             </div>
             @if (isTransfer)
             {
                 <div class="col-md-4">
-                    <label class="form-label required" for="FromLocationId">From location</label>
+                    <label class="form-label required" for="FromLocationId">@L["From location"]</label>
                     <select id="FromLocationId" name="FromLocationId" class="form-select">
-                        <option value="">-- Select --</option>
+                        <option value="">@L["-- Select --"]</option>
                         @foreach (var o in Model.Locations) { <option value="@o.Value" selected="@(o.Value == f.FromLocationId?.ToString())">@o.Text</option> }
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label required" for="ToLocationId">To location</label>
+                    <label class="form-label required" for="ToLocationId">@L["To location"]</label>
                     <select id="ToLocationId" name="ToLocationId" class="form-select">
-                        <option value="">-- Select --</option>
+                        <option value="">@L["-- Select --"]</option>
                         @foreach (var o in Model.Locations) { <option value="@o.Value" selected="@(o.Value == f.ToLocationId?.ToString())">@o.Text</option> }
                     </select>
                 </div>
@@ -61,54 +61,54 @@
             else
             {
                 <div class="col-md-4">
-                    <label class="form-label" for="WarehouseId">Warehouse</label>
+                    <label class="form-label" for="WarehouseId">@L["Warehouse"]</label>
                     <select id="WarehouseId" name="WarehouseId" class="form-select">
-                        <option value="">-- Select --</option>
+                        <option value="">@L["-- Select --"]</option>
                         @foreach (var o in Model.Warehouses) { <option value="@o.Value" selected="@(o.Value == f.WarehouseId?.ToString())">@o.Text</option> }
                     </select>
-                    <div class="form-hint">Lines without a location use the warehouse's default location.</div>
+                    <div class="form-hint">@L["Lines without a location use the warehouse's default location."]</div>
                 </div>
             }
             @if (isAdj)
             {
                 <div class="col-md-3">
-                    <label class="form-label required" for="Reason">Reason</label>
+                    <label class="form-label required" for="Reason">@L["Reason"]</label>
                     <select id="Reason" name="Reason" class="form-select">
-                        <option value="">-- Select --</option>
+                        <option value="">@L["-- Select --"]</option>
                         @foreach (var o in Html.GetEnumSelectList<AdjustmentReason>()) { <option value="@o.Value" selected="@(o.Value == ((int?)f.Reason)?.ToString())">@o.Text</option> }
                     </select>
                 </div>
             }
             <div class="col-md-3">
-                <label class="form-label" for="Reference">Reference</label>
+                <label class="form-label" for="Reference">@L["Reference"]</label>
                 <input id="Reference" name="Reference" value="@f.Reference" maxlength="50" class="form-control" />
             </div>
             <div class="col-md-6">
-                <label class="form-label @(isAdj ? "" : "")" for="Note">Note @if (isAdj) { <span class="text-secondary">(required when the reason is Other)</span> }</label>
+                <label class="form-label @(isAdj ? "" : "")" for="Note">@L["Note"] @if (isAdj) { <span class="text-secondary">@L["(required when the reason is Other)"]</span> }</label>
                 <input id="Note" name="Note" value="@f.Note" maxlength="500" class="form-control" />
             </div>
         </div>
         @if (Model.IsOpening)
         {
-            <div class="alert alert-info">Opening balances are only allowed for items that have no other movements.</div>
+            <div class="alert alert-info">@L["Opening balances are only allowed for items that have no other movements."]</div>
         }
 
         <div class="table-responsive">
             <table class="table table-vcenter">
-                <caption class="visually-hidden">Document lines</caption>
+                <caption class="visually-hidden">@L["Document lines"]</caption>
                 <thead>
                     <tr>
                         <th scope="col">#</th>
-                        <th scope="col">Item</th>
-                        @if (!isTransfer) { <th scope="col">Location</th> }
-                        @if (isAdj) { <th scope="col">Direction</th> }
-                        <th scope="col">Lot (lot items)</th>
-                        <th scope="col">Mfg date</th>
-                        <th scope="col">Expiry date</th>
-                        <th scope="col">Serial numbers (serial items)</th>
-                        <th scope="col">Quantity</th>
-                        @if (showCostCol) { <th scope="col">Unit cost</th> }
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        <th scope="col">@L["Item"]</th>
+                        @if (!isTransfer) { <th scope="col">@L["Location"]</th> }
+                        @if (isAdj) { <th scope="col">@L["Direction"]</th> }
+                        <th scope="col">@L["Lot (lot items)"]</th>
+                        <th scope="col">@L["Mfg date"]</th>
+                        <th scope="col">@L["Expiry date"]</th>
+                        <th scope="col">@L["Serial numbers (serial items)"]</th>
+                        <th scope="col">@L["Quantity"]</th>
+                        @if (showCostCol) { <th scope="col">@L["Unit cost"]</th> }
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -118,19 +118,19 @@
                     <tr>
                         <td>@(i + 1)</td>
                         <td style="min-width:14rem">
-                            <select name="Lines[@i].ItemId" class="form-select" aria-label="Item, line @(i + 1)">
-                                <option value="0">-- Select --</option>
+                            <select name="Lines[@i].ItemId" class="form-select" aria-label="@L["Item, line {0}", i + 1]">
+                                <option value="0">@L["-- Select --"]</option>
                                 @foreach (var o in Model.Items)
                                 {
-                                    <option value="@o.Id" selected="@(o.Id == l.ItemId)">@o.Text@(o.Tracking == TrackingType.None ? "" : o.Tracking == TrackingType.Lot ? " [lot]" : " [serial]")</option>
+                                    <option value="@o.Id" selected="@(o.Id == l.ItemId)">@o.Text@(o.Tracking == TrackingType.None ? "" : o.Tracking == TrackingType.Lot ? " [" + L["lot"] + "]" : " [" + L["serial"] + "]")</option>
                                 }
                             </select>
                         </td>
                         @if (!isTransfer)
                         {
                             <td style="min-width:10rem">
-                                <select name="Lines[@i].LocationId" class="form-select" aria-label="Location, line @(i + 1)">
-                                    <option value="">(default)</option>
+                                <select name="Lines[@i].LocationId" class="form-select" aria-label="@L["Location, line {0}", i + 1]">
+                                    <option value="">@L["(default)"]</option>
                                     @foreach (var o in Model.Locations) { <option value="@o.Value" selected="@(o.Value == l.LocationId?.ToString())">@o.Text</option> }
                                 </select>
                             </td>
@@ -138,46 +138,46 @@
                         @if (isAdj)
                         {
                             <td>
-                                <select name="Lines[@i].IsIncrease" class="form-select" aria-label="Direction, line @(i + 1)">
-                                    <option value="true" selected="@l.IsIncrease">Increase</option>
-                                    <option value="false" selected="@(!l.IsIncrease)">Decrease</option>
+                                <select name="Lines[@i].IsIncrease" class="form-select" aria-label="@L["Direction, line {0}", i + 1]">
+                                    <option value="true" selected="@l.IsIncrease">@L["Increase"]</option>
+                                    <option value="false" selected="@(!l.IsIncrease)">@L["Decrease"]</option>
                                 </select>
                             </td>
                         }
-                        <td><input name="Lines[@i].LotNumber" value="@l.LotNumber" maxlength="40" class="form-control" aria-label="Lot number, line @(i + 1)" /></td>
-                        <td><input type="date" name="Lines[@i].ManufactureDate" value="@l.ManufactureDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="Manufacture date, line @(i + 1)" /></td>
-                        <td><input type="date" name="Lines[@i].ExpiryDate" value="@l.ExpiryDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="Expiry date, line @(i + 1)" /></td>
-                        <td style="min-width:12rem"><textarea name="Lines[@i].SerialsText" rows="1" class="form-control" aria-label="Serial numbers, line @(i + 1)" placeholder="One per line, or SN001-SN010">@l.SerialsText</textarea></td>
-                        <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@(l.Quantity == 0 ? "" : l.Quantity.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="Quantity, line @(i + 1)" /></td>
+                        <td><input name="Lines[@i].LotNumber" value="@l.LotNumber" maxlength="40" class="form-control" aria-label="@L["Lot number, line {0}", i + 1]" /></td>
+                        <td><input type="date" name="Lines[@i].ManufactureDate" value="@l.ManufactureDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="@L["Manufacture date, line {0}", i + 1]" /></td>
+                        <td><input type="date" name="Lines[@i].ExpiryDate" value="@l.ExpiryDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="@L["Expiry date, line {0}", i + 1]" /></td>
+                        <td style="min-width:12rem"><textarea name="Lines[@i].SerialsText" rows="1" class="form-control" aria-label="@L["Serial numbers, line {0}", i + 1]" placeholder="@L["One per line, or SN001-SN010"]">@l.SerialsText</textarea></td>
+                        <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@(l.Quantity == 0 ? "" : l.Quantity.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="@L["Quantity, line {0}", i + 1]" /></td>
                         @if (showCostCol)
                         {
-                            <td style="min-width:7rem"><input name="Lines[@i].UnitCost" value="@(l.UnitCost?.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="Unit cost, line @(i + 1)" /></td>
+                            <td style="min-width:7rem"><input name="Lines[@i].UnitCost" value="@(l.UnitCost?.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="@L["Unit cost, line {0}", i + 1]" /></td>
                         }
                         <td class="text-nowrap">
                             @if (!incomingType)
                             {
-                                <button type="submit" name="cmd" value="suggest:@i" class="btn btn-sm btn-ghost-primary" title="Suggest lots (first expiry first)">Suggest lots</button>
+                                <button type="submit" name="cmd" value="suggest:@i" class="btn btn-sm btn-ghost-primary" title="@L["Suggest lots (first expiry first)"]">@L["Suggest lots"]</button>
                             }
-                            <button type="submit" name="cmd" value="remove:@i" class="btn btn-sm btn-ghost-danger" aria-label="Remove line @(i + 1)"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                            <button type="submit" name="cmd" value="remove:@i" class="btn btn-sm btn-ghost-danger" aria-label="@L["Remove line {0}", i + 1]"><i class="ti ti-trash" aria-hidden="true"></i></button>
                         </td>
                     </tr>
                 }
                 </tbody>
             </table>
         </div>
-        <button type="submit" name="cmd" value="addline" class="btn btn-outline-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>Add line</button>
+        <button type="submit" name="cmd" value="addline" class="btn btn-outline-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L["Add line"]</button>
     </div>
     <div class="card-footer d-flex gap-2">
         @if (!isNew)
         {
-            <button type="submit" form="deleteDraft" class="btn btn-ghost-danger me-auto"><i class="ti ti-trash me-1" aria-hidden="true"></i>Delete draft</button>
+            <button type="submit" form="deleteDraft" class="btn btn-ghost-danger me-auto"><i class="ti ti-trash me-1" aria-hidden="true"></i>@L["Delete draft"]</button>
         }
-        <a asp-action="Index" class="btn btn-link ms-auto">Cancel</a>
-        <button type="submit" name="cmd" value="save" class="btn">Save draft</button>
-        <button type="submit" name="cmd" value="post" class="btn btn-primary">Post</button>
+        <a asp-action="Index" class="btn btn-link ms-auto">@L["Cancel"]</a>
+        <button type="submit" name="cmd" value="save" class="btn">@L["Save draft"]</button>
+        <button type="submit" name="cmd" value="post" class="btn btn-primary">@L["Post"]</button>
     </div>
 </form>
 @if (!isNew)
 {
-    <form id="deleteDraft" method="post" asp-action="Delete" asp-route-id="@f.Id" onsubmit="return confirm('Delete this draft?');"></form>
+    <form id="deleteDraft" method="post" asp-action="Delete" asp-route-id="@f.Id" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["Delete this draft?"]"></form>
 }

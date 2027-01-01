@@ -8,6 +8,7 @@
         decimal m => d.AmountColumns.Contains(col) ? m.ToString("N2") : m.ToString("0.####"),
         DateOnly dt => dt.ToString("yyyy-MM-dd"),
         DateTime dt => dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+        Enum e => L.Enum(e),
         _ => v.ToString() ?? "",
     };
     bool Right(object? v) => v is decimal or int;
@@ -17,13 +18,13 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">@Model.PreTitle</div>
-            <h1 class="page-title">@Model.Data.Title</h1>
+            <div class="page-pretitle">@L.Translate(Model.PreTitle)</div>
+            <h1 class="page-title">@L.Translate(Model.Data.Title)</h1>
         </div>
         @if (Model.Ready)
         {
             <div class="col-auto ms-auto">
-                <a asp-action="@Model.ExportAction" asp-all-route-data="q" class="btn btn-outline-secondary" aria-label="Export @Model.Data.Title.ToLowerInvariant() to CSV"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a>
+                <a asp-action="@Model.ExportAction" asp-all-route-data="q" class="btn btn-outline-secondary" aria-label="@L["Export {0} to CSV", L.Translate(Model.Data.Title).ToLowerInvariant()]"><i class="ti ti-download me-1" aria-hidden="true"></i>@L["Export CSV"]</a>
             </div>
         }
     </div>
@@ -40,7 +41,7 @@
                 @foreach (var f in Model.Filters)
                 {
                     <div>
-                        <label class="form-label mb-1" for="f-@f.Name">@f.Label</label>
+                        <label class="form-label mb-1" for="f-@f.Name">@L.Translate(f.Label)</label>
                         @if (f.Type == "date")
                         {
                             <input type="date" id="f-@f.Name" name="@f.Name" value="@f.Value" class="form-control" />
@@ -48,30 +49,30 @@
                         else
                         {
                             <select id="f-@f.Name" name="@f.Name" class="form-select">
-                                @if (!f.Required) { <option value="">All</option> } else { <option value="">-- Select --</option> }
+                                @if (!f.Required) { <option value="">@L["All"]</option> } else { <option value="">@L["-- Select --"]</option> }
                                 @foreach (var o in f.Options) { <option value="@o.Value" selected="@(o.Value == f.Value)">@o.Text</option> }
                             </select>
                         }
                     </div>
                 }
-                <button class="btn btn-primary">Show</button>
+                <button class="btn btn-primary">@L["Show"]</button>
             </form>
         </div>
     }
     @if (!Model.Ready)
     {
-        <div class="card-body text-secondary">@(Model.Intro ?? "Choose the filters and press Show.")</div>
+        <div class="card-body text-secondary">@L.Translate(Model.Intro ?? "Choose the filters and press Show.")</div>
     }
     else if (d.Rows.Count == 0)
     {
-        <div class="empty"><div class="empty-icon"><i class="ti ti-file-off" aria-hidden="true"></i></div><p class="empty-title">No rows match.</p></div>
+        <div class="empty"><div class="empty-icon"><i class="ti ti-file-off" aria-hidden="true"></i></div><p class="empty-title">@L["No rows match."]</p></div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table card-table table-vcenter table-hover text-nowrap">
-                <caption class="visually-hidden">@Model.Data.Title</caption>
-                <thead><tr>@for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@d.Headers[c]</th> }</tr></thead>
+                <caption class="visually-hidden">@L.Translate(Model.Data.Title)</caption>
+                                <thead><tr>@for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@L.Translate(d.Headers[c])</th> }</tr></thead>
                 <tbody>
                 @for (var r = 0; r < d.Rows.Count; r++)
                 {
@@ -95,7 +96,7 @@
     }
     @if (Model.Ready && Model.Data.Footer is { } foot && Amounts())
     {
-        <div class="card-footer text-secondary small">@foot</div>
+        <div class="card-footer text-secondary small">@L.Translate(foot)</div>
     }
 </div>
 @functions { bool Amounts() => Model.AmountsVisible ?? Ctx.CanSeePurchaseAmounts; }

@@ -2,47 +2,47 @@
 @{ ViewData["Title"] = "Stock ledger"; }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
-        <div class="col"><div class="page-pretitle">Inventory</div><h1 class="page-title">Stock ledger</h1></div>
-        <div class="col-auto ms-auto"><a class="btn" asp-action="Csv" asp-route-itemId="@Model.ItemId" asp-route-warehouseId="@Model.WarehouseId" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a></div>
+        <div class="col"><div class="page-pretitle">@L["Inventory"]</div><h1 class="page-title">@L["Stock ledger"]</h1></div>
+        <div class="col-auto ms-auto"><a class="btn" asp-action="Csv" asp-route-itemId="@Model.ItemId" asp-route-warehouseId="@Model.WarehouseId" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"><i class="ti ti-download me-1" aria-hidden="true"></i>@L["Export CSV"]</a></div>
     </div>
 </div>
 <div class="card">
     <div class="card-header">
         <form method="get" class="d-flex flex-wrap w-100 gap-2">
-            <select name="itemId" class="form-select w-auto" aria-label="Item">
-                <option value="">All items</option>
+            <select name="itemId" class="form-select w-auto"             aria-label="@L["Item"]">
+                            <option value="">@L["All items"]</option>
                 @foreach (var w in Model.Items) { <option value="@w.Value" selected="@(w.Value == Model.ItemId?.ToString())">@w.Text</option> }
             </select>
-            <select name="warehouseId" class="form-select w-auto" aria-label="Warehouse">
-                <option value="">All warehouses</option>
+            <select name="warehouseId" class="form-select w-auto"             aria-label="@L["Warehouse"]">
+                            <option value="">@L["All warehouses"]</option>
                 @foreach (var w in Model.Warehouses) { <option value="@w.Value" selected="@(w.Value == Model.WarehouseId?.ToString())">@w.Text</option> }
             </select>
-            <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control w-auto" aria-label="From date" />
-            <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control w-auto" aria-label="To date" />
-            <button class="btn">Apply</button>
+            <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control w-auto"             aria-label="@L["From date"]" />
+                        <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control w-auto" aria-label="@L["To date"]" />
+                        <button class="btn">@L["Apply"]</button>
             @if (Model.ItemId != null)
             {
-                <span class="badge @(Model.Reconciled ? "bg-success-lt" : "bg-danger-lt") align-self-center">@(Model.Reconciled ? "Reconciled" : "Not reconciled")</span>
+                <span class="badge @(Model.Reconciled ? "bg-success-lt" : "bg-danger-lt") align-self-center">@(Model.Reconciled ? L["Reconciled"] : L["Not reconciled"])</span>
             }
         </form>
     </div>
     @if (Model.Rows.Count == 0)
     {
-        <div class="empty"><div class="empty-icon"><i class="ti ti-list-search" aria-hidden="true"></i></div><p class="empty-title">No movements found.</p></div>
+        <div class="empty"><div class="empty-icon"><i class="ti ti-list-search" aria-hidden="true"></i></div><p class="empty-title">@L["No movements found."]</p></div>
     }
     else
     {
         <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
-            <caption class="visually-hidden">Stock ledger</caption>
-            <thead><tr><th scope="col">Date</th><th scope="col">Document</th><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Serial</th><th scope="col" class="text-end">Quantity</th>
-                @if (Model.ItemId != null) { <th scope="col" class="text-end">Balance</th> }
-                @if (Model.ShowCost) { <th scope="col" class="text-end">Unit cost</th><th scope="col" class="text-end">Value</th> }</tr></thead>
+            <caption class="visually-hidden">@L["Stock ledger"]</caption>
+                        <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["Document"]</th><th scope="col">@L["Item"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Serial"]</th><th scope="col" class="text-end">@L["Quantity"]</th>
+                            @if (Model.ItemId != null) { <th scope="col" class="text-end">@L["Balance"]</th> }
+                            @if (Model.ShowCost) { <th scope="col" class="text-end">@L["Unit cost"]</th><th scope="col" class="text-end">@L["Value"]</th> }</tr></thead>
             <tbody>
             @foreach (var r in Model.Rows)
             {
                 var ctl = r.Type switch { StockDocumentType.Receipt or StockDocumentType.Opening => "Receipts", StockDocumentType.Issue => "Issues", StockDocumentType.Transfer => "Transfers", _ => "Adjustments" };
                 <tr><td>@r.Date.ToString("yyyy-MM-dd")</td>
-                    <td><a asp-controller="@ctl" asp-action="Details" asp-route-id="@r.DocumentId">@r.Number</a>@if (r.IsReversal) { <span class="badge bg-secondary-lt ms-1">Reversal</span> }</td>
+                    <td><a asp-controller="@ctl" asp-action="Details" asp-route-id="@r.DocumentId">@r.Number</a>@if (r.IsReversal) { <span class="badge bg-secondary-lt ms-1">@L["Reversal"]</span> }</td>
                     <td>@r.Item</td><td>@r.Location</td><td>@r.Lot</td><td>@r.Serial</td>
                     <td class="text-end">@r.Qty.ToString("+0.####;-0.####")</td>
                     @if (Model.ItemId != null) { <td class="text-end">@r.Balance.ToString("0.####")</td> }

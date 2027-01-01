@@ -1,30 +1,30 @@
-@model GrnPage
+﻿@model GrnPage
 @{
     var f = Model.Form;
     var po = Model.Po;
     ViewData["Title"] = "Receive goods for " + po.Number;
 }
-<div class="page-header d-print-none"><div class="page-pretitle">Purchasing</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Purchasing"]</div><h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1></div>
 <partial name="_Flash" />
 @if (Model.Errors.Count > 0)
 {
-    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">Fix the following:</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">@L["Fix the following:"]</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@L.Translate(e)</li> }</ul></div>
 }
 <form method="post" class="card">
     <input type="hidden" name="PurchaseOrderId" value="@f.PurchaseOrderId" />
     <div class="card-body">
-        <p class="text-secondary">Supplier: <strong>@po.Supplier?.Name</strong> · Warehouse: <strong>@po.Warehouse?.Name</strong>. Receiving more than 10% above the ordered quantity is blocked.</p>
+        <p class="text-secondary">@L["Supplier"]: <strong>@po.Supplier?.Name</strong> ·         @L["Warehouse"]: <strong>@po.Warehouse?.Name</strong>. @L["Receiving more than 10% above the ordered quantity is blocked."]</p>
         <div class="row g-3 mb-3">
-            <div class="col-md-3"><label class="form-label required" for="ReceiptDate">Receipt date</label>
+                    <div class="col-md-3"><label class="form-label required" for="ReceiptDate">@L["Receipt date"]</label>
                 <input type="date" id="ReceiptDate" name="ReceiptDate" value="@f.ReceiptDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
-            <div class="col-md-3"><label class="form-label required" for="DeliveryNote">Delivery note no.</label>
+                    <div class="col-md-3"><label class="form-label required" for="DeliveryNote">@L["Delivery note no."]</label>
                 <input id="DeliveryNote" name="DeliveryNote" value="@f.DeliveryNote" maxlength="50" class="form-control" /></div>
-            <div class="col-md-6"><label class="form-label" for="Note">Note</label>
+                    <div class="col-md-6"><label class="form-label" for="Note">@L["Note"]</label>
                 <input id="Note" name="Note" value="@f.Note" maxlength="500" class="form-control" /></div>
         </div>
         <div class="table-responsive"><table class="table table-vcenter">
-            <caption class="visually-hidden">Lines to receive</caption>
-            <thead><tr><th scope="col">Item</th><th scope="col" class="text-end">Ordered</th><th scope="col" class="text-end">Received</th><th scope="col">Receive now</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Mfg date</th><th scope="col">Expiry</th><th scope="col">Serial numbers</th></tr></thead>
+            <caption class="visually-hidden">@L["Lines to receive"]</caption>
+                        <thead><tr><th scope="col">@L["Item"]</th><th scope="col" class="text-end">@L["Ordered"]</th><th scope="col" class="text-end">@L["Received"]</th><th scope="col">@L["Receive now"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Mfg date"]</th><th scope="col">@L["Expiry"]</th><th scope="col">@L["Serial numbers"]</th></tr></thead>
             <tbody>
             @for (var i = 0; i < f.Lines.Count; i++)
             {
@@ -34,20 +34,20 @@
                 <tr>
                     <td>@it?.Code - @it?.Name<input type="hidden" name="Lines[@i].PurchaseOrderLineId" value="@l.PurchaseOrderLineId" /></td>
                     <td class="text-end">@pl.Quantity.ToString("0.####")</td><td class="text-end">@pl.ReceivedQuantity.ToString("0.####")</td>
-                    <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@l.Quantity.ToString("0.####")" inputmode="decimal" class="form-control" aria-label="Receive quantity, @it?.Code" /></td>
-                    <td style="min-width:10rem"><select name="Lines[@i].LocationId" class="form-select" aria-label="Location, @it?.Code"><option value="">-- Select --</option>
+                    <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@l.Quantity.ToString("0.####")" inputmode="decimal" class="form-control"                     aria-label="@L["Receive quantity, {0}", it?.Code]" /></td>
+                                        <td style="min-width:10rem"><select name="Lines[@i].LocationId" class="form-select" aria-label="@L["Location, {0}", it?.Code]"><option value="">@L["-- Select --"]</option>
                         @foreach (var o in Model.Locations) { <option value="@o.Value" selected="@(o.Value == l.LocationId?.ToString())">@o.Text</option> }</select></td>
-                    <td><input name="Lines[@i].LotNumber" value="@l.LotNumber" maxlength="40" class="form-control" aria-label="Lot, @it?.Code" disabled="@(it?.TrackingType != TrackingType.Lot)" /></td>
-                    <td><input type="date" name="Lines[@i].ManufactureDate" value="@l.ManufactureDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="Manufacture date, @it?.Code" disabled="@(it?.TrackingType != TrackingType.Lot)" /></td>
-                    <td><input type="date" name="Lines[@i].ExpiryDate" value="@l.ExpiryDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="Expiry date, @it?.Code" disabled="@(it?.IsExpiryTracked != true)" /></td>
-                    <td><textarea name="Lines[@i].SerialsText" rows="1" class="form-control" aria-label="Serial numbers, @it?.Code" disabled="@(it?.TrackingType != TrackingType.Serial)">@l.SerialsText</textarea></td>
+                    <td><input name="Lines[@i].LotNumber" value="@l.LotNumber" maxlength="40" class="form-control" aria-label="@L["Lot, {0}", it?.Code]" disabled="@(it?.TrackingType != TrackingType.Lot)" /></td>
+                    <td><input type="date" name="Lines[@i].ManufactureDate" value="@l.ManufactureDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="@L["Manufacture date, {0}", it?.Code]" disabled="@(it?.TrackingType != TrackingType.Lot)" /></td>
+                    <td><input type="date" name="Lines[@i].ExpiryDate" value="@l.ExpiryDate?.ToString("yyyy-MM-dd")" class="form-control" aria-label="@L["Expiry date, {0}", it?.Code]" disabled="@(it?.IsExpiryTracked != true)" /></td>
+                    <td><textarea name="Lines[@i].SerialsText" rows="1" class="form-control" aria-label="@L["Serial numbers, {0}", it?.Code]" disabled="@(it?.TrackingType != TrackingType.Serial)">@l.SerialsText</textarea></td>
                 </tr>
             }
             </tbody>
         </table></div>
     </div>
     <div class="card-footer d-flex gap-2">
-        <a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@po.Id" class="btn btn-link ms-auto">Cancel</a>
-        <button type="submit" class="btn btn-primary">Post receipt</button>
+        <a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@po.Id"         class="btn btn-link ms-auto">@L["Cancel"]</a>
+                <button type="submit" class="btn btn-primary">@L["Post receipt"]</button>
     </div>
 </form>

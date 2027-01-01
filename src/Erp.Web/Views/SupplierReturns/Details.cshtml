@@ -1,22 +1,22 @@
-@model ReturnDetails
+﻿@model ReturnDetails
 @{
     var r = Model.Ret;
     ViewData["Title"] = "Supplier return " + r.Number;
     var amounts = Ctx.CanSeePurchaseAmounts;
 }
-<div class="page-header d-print-none"><div class="page-pretitle">Purchasing</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Purchasing"]</div><h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1></div>
 <partial name="_Flash" />
 <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
-    <dt class="col-sm-3">Goods receipt</dt><dd class="col-sm-9"><a asp-controller="GoodsReceipts" asp-action="Details" asp-route-id="@r.GoodsReceiptId">@r.GoodsReceipt?.Number</a></dd>
-    <dt class="col-sm-3">Supplier</dt><dd class="col-sm-9">@r.Supplier?.Name</dd>
-    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@r.ReturnDate.ToString("yyyy-MM-dd")</dd>
-    <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">@r.Reason</dd>
-    @if (!string.IsNullOrEmpty(r.Reference)) { <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@r.Reference</dd> }
-    @if (r.DebitNote != null && Ctx.HasAny(Permissions.PayablesView, Permissions.PurchasingManage)) { <dt class="col-sm-3">Debit note</dt><dd class="col-sm-9"><a asp-controller="DebitNotes" asp-action="Details" asp-route-id="@r.DebitNoteId">@r.DebitNote.Number</a></dd> }
+    <dt class="col-sm-3">@L["Goods receipt"]</dt><dd class="col-sm-9"><a asp-controller="GoodsReceipts" asp-action="Details" asp-route-id="@r.GoodsReceiptId">@r.GoodsReceipt?.Number</a></dd>
+    <dt class="col-sm-3">@L["Supplier"]</dt><dd class="col-sm-9">@r.Supplier?.Name</dd>
+    <dt class="col-sm-3">@L["Date"]</dt><dd class="col-sm-9">@r.ReturnDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">@L["Reason"]</dt><dd class="col-sm-9">@L.Enum(r.Reason)</dd>
+    @if (!string.IsNullOrEmpty(r.Reference)) { <dt class="col-sm-3">@L["Reference"]</dt><dd class="col-sm-9">@r.Reference</dd> }
+    @if (r.DebitNote != null && Ctx.HasAny(Permissions.PayablesView, Permissions.PurchasingManage)) { <dt class="col-sm-3">@L["Debit note"]</dt><dd class="col-sm-9"><a asp-controller="DebitNotes" asp-action="Details" asp-route-id="@r.DebitNoteId">@r.DebitNote.Number</a></dd> }
 </dl></div></div>
 <div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
-    <caption class="visually-hidden">Lines</caption>
-    <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col" class="text-end">Quantity</th>@if (amounts) { <th scope="col" class="text-end">Unit price</th> }</tr></thead>
+    <caption class="visually-hidden">@L["Lines"]</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">@L["Item"]</th><th scope="col" class="text-end">@L["Quantity"]</th>@if (amounts) { <th scope="col" class="text-end">@L["Unit price"]</th> }</tr></thead>
     <tbody>@foreach (var l in r.Lines.OrderBy(x => x.LineNo)) { <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="text-end">@l.Quantity.ToString("0.####")</td>@if (amounts) { <td class="text-end">@l.UnitPrice.ToString("N4")</td> }</tr> }</tbody>
 </table></div></div>
 <partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

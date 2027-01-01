@@ -7,12 +7,12 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Inventory</div>
-            <h1 class="page-title">Warehouses</h1>
+            <div class="page-pretitle">            @L["Inventory"]</div>
+                        <h1 class="page-title">@L["Warehouses"]</h1>
         </div>
         @if (canManage)
         {
-            <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New warehouse</a></div>
+            <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L["New warehouse"]</a></div>
         }
     </div>
 </div>
@@ -24,27 +24,27 @@
         <form method="get" class="d-flex w-100 gap-2" role="search">
             <div class="input-icon flex-grow-1 search-box">
                 <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
-                <input name="search" value="@Model.Search" class="form-control" placeholder="Search code or name" aria-label="Search code or name" />
+                <input name="search" value="@Model.Search" class="form-control"                 placeholder="@L["Search code or name"]" aria-label="@L["Search code or name"]" />
             </div>
-            <button class="btn">Search</button>
-            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a asp-action="Index" class="btn btn-link">Clear</a> }
+                            <button class="btn">@L["Search"]</button>
+                            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a asp-action="Index" class="btn btn-link">@L["Clear"]</a> }
         </form>
     </div>
     @if (Model.Rows.Count == 0)
     {
         <div class="empty">
             <div class="empty-icon"><i class="ti ti-building-warehouse" aria-hidden="true"></i></div>
-            <p class="empty-title">@(string.IsNullOrWhiteSpace(Model.Search) ? "No warehouses yet." : $"No warehouses match \"{Model.Search}\".")</p>
-            @if (canManage && string.IsNullOrWhiteSpace(Model.Search)) { <div class="empty-action"><a asp-action="Create" class="btn btn-primary">New warehouse</a></div> }
-            else if (string.IsNullOrWhiteSpace(Model.Search)) { <p class="empty-subtitle text-secondary">Ask a warehouse administrator to create one.</p> }
+            <p class="empty-title">            @(string.IsNullOrWhiteSpace(Model.Search) ? L["No warehouses yet."] : L["No warehouses match \"{0}\".", Model.Search])</p>
+                        @if (canManage && string.IsNullOrWhiteSpace(Model.Search)) { <div class="empty-action"><a asp-action="Create" class="btn btn-primary">@L["New warehouse"]</a></div> }
+                        else if (string.IsNullOrWhiteSpace(Model.Search)) { <p class="empty-subtitle text-secondary">@L["Ask a warehouse administrator to create one."]</p> }
         </div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table card-table table-vcenter table-hover text-nowrap">
-                <caption class="visually-hidden">Warehouses</caption>
-                <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Locations</th><th scope="col">Status</th><th scope="col" class="w-1"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <caption class="visually-hidden">@L["Warehouses"]</caption>
+                                <thead><tr><th scope="col">@L["Code"]</th><th scope="col">@L["Name"]</th><th scope="col">@L["Locations"]</th><th scope="col">@L["Status"]</th><th scope="col" class="w-1"><span class="visually-hidden">@L["Actions"]</span></th></tr></thead>
                 <tbody>
                 @foreach (var (w, locs, used) in Model.Rows)
                 {
@@ -52,19 +52,19 @@
                         <td><a asp-action="Edit" asp-route-id="@w.Id">@w.Code</a></td>
                         <td>@w.Name</td>
                         <td>@locs</td>
-                        <td><span class="badge @(w.IsActive ? "bg-success-lt" : "bg-secondary-lt")">@(w.IsActive ? "Active" : "Inactive")</span></td>
+                        <td><span class="badge @(w.IsActive ? "bg-success-lt" : "bg-secondary-lt")">@(w.IsActive ? L["Active"] : L["Inactive"])</span></td>
                         <td class="text-end">
                             @if (canManage)
                             {
-                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn-sm btn-ghost-primary" aria-label="Edit @w.Code"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn-sm btn-ghost-primary" aria-label="@L["Edit {0}", w.Code]"><i class="ti ti-pencil" aria-hidden="true"></i></a>
                                 @if (used)
                                 {
-                                    <span class="btn btn-sm btn-ghost-secondary disabled" title="Has stock history: deactivate instead"><i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">Has stock history: deactivate instead</span></span>
+                                    <span class="btn btn-sm btn-ghost-secondary disabled" title="@L["Has stock history: deactivate instead"]"><i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">@L["Has stock history: deactivate instead"]</span></span>
                                 }
                                 else
                                 {
-                                    <form method="post" asp-action="Delete" asp-route-id="@w.Id" class="d-inline" onsubmit="return confirm('Delete warehouse @w.Code?');">
-                                        <button class="btn btn-sm btn-ghost-danger" aria-label="Delete @w.Code"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                                    <form method="post" asp-action="Delete" asp-route-id="@w.Id" class="d-inline"                                     onsubmit="return confirm(@Json.Serialize(L["Delete warehouse {0}?", w.Code]).ToString());">
+                                                                            <button class="btn btn-sm btn-ghost-danger" aria-label="@L["Delete {0}", w.Code]"><i class="ti ti-trash" aria-hidden="true"></i></button>
                                     </form>
                                 }
                             }

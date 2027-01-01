@@ -7,27 +7,27 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Administration</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Administration"]</div>
+            <h1 class="page-title">@(Model.IsSystem ? L["Role: {0}", Model.Name] : isEdit ? L["Edit role: {0}", Model.Name] : L["New role"])</h1>
         </div>
     </div>
 </div>
-@if (Model.IsSystem) { <div class="alert alert-info col-lg-8"><i class="ti ti-info-circle me-2" aria-hidden="true"></i>System role. It cannot be changed or deleted.</div> }
+@if (Model.IsSystem) { <div class="alert alert-info col-lg-8"><i class="ti ti-info-circle me-2" aria-hidden="true"></i>@L["System role. It cannot be changed or deleted."]</div> }
 
 <form method="post" class="col-lg-8">
     <div class="card mb-3">
-        <div class="card-header"><h2 class="card-title">Details</h2></div>
+        <div class="card-header"><h2 class="card-title">@L["Details"]</h2></div>
         <div class="card-body">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <div class="mb-3">
-                <label asp-for="Name" class="form-label required">Name</label>
+                <label asp-for="Name" class="form-label required">@L["Name"]</label>
                 <input asp-for="Name" class="form-control" autofocus="@(!isEdit)" readonly="@isEdit" disabled="@Model.IsSystem" />
                 <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
             </div>
             <div class="mb-0">
-                <label asp-for="Description" class="form-label">Description</label>
+                <label asp-for="Description"                 class="form-label">@L["Description"]</label>
                 <input asp-for="Description" class="form-control" disabled="@Model.IsSystem" />
-                <div class="form-hint">Shown on the Roles and Users pages.</div>
+                                <div class="form-hint">@L["Shown on the Roles and Users pages."]</div>
                 <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
             </div>
         </div>
@@ -36,12 +36,12 @@
     <div class="text-end">
         @if (Model.IsSystem)
         {
-            <a asp-action="Index" class="btn btn-primary">Back</a>
+            <a asp-action="Index" class="            btn btn-primary">@L["Back"]</a>
         }
         else
         {
-            <a asp-action="Index" class="btn btn-link">Cancel</a>
-            <button class="btn btn-primary">Save</button>
+                        <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+                        <button class="btn btn-primary">@L["Save"]</button>
         }
     </div>
 </form>

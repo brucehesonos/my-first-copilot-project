@@ -3,57 +3,57 @@
     var f = Model.Form;
     ViewData["Title"] = Model.IsService ? "New service invoice" : "New invoice";
 }
-<div class="page-header d-print-none"><div class="page-pretitle">Receivables</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Receivables"]</div><h1 class="page-title">@L[Model.IsService ? "New service invoice" : "New invoice"]</h1></div>
 <partial name="_Flash" />
 @if (Model.Errors.Count > 0)
 {
-    <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+    <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@L.Translate(e)</li> }</ul></div>
 }
 <form method="post" asp-action="@(Model.IsService ? "CreateService" : "Create")">
 <div class="card mb-3"><div class="card-body row g-3">
     <div class="col-md-4">
         @if (Model.IsService)
         {
-            <label class="form-label" for="CustomerId">Customer</label>
-            <select id="CustomerId" name="CustomerId" class="form-select" asp-items="Model.Customers"><option value="0">Select a customer</option></select>
+            <label class="form-label" for="CustomerId">@L["Customer"]</label>
+            <select id="CustomerId" name="CustomerId" class="form-select" asp-items="Model.Customers"><option value="0">@L["Select a customer"]</option></select>
         }
         else
         {
-            <div class="form-label">Customer</div><div>@Model.CustomerName</div>
+            <div class="form-label">@L["Customer"]</div><div>@Model.CustomerName</div>
             <input type="hidden" name="CustomerId" value="@f.CustomerId" />
             @foreach (var s in f.ShipmentIds) { <input type="hidden" name="ShipmentIds" value="@s" /> }
         }
     </div>
-    <div class="col-md-3"><label class="form-label" for="InvoiceDate">Invoice date</label><input id="InvoiceDate" name="InvoiceDate" type="date" class="form-control" value="@f.InvoiceDate?.ToString("yyyy-MM-dd")" /></div>
-    <div class="col-md-3"><label class="form-label" for="Reference">Reference</label><input id="Reference" name="Reference" class="form-control" maxlength="60" value="@f.Reference" /></div>
-    <div class="col-md-2"><label class="form-label" for="HeaderTotal">Expected total (optional)</label><input id="HeaderTotal" name="HeaderTotal" type="number" step="0.01" class="form-control" value="@f.HeaderTotal" /><div class="form-hint">Tolerance @Model.Tolerance.ToString("0.00")</div></div>
-    <div class="col-12"><label class="form-label" for="Note">Note</label><input id="Note" name="Note" class="form-control" value="@f.Note" /></div>
-    @if (!Model.IsService) { <div class="col-12 text-secondary">Shipments: @string.Join(", ", Model.Shipments.Select(s => s.Number))</div> }
+    <div class="col-md-3"><label class="form-label" for="InvoiceDate">@L["Invoice date"]</label><input id="InvoiceDate" name="InvoiceDate" type="date" class="form-control" value="@f.InvoiceDate?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-3"><label class="form-label" for="Reference">@L["Reference"]</label><input id="Reference" name="Reference" class="form-control" maxlength="60" value="@f.Reference" /></div>
+    <div class="col-md-2"><label class="form-label" for="HeaderTotal">@L["Expected total (optional)"]</label><input id="HeaderTotal" name="HeaderTotal" type="number" step="0.01" class="form-control" value="@f.HeaderTotal" /><div class="form-hint">@L["Tolerance {0}", Model.Tolerance.ToString("0.00")]</div></div>
+    <div class="col-12"><label class="form-label" for="Note">@L["Note"]</label><input id="Note" name="Note" class="form-control" value="@f.Note" /></div>
+    @if (!Model.IsService) { <div class="col-12 text-secondary">@L["Shipments:"] @string.Join(", ", Model.Shipments.Select(s => s.Number))</div> }
 </div></div>
 <div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
-    <caption class="visually-hidden">Invoice lines</caption>
+    <caption class="visually-hidden">@L["Invoice lines"]</caption>
     @if (Model.IsService)
     {
-        <thead><tr><th scope="col">Revenue category</th><th scope="col">Description</th><th scope="col">Quantity</th><th scope="col">Unit price</th><th scope="col">Tax</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+        <thead><tr><th scope="col">@L["Revenue category"]</th><th scope="col">@L["Description"]</th><th scope="col">@L["Quantity"]</th><th scope="col">@L["Unit price"]</th><th scope="col">@L["Tax"]</th><th scope="col"><span class="visually-hidden">@L["Remove"]</span></th></tr></thead>
         <tbody>
         @for (var i = 0; i < f.Lines.Count; i++)
         {
             var l = f.Lines[i];
             <tr>
-                <td><select name="Lines[@i].RevenueCategoryId" class="form-select" aria-label="Revenue category line @(i + 1)"><option value="">Select</option>@foreach (var c in Model.Categories) { <option value="@c.Value" selected="@(c.Value == l.RevenueCategoryId?.ToString())">@c.Text</option> }</select></td>
-                <td><input name="Lines[@i].Description" class="form-control" maxlength="200" value="@l.Description" aria-label="Description line @(i + 1)" /></td>
-                <td><input name="Lines[@i].Quantity" type="number" step="0.0001" class="form-control" value="@l.Quantity" aria-label="Quantity line @(i + 1)" /></td>
-                <td><input name="Lines[@i].UnitPrice" type="number" step="0.0001" class="form-control" value="@l.UnitPrice" aria-label="Unit price line @(i + 1)" /></td>
-                <td><select name="Lines[@i].TaxCodeId" class="form-select" aria-label="Tax line @(i + 1)"><option value="">Default</option>@foreach (var c in Model.Taxes) { <option value="@c.Value" selected="@(c.Value == l.TaxCodeId?.ToString())">@c.Text</option> }</select></td>
-                <td><button name="cmd" value="remove:@i" class="btn btn-sm btn-outline-danger" aria-label="Remove line @(i + 1)">Remove</button></td>
+                <td><select name="Lines[@i].RevenueCategoryId" class="form-select" aria-label="@L["Revenue category line {0}", i + 1]"><option value="">@L["Select"]</option>@foreach (var c in Model.Categories) { <option value="@c.Value" selected="@(c.Value == l.RevenueCategoryId?.ToString())">@c.Text</option> }</select></td>
+                <td><input name="Lines[@i].Description" class="form-control" maxlength="200" value="@l.Description" aria-label="@L["Description line {0}", i + 1]" /></td>
+                <td><input name="Lines[@i].Quantity" type="number" step="0.0001" class="form-control" value="@l.Quantity" aria-label="@L["Quantity line {0}", i + 1]" /></td>
+                <td><input name="Lines[@i].UnitPrice" type="number" step="0.0001" class="form-control" value="@l.UnitPrice" aria-label="@L["Unit price line {0}", i + 1]" /></td>
+                <td><select name="Lines[@i].TaxCodeId" class="form-select" aria-label="@L["Tax line {0}", i + 1]"><option value="">@L["Default"]</option>@foreach (var c in Model.Taxes) { <option value="@c.Value" selected="@(c.Value == l.TaxCodeId?.ToString())">@c.Text</option> }</select></td>
+                <td><button name="cmd" value="remove:@i" class="btn btn-sm btn-outline-danger" aria-label="@L["Remove line {0}", i + 1]">@L["Remove"]</button></td>
             </tr>
         }
         </tbody>
     }
     else
     {
-        <thead><tr><th scope="col">Shipment</th><th scope="col">Item</th><th scope="col" class="text-end">Not yet invoiced</th><th scope="col">Quantity to invoice</th>
-            @if (Ctx.CanSeeSalesAmounts) { <th scope="col" class="text-end">Unit price</th> }</tr></thead>
+        <thead><tr><th scope="col">@L["Shipment"]</th><th scope="col">@L["Item"]</th><th scope="col" class="text-end">@L["Not yet invoiced"]</th><th scope="col">@L["Quantity to invoice"]</th>
+            @if (Ctx.CanSeeSalesAmounts) { <th scope="col" class="text-end">@L["Unit price"]</th> }</tr></thead>
         <tbody>
         @for (var i = 0; i < f.Lines.Count; i++)
         {
@@ -63,7 +63,7 @@
                 <td>@info.Shipment<input type="hidden" name="Lines[@i].ShipmentLineId" value="@l.ShipmentLineId" /></td>
                 <td>@info.Item</td>
                 <td class="text-end">@info.Remaining.ToString("0.####")</td>
-                <td><input name="Lines[@i].Quantity" type="number" step="0.0001" min="0" class="form-control" value="@l.Quantity" aria-label="Quantity line @(i + 1)" /></td>
+                <td><input name="Lines[@i].Quantity" type="number" step="0.0001" min="0" class="form-control" value="@l.Quantity"                 aria-label="@L["Quantity line {0}", i + 1]" /></td>
                 @if (Ctx.CanSeeSalesAmounts) { <td class="text-end">@info.UnitPrice.ToString("N4")</td> }
             </tr>
         }
@@ -71,8 +71,8 @@
     }
 </table></div></div>
 <div class="d-flex gap-2">
-    <button class="btn btn-primary">Create draft invoice</button>
-    @if (Model.IsService) { <button name="cmd" value="addline" class="btn">Add line</button> }
-    <a asp-action="Index" class="btn btn-link">Cancel</a>
+                    <button class="btn btn-primary">@L["Create draft invoice"]</button>
+                    @if (Model.IsService) { <button name="cmd" value="addline" class="btn">@L["Add line"]</button> }
+                    <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
 </div>
 </form>

@@ -1,34 +1,34 @@
 @model CountListModel
 @{ ViewData["Title"] = "Stock counts"; var canManage = Ctx.Has(Permissions.InventoryManage); }
-<div class="page-header d-print-none"><div class="page-pretitle">Inventory</div><h1 class="page-title">Stock counts</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Inventory"]</div><h1 class="page-title">@L["Stock counts"]</h1></div>
 <partial name="_Flash" />
 @if (canManage)
 {
-    <div class="card mb-3"><div class="card-header"><h2 class="card-title">Start a count</h2></div>
+    <div class="card mb-3"><div class="card-header"><h2 class="card-title">@L["Start a count"]</h2></div>
     <form method="post" asp-action="Create" class="card-body row g-2 align-items-end">
-        <div class="col-md-3"><label class="form-label required" for="warehouseId">Warehouse</label>
-            <select id="warehouseId" name="warehouseId" class="form-select" required><option value="">Choose...</option>@foreach (var w in Model.Warehouses) { <option value="@w.Value">@w.Text</option> }</select></div>
-        <div class="col-md-3"><label class="form-label" for="locationId">Location (optional)</label>
-            <select id="locationId" name="locationId" class="form-select"><option value="">Whole warehouse</option>@foreach (var w in Model.Locations) { <option value="@w.Value">@w.Text</option> }</select></div>
-        <div class="col-md-4"><label class="form-label" for="note">Note</label><input id="note" name="note" maxlength="500" class="form-control" /></div>
-        <div class="col-auto"><button class="btn btn-primary">Start count</button></div>
+        <div class="col-md-3"><label class="form-label required"         for="warehouseId">@L["Warehouse"]</label>
+                    <select id="warehouseId" name="warehouseId" class="form-select" required><option value="">@L["Choose..."]</option>@foreach (var w in Model.Warehouses) { <option value="@w.Value">@w.Text</option> }</select></div>
+        <div class="col-md-3"><label class="form-label"         for="locationId">@L["Location (optional)"]</label>
+                    <select id="locationId" name="locationId" class="form-select"><option value="">@L["Whole warehouse"]</option>@foreach (var w in Model.Locations) { <option value="@w.Value">@w.Text</option> }</select></div>
+        <div class="col-md-4"><label class="form-label"         for="note">@L["Note"]</label><input id="note" name="note" maxlength="500" class="form-control" /></div>
+                <div class="col-auto"><button class="btn btn-primary">@L["Start count"]</button></div>
     </form></div>
 }
 <div class="card">
     @if (Model.Rows.Count == 0)
     {
-        <div class="empty"><div class="empty-icon"><i class="ti ti-clipboard-list" aria-hidden="true"></i></div><p class="empty-title">No stock counts yet.</p></div>
+        <div class="empty"><div class="empty-icon"><i class="ti ti-clipboard-list" aria-hidden="true"></i></div><p class="empty-title">@L["No stock counts yet."]</p></div>
     }
     else
     {
         <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
-            <caption class="visually-hidden">Stock counts</caption>
-            <thead><tr><th scope="col">Number</th><th scope="col">Warehouse</th><th scope="col">Started</th><th scope="col">Status</th></tr></thead>
+            <caption class="visually-hidden">@L["Stock counts"]</caption>
+                        <thead><tr><th scope="col">@L["Number"]</th><th scope="col">@L["Warehouse"]</th><th scope="col">@L["Started"]</th><th scope="col">@L["Status"]</th></tr></thead>
             <tbody>
             @foreach (var c in Model.Rows)
             {
                 <tr><td><a asp-action="Sheet" asp-route-id="@c.Id">@c.Number</a></td><td>@c.Warehouse?.Code</td><td>@c.SnapshotAt.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td><span class="badge @(c.Status == StockCountStatus.InProgress ? "bg-warning-lt" : c.Status == StockCountStatus.Completed ? "bg-success-lt" : "bg-secondary-lt")">@(c.Status == StockCountStatus.InProgress ? "In progress" : c.Status.ToString())</span></td></tr>
+                    <td><span class="badge @(c.Status == StockCountStatus.InProgress ? "bg-warning-lt" : c.Status == StockCountStatus.Completed ? "bg-success-lt" : "bg-secondary-lt")">@(c.Status == StockCountStatus.InProgress ? L["In progress"] : L.Enum(c.Status))</span></td></tr>
             }
             </tbody></table></div>
     }

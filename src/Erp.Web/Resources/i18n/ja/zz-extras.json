@@ -1,0 +1,22 @@
+{
+  "Home Page": "ホーム",
+  "New requisition": "購買依頼の新規作成",
+  "New purchase order": "発注書の新規作成",
+  "All customers": "すべての顧客",
+  "All suppliers": "すべての仕入先",
+  "Administrator": "システム管理者",
+  "Purchasing": "購買",
+  "Sales": "営業",
+  "Sales manager": "営業マネージャー",
+  "Warehouse": "倉庫",
+  "Finance": "経理",
+  "Viewer": "閲覧者",
+  "General": "一般",
+  "Full access, including user and role management.": "ユーザーとロールの管理を含む全権限。",
+  "Purchasing staff.": "購買担当者。",
+  "Sales staff.": "営業担当者。",
+  "Warehouse staff.": "倉庫担当者。",
+  "Finance staff.": "経理担当者。",
+  "Approves sales orders, releases credit holds and sees margin.": "受注の承認、与信保留の解除、利益率の閲覧ができます。",
+  "Read-only access to master data and stock.": "マスターデータと在庫の閲覧のみ可能です。"
+}

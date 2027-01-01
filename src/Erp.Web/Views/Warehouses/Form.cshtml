@@ -1,8 +1,8 @@
-@model WarehouseEditViewModel
+﻿@model WarehouseEditViewModel
 @{
     var w = Model.Warehouse;
     var isNew = w.Id == 0;
-    ViewData["Title"] = isNew ? "New warehouse" : "Warehouse " + w.Code;
+    ViewData["Title"] = isNew ? "New warehouse" : L["Warehouse {0}", w.Code];
     var canManage = Ctx.Has(Permissions.InventoryManage);
     var ro = canManage ? null : "readonly";
 }
@@ -10,8 +10,8 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Inventory</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Inventory"]</div>
+            <h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1>
         </div>
     </div>
 </div>
@@ -22,18 +22,18 @@
     <div class="card-body">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
         <div class="mb-3">
-            <label class="form-label required" for="Code">Code</label>
+            <label class="form-label required" for="Code">@L["Code"]</label>
             <input id="Code" name="Code" value="@w.Code" maxlength="20" class="form-control text-uppercase" readonly="@(Model.CodeLocked || !canManage)" />
-            @if (Model.CodeLocked) { <div class="form-hint">Cannot change after the first movement.</div> }
+            @if (Model.CodeLocked) { <div class="form-hint">@L["Cannot change after the first movement."]</div> }
             @Html.ValidationMessage("Code", "", new { @class = "invalid-feedback d-block" })
         </div>
         <div class="mb-3">
-            <label class="form-label required" for="Name">Name</label>
+            <label class="form-label required" for="Name">@L["Name"]</label>
             <input id="Name" name="Name" value="@w.Name" maxlength="100" class="form-control" readonly="@(!canManage)" />
             @Html.ValidationMessage("Name", "", new { @class = "invalid-feedback d-block" })
         </div>
         <div class="mb-3">
-            <label class="form-label" for="Address">Address</label>
+            <label class="form-label" for="Address">@L["Address"]</label>
             <textarea id="Address" name="Address" rows="2" maxlength="250" class="form-control" readonly="@(!canManage)">@w.Address</textarea>
             @Html.ValidationMessage("Address", "", new { @class = "invalid-feedback d-block" })
         </div>
@@ -41,44 +41,44 @@
             <label class="form-check form-switch">
                 <input type="checkbox" name="IsActive" value="true" class="form-check-input" checked="@w.IsActive" disabled="@(!canManage)" />
                 <input type="hidden" name="IsActive" value="false" />
-                <span class="form-check-label">Active</span>
+                <span class="form-check-label">@L["Active"]</span>
             </label>
             @Html.ValidationMessage("IsActive", "", new { @class = "invalid-feedback d-block" })
         </div>
     </div>
     <div class="card-footer text-end">
-        <a asp-action="Index" class="btn btn-link">@(canManage ? "Cancel" : "Back")</a>
-        @if (canManage) { <button type="submit" class="btn btn-primary">Save</button> }
+        <a asp-action="Index" class="btn btn-link">        @(canManage ? L["Cancel"] : L["Back"])</a>
+                @if (canManage) { <button type="submit" class="btn btn-primary">@L["Save"]</button> }
     </div>
 </form>
 
 @if (!isNew)
 {
     <div class="card">
-        <div class="card-header"><h2 class="card-title">Locations</h2></div>
+        <div class="card-header"><h2 class="card-title">@L["Locations"]</h2></div>
         <div class="table-responsive">
             <table class="table card-table table-vcenter text-nowrap">
-                <caption class="visually-hidden">Locations of @w.Code</caption>
-                <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Items on hand</th><th scope="col">Status</th><th scope="col" class="w-1"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <caption class="visually-hidden">@L["Locations of {0}", w.Code]</caption>
+                <thead><tr><th scope="col">@L["Code"]</th><th scope="col">@L["Name"]</th><th scope="col">@L["Items on hand"]</th><th scope="col">@L["Status"]</th><th scope="col" class="w-1"><span class="visually-hidden">@L["Actions"]</span></th></tr></thead>
                 <tbody>
                 @foreach (var (loc, onHand, used) in Model.Locations)
                 {
                     <tr class="@(loc.IsActive ? "" : "text-secondary")">
                         <td>@loc.Code
-                            @if (loc.IsDefault) { <span class="badge bg-secondary-lt ms-1">Default</span> }
-                            @if (loc.IsQuarantine) { <span class="badge bg-warning-lt ms-1">Quarantine</span> }
+                            @if (loc.IsDefault) { <span class="badge bg-secondary-lt ms-1">@L["Default"]</span> }
+                            @if (loc.IsQuarantine) { <span class="badge bg-warning-lt ms-1">@L["Quarantine"]</span> }
                         </td>
                         <td>@loc.Name</td>
                         <td>@onHand.ToString("0")</td>
-                        <td><span class="badge @(loc.IsActive ? "bg-success-lt" : "bg-secondary-lt")">@(loc.IsActive ? "Active" : "Inactive")</span></td>
+                        <td><span class="badge @(loc.IsActive ? "bg-success-lt" : "bg-secondary-lt")">@(loc.IsActive ? L["Active"] : L["Inactive"])</span></td>
                         <td class="text-end">
                             @if (canManage)
                             {
-                                <form method="post" asp-action="ToggleQuarantine" asp-route-id="@loc.Id" class="d-inline"><button class="btn btn-sm btn-ghost-secondary">@(loc.IsQuarantine ? "Not quarantine" : "Quarantine")</button></form>
-                                <form method="post" asp-action="ToggleLocation" asp-route-id="@loc.Id" class="d-inline"><button class="btn btn-sm btn-ghost-primary">@(loc.IsActive ? "Deactivate" : "Activate")</button></form>
+                                <form method="post" asp-action="ToggleQuarantine" asp-route-id="@loc.Id" class="d-inline"><button class="btn btn-sm btn-ghost-secondary">@(loc.IsQuarantine ? L["Not quarantine"] : L["Quarantine"])</button></form>
+                                <form method="post" asp-action="ToggleLocation" asp-route-id="@loc.Id" class="d-inline"><button class="btn btn-sm btn-ghost-primary">@(loc.IsActive ? L["Deactivate"] : L["Activate"])</button></form>
                                 @if (!used)
                                 {
-                                    <form method="post" asp-action="DeleteLocation" asp-route-id="@loc.Id" class="d-inline" onsubmit="return confirm('Delete location @loc.Code?');"><button class="btn btn-sm btn-ghost-danger" aria-label="Delete @loc.Code"><i class="ti ti-trash" aria-hidden="true"></i></button></form>
+                                    <form method="post" asp-action="DeleteLocation" asp-route-id="@loc.Id" class="d-inline" onsubmit="return confirm(@Json.Serialize(L["Delete location {0}?", loc.Code]).ToString());"><button class="btn btn-sm btn-ghost-danger" aria-label="@L["Delete {0}", loc.Code]"><i class="ti ti-trash" aria-hidden="true"></i></button></form>
                                 }
                             }
                         </td>
@@ -92,9 +92,9 @@
             <div class="card-footer">
                 <form method="post" asp-action="AddLocation" class="row g-2 align-items-end">
                     <input type="hidden" name="warehouseId" value="@w.Id" />
-                    <div class="col-sm-3"><label class="form-label" for="locCode">Location code</label><input id="locCode" name="code" maxlength="20" class="form-control text-uppercase" /></div>
-                    <div class="col-sm-5"><label class="form-label" for="locName">Name</label><input id="locName" name="name" maxlength="100" class="form-control" /></div>
-                    <div class="col-auto"><button class="btn btn-primary">Add</button></div>
+                    <div class="col-sm-3"><label class="form-label" for="locCode">@L["Location code"]</label><input id="locCode" name="code" maxlength="20" class="form-control text-uppercase" /></div>
+                    <div class="col-sm-5"><label class="form-label" for="locName">@L["Name"]</label><input id="locName" name="name" maxlength="100" class="form-control" /></div>
+                    <div class="col-auto"><button class="btn btn-primary">@L["Add"]</button></div>
                 </form>
             </div>
         }

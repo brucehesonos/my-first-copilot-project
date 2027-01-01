@@ -4,79 +4,79 @@
     var exp = Model.IsExpense;
     ViewData["Title"] = (f.Id == null ? (exp ? "New expense invoice" : "New supplier invoice") : "Edit invoice " + Model.Number);
 }
-<div class="page-header d-print-none"><div class="page-pretitle">Payables</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Payables"]</div><h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1></div>
 <partial name="_Flash" />
 @if (Model.Errors.Count > 0)
 {
-    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">Fix the following:</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">@L["Fix the following:"]</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@L.Translate(e)</li> }</ul></div>
 }
 <form method="post" class="card">
-    <button type="submit" name="cmd" value="save" class="d-none" tabindex="-1" aria-hidden="true">Save</button>
+    <button type="submit" name="cmd" value="save" class="d-none" tabindex="-1" aria-hidden="true">@L["Save"]</button>
     @if (f.RowVersion is { Length: > 0 }) { <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(f.RowVersion)" /> }
     <div class="card-body">
         <div class="row g-3 mb-3">
-            <div class="col-md-4"><label class="form-label required" for="SupplierId">Supplier</label>
-                <select id="SupplierId" name="SupplierId" class="form-select"><option value="0">-- Select --</option>
+            <div class="col-md-4"><label class="form-label required" for="SupplierId">@L["Supplier"]</label>
+                <select id="SupplierId" name="SupplierId" class="form-select"><option value="0">@L["-- Select --"]</option>
                 @foreach (var o in Model.Suppliers) { <option value="@o.Value" selected="@(o.Value == f.SupplierId.ToString())">@o.Text</option> }</select>
-                @if (!exp && f.Id == null) { <button type="submit" formmethod="get" formaction="@Url.Action("Create")" class="btn btn-sm btn-link px-0" id="load-receipts">Load received goods for this supplier</button> }</div>
-            <div class="col-md-4"><label class="form-label required" for="SupplierInvoiceNumber">Supplier invoice number</label>
+                @if (!exp && f.Id == null) { <button type="submit" formmethod="get" formaction="@Url.Action("Create")" class="btn btn-sm btn-link px-0" id="load-receipts">@L["Load received goods for this supplier"]</button> }</div>
+            <div class="col-md-4"><label class="form-label required" for="SupplierInvoiceNumber">@L["Supplier invoice number"]</label>
                 <input id="SupplierInvoiceNumber" name="SupplierInvoiceNumber" value="@f.SupplierInvoiceNumber" maxlength="50" class="form-control" /></div>
-            <div class="col-md-4"><label class="form-label" for="PaymentTerm">Payment terms</label>
+            <div class="col-md-4"><label class="form-label" for="PaymentTerm">@L["Payment terms"]</label>
                 <select id="PaymentTerm" name="PaymentTerm" class="form-select">
-                @foreach (var t in Enum.GetValues<Erp.Domain.Purchasing.PaymentTerm>()) { <option value="@((int)t)" selected="@(t == f.PaymentTerm)">@Erp.Domain.Purchasing.PaymentTerms.Label(t)</option> }</select></div>
-            <div class="col-md-3"><label class="form-label required" for="InvoiceDate">Invoice date</label>
+                @foreach (var t in Enum.GetValues<Erp.Domain.Purchasing.PaymentTerm>()) { <option value="@((int)t)" selected="@(t == f.PaymentTerm)">@L.Translate(Erp.Domain.Purchasing.PaymentTerms.Label(t))</option> }</select></div>
+            <div class="col-md-3"><label class="form-label required" for="InvoiceDate">@L["Invoice date"]</label>
                 <input type="date" id="InvoiceDate" name="InvoiceDate" value="@f.InvoiceDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
-            <div class="col-md-3"><label class="form-label" for="DueDate">Due date</label>
-                <input type="date" id="DueDate" name="DueDate" value="@f.DueDate?.ToString("yyyy-MM-dd")" class="form-control" aria-describedby="due-help" /><div id="due-help" class="form-hint">Blank = from payment terms.</div></div>
-            <div class="col-md-3"><label class="form-label @(exp ? "" : "required")" for="Total">Invoice total (as printed)</label>
+            <div class="col-md-3"><label class="form-label" for="DueDate">@L["Due date"]</label>
+                <input type="date" id="DueDate" name="DueDate" value="@f.DueDate?.ToString("yyyy-MM-dd")" class="form-control" aria-describedby="due-help" /><div id="due-help" class="form-hint">@L["Blank = from payment terms."]</div></div>
+            <div class="col-md-3"><label class="form-label @(exp ? "" : "required")" for="Total">@L["Invoice total (as printed)"]</label>
                 <input id="Total" name="Total" value="@f.Total?.ToString("0.##")" inputmode="decimal" class="form-control" /></div>
-            <div class="col-md-3"><label class="form-label" for="Note">Note</label>
+            <div class="col-md-3"><label class="form-label" for="Note">@L["Note"]</label>
                 <input id="Note" name="Note" value="@f.Note" maxlength="500" class="form-control" /></div>
         </div>
         <div class="table-responsive"><table class="table table-vcenter">
-            <caption class="visually-hidden">Invoice lines</caption>
+            <caption class="visually-hidden">@L["Invoice lines"]</caption>
             @if (exp)
             {
-                <thead><tr><th scope="col">#</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Amount (net)</th><th scope="col">Tax</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">#</th><th scope="col">@L["Description"]</th><th scope="col">@L["Category"]</th><th scope="col">@L["Amount (net)"]</th><th scope="col">@L["Tax"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th></tr></thead>
                 <tbody>
                 @for (var i = 0; i < f.Lines.Count; i++)
                 {
                     var l = f.Lines[i];
                     <tr><td>@(i + 1)</td>
-                        <td style="min-width:14rem"><input name="Lines[@i].Description" value="@l.Description" maxlength="200" class="form-control" aria-label="Description, line @(i + 1)" /></td>
-                        <td style="min-width:12rem"><select name="Lines[@i].ExpenseCategoryId" class="form-select" aria-label="Category, line @(i + 1)"><option value="">-- Select --</option>
+                        <td style="min-width:14rem"><input name="Lines[@i].Description" value="@l.Description" maxlength="200" class="form-control" aria-label="@L["Description, line {0}", i + 1]" /></td>
+                        <td style="min-width:12rem"><select name="Lines[@i].ExpenseCategoryId" class="form-select" aria-label="@L["Category, line {0}", i + 1]"><option value="">@L["-- Select --"]</option>
                             @foreach (var o in Model.Categories) { <option value="@o.Value" selected="@(o.Value == l.ExpenseCategoryId?.ToString())">@o.Text</option> }</select></td>
-                        <td style="min-width:8rem"><input name="Lines[@i].UnitPrice" value="@(l.UnitPrice == 0 ? "" : l.UnitPrice.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="Amount, line @(i + 1)" /></td>
-                        <td style="min-width:12rem"><select name="Lines[@i].TaxCodeId" class="form-select" aria-label="Tax code, line @(i + 1)"><option value="">-- Select --</option>
+                        <td style="min-width:8rem"><input name="Lines[@i].UnitPrice" value="@(l.UnitPrice == 0 ? "" : l.UnitPrice.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="@L["Amount, line {0}", i + 1]" /></td>
+                        <td style="min-width:12rem"><select name="Lines[@i].TaxCodeId" class="form-select" aria-label="@L["Tax code, line {0}", i + 1]"><option value="">@L["-- Select --"]</option>
                             @foreach (var o in Model.Taxes) { <option value="@o.Value" selected="@(o.Value == l.TaxCodeId?.ToString())">@o.Text</option> }</select></td>
-                        <td><button type="submit" name="cmd" value="remove:@i" class="btn btn-sm btn-ghost-danger" aria-label="Remove line @(i + 1)"><i class="ti ti-trash" aria-hidden="true"></i></button></td></tr>
+                        <td><button type="submit" name="cmd" value="remove:@i" class="btn btn-sm btn-ghost-danger" aria-label="@L["Remove line {0}", i + 1]"><i class="ti ti-trash" aria-hidden="true"></i></button></td></tr>
                 }
                 </tbody>
             }
             else
             {
-                <thead><tr><th scope="col">#</th><th scope="col">Received goods</th><th scope="col" class="text-end">Available</th><th scope="col">Quantity</th><th scope="col">Unit price</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">#</th><th scope="col">@L["Received goods"]</th><th scope="col" class="text-end">@L["Available"]</th><th scope="col">@L["Quantity"]</th><th scope="col">@L["Unit price"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th></tr></thead>
                 <tbody>
                 @for (var i = 0; i < f.Lines.Count; i++)
                 {
                     var l = f.Lines[i];
                     var opt = Model.GrnLines.FirstOrDefault(x => x.Id == l.GoodsReceiptLineId);
                     <tr><td>@(i + 1)</td>
-                        <td style="min-width:20rem"><select name="Lines[@i].GoodsReceiptLineId" class="form-select" aria-label="Received goods, line @(i + 1)"><option value="">-- Select --</option>
-                            @foreach (var o in Model.GrnLines) { <option value="@o.Id" selected="@(o.Id == l.GoodsReceiptLineId)">@o.Label (@o.Avail.ToString("0.####") available, PO price @o.Price.ToString("0.####"))</option> }</select></td>
+                        <td style="min-width:20rem"><select name="Lines[@i].GoodsReceiptLineId" class="form-select" aria-label="@L["Received goods, line {0}", i + 1]"><option value="">@L["-- Select --"]</option>
+                            @foreach (var o in Model.GrnLines) { <option value="@o.Id" selected="@(o.Id == l.GoodsReceiptLineId)">@L["{0} ({1} available, PO price {2})", o.Label, o.Avail.ToString("0.####"), o.Price.ToString("0.####")]</option> }</select></td>
                         <td class="text-end">@opt?.Avail.ToString("0.####")</td>
-                        <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@(l.Quantity == 0 ? "" : l.Quantity.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="Quantity, line @(i + 1)" /></td>
-                        <td style="min-width:8rem"><input name="Lines[@i].UnitPrice" value="@l.UnitPrice.ToString("0.####")" inputmode="decimal" class="form-control" aria-label="Unit price, line @(i + 1)" /></td>
-                        <td><button type="submit" name="cmd" value="remove:@i" class="btn btn-sm btn-ghost-danger" aria-label="Remove line @(i + 1)"><i class="ti ti-trash" aria-hidden="true"></i></button></td></tr>
+                        <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@(l.Quantity == 0 ? "" : l.Quantity.ToString("0.####"))" inputmode="decimal" class="form-control" aria-label="@L["Quantity, line {0}", i + 1]" /></td>
+                        <td style="min-width:8rem"><input name="Lines[@i].UnitPrice" value="@l.UnitPrice.ToString("0.####")" inputmode="decimal" class="form-control" aria-label="@L["Unit price, line {0}", i + 1]" /></td>
+                        <td><button type="submit" name="cmd" value="remove:@i" class="btn btn-sm btn-ghost-danger" aria-label="@L["Remove line {0}", i + 1]"><i class="ti ti-trash" aria-hidden="true"></i></button></td></tr>
                 }
                 </tbody>
             }
         </table></div>
-        <button type="submit" name="cmd" value="addline" class="btn btn-outline-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>Add line</button>
+        <button type="submit" name="cmd" value="addline" class="btn btn-outline-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L["Add line"]</button>
     </div>
     <div class="card-footer d-flex gap-2">
-        <a asp-action="@(f.Id == null ? "Index" : "Details")" asp-route-id="@f.Id" class="btn btn-link ms-auto">Cancel</a>
-        <button type="submit" name="cmd" value="save" class="btn">Save draft</button>
-        <button type="submit" name="cmd" value="submit" class="btn btn-primary">@(exp ? "Submit" : "Submit and match")</button>
+        <a asp-action="@(f.Id == null ? "Index" : "Details")" asp-route-id="@f.Id" class="btn btn-link ms-auto">@L["Cancel"]</a>
+        <button type="submit" name="cmd" value="save" class="btn">@L["Save draft"]</button>
+        <button type="submit" name="cmd" value="submit" class="btn btn-primary">@(exp ? L["Submit"] : L["Submit and match"])</button>
     </div>
 </form>

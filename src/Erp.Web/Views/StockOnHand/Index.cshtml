@@ -5,16 +5,16 @@
 }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
-        <div class="col"><div class="page-pretitle">Inventory</div><h1 class="page-title">Stock on hand</h1></div>
-        <div class="col-auto ms-auto"><a class="btn" asp-action="Csv" asp-all-route-data="qs"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a></div>
+        <div class="col"><div class="page-pretitle">        @L["Inventory"]</div><h1 class="page-title">@L["Stock on hand"]</h1></div>
+                <div class="col-auto ms-auto"><a class="btn" asp-action="Csv" asp-all-route-data="qs"><i class="ti ti-download me-1" aria-hidden="true"></i>@L["Export CSV"]</a></div>
     </div>
 </div>
 
 @if (Model.ShowCost)
 {
     <ul class="nav nav-tabs mb-3">
-        <li class="nav-item"><a class="nav-link @(Model.Tab == "stock" ? "active" : "")" asp-action="Index">Stock</a></li>
-        <li class="nav-item"><a class="nav-link @(Model.Tab == "valuation" ? "active" : "")" asp-action="Index" asp-route-tab="valuation">Valuation</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.Tab == "stock" ? "active" : "")"         asp-action="Index">@L["Stock"]</a></li>
+                <li class="nav-item"><a class="nav-link @(Model.Tab == "valuation" ? "active" : "")" asp-action="Index" asp-route-tab="valuation">@L["Valuation"]</a></li>
     </ul>
 }
 
@@ -22,13 +22,13 @@
 {
     <div class="row row-cards mb-3">
         <div class="col-md-6"><div class="card"><div class="table-responsive"><table class="table card-table">
-            <caption class="visually-hidden">Valuation by warehouse</caption>
-            <thead><tr><th scope="col">Warehouse</th><th scope="col" class="text-end">Value</th></tr></thead>
+            <caption class="visually-hidden">@L["Valuation by warehouse"]</caption>
+                        <thead><tr><th scope="col">@L["Warehouse"]</th><th scope="col" class="text-end">@L["Value"]</th></tr></thead>
             <tbody>@foreach (var g in Model.ByWarehouse) { <tr><td>@g.Name</td><td class="text-end">@g.Value.ToString("N2")</td></tr> }</tbody>
         </table></div></div></div>
         <div class="col-md-6"><div class="card"><div class="table-responsive"><table class="table card-table">
-            <caption class="visually-hidden">Valuation by category</caption>
-            <thead><tr><th scope="col">Category</th><th scope="col" class="text-end">Value</th></tr></thead>
+            <caption class="visually-hidden">@L["Valuation by category"]</caption>
+                        <thead><tr><th scope="col">@L["Category"]</th><th scope="col" class="text-end">@L["Value"]</th></tr></thead>
             <tbody>@foreach (var g in Model.ByCategory) { <tr><td>@g.Name</td><td class="text-end">@g.Value.ToString("N2")</td></tr> }</tbody>
         </table></div></div></div>
     </div>
@@ -38,42 +38,42 @@
     <div class="card-header">
         <form method="get" class="d-flex flex-wrap w-100 gap-2" role="search">
             <input type="hidden" name="tab" value="@Model.Tab" />
-            <input name="search" value="@Model.Search" class="form-control w-auto" placeholder="Item, lot or serial" aria-label="Item code, name, lot or serial number" />
-            <select name="warehouseId" class="form-select w-auto" aria-label="Warehouse">
-                <option value="">All warehouses</option>
+            <input name="search" value="@Model.Search" class="form-control w-auto"             placeholder="@L["Item, lot or serial"]" aria-label="@L["Item code, name, lot or serial number"]" />
+                        <select name="warehouseId" class="form-select w-auto" aria-label="@L["Warehouse"]">
+                            <option value="">@L["All warehouses"]</option>
                 @foreach (var w in Model.Warehouses) { <option value="@w.Value" selected="@(w.Value == Model.WarehouseId?.ToString())">@w.Text</option> }
             </select>
-            <select name="locationId" class="form-select w-auto" aria-label="Location">
-                <option value="">All locations</option>
+            <select name="locationId" class="form-select w-auto"             aria-label="@L["Location"]">
+                            <option value="">@L["All locations"]</option>
                 @foreach (var w in Model.Locations) { <option value="@w.Value" selected="@(w.Value == Model.LocationId?.ToString())">@w.Text</option> }
             </select>
-            <select name="categoryId" class="form-select w-auto" aria-label="Category">
-                <option value="">All categories</option>
+            <select name="categoryId" class="form-select w-auto" aria-label="@L["Category"]">
+                <option value="">@L["All categories"]</option>
                 @foreach (var w in Model.Categories) { <option value="@w.Value" selected="@(w.Value == Model.CategoryId?.ToString())">@w.Text</option> }
             </select>
-            <select name="tracking" class="form-select w-auto" aria-label="Tracking type">
-                <option value="">All tracking types</option>
-                @foreach (var w in new[] { "None", "Lot", "Serial" }) { <option value="@w" selected="@(w == Model.Tracking)">@w</option> }
+            <select name="tracking" class="form-select w-auto" aria-label="@L["Tracking type"]">
+                <option value="">@L["All tracking types"]</option>
+                @foreach (var w in new[] { "None", "Lot", "Serial" }) { <option value="@w" selected="@(w == Model.Tracking)">@L[w]</option> }
             </select>
-            <label class="form-check mb-0 align-self-center"><input type="checkbox" class="form-check-input" name="expanded" value="true" checked="@Model.Expanded" /><span class="form-check-label">Show lots and locations</span></label>
-            <button class="btn">Apply</button>
+            <label class="form-check mb-0 align-self-center"><input type="checkbox" class="form-check-input" name="expanded" value="true" checked="@Model.Expanded" /><span class=            "form-check-label">@L["Show lots and locations"]</span></label>
+                        <button class="btn">@L["Apply"]</button>
         </form>
     </div>
     @if ((Model.Expanded ? Model.Detail.Count : Model.Rows.Count) == 0)
     {
-        <div class="empty"><div class="empty-icon"><i class="ti ti-package-off" aria-hidden="true"></i></div><p class="empty-title">No stock found.</p></div>
+        <div class="empty"><div class="empty-icon"><i class="ti ti-package-off" aria-hidden="true"></i></div><p class="empty-title">@L["No stock found."]</p></div>
     }
     else if (Model.Expanded)
     {
         <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
-            <caption class="visually-hidden">Stock on hand by location and lot</caption>
-            <thead><tr><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Expiry</th><th scope="col">Status</th><th scope="col" class="text-end">Quantity</th>
-                @if (Model.ShowCost) { <th scope="col" class="text-end">Average cost</th><th scope="col" class="text-end">Value</th> }</tr></thead>
+            <caption class="visually-hidden">@L["Stock on hand by location and lot"]</caption>
+                        <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Expiry"]</th><th scope="col">@L["Status"]</th><th scope="col" class="text-end">@L["Quantity"]</th>
+                            @if (Model.ShowCost) { <th scope="col" class="text-end">@L["Average cost"]</th><th scope="col" class="text-end">@L["Value"]</th> }</tr></thead>
             <tbody>
             @foreach (var r in Model.Detail)
             {
                 <tr><td>@r.Code - @r.Name</td><td>@r.Location</td><td>@r.Lot</td><td>@r.Expiry?.ToString("yyyy-MM-dd")</td>
-                    <td><span class="badge @(r.Status == "Available" ? "bg-success-lt" : "bg-danger-lt")">@r.Status</span></td>
+                    <td><span class="badge @(r.Status == "Available" ? "bg-success-lt" : "bg-danger-lt")">@L[r.Status]</span></td>
                     <td class="text-end">@r.Qty.ToString("0.####")</td>
                     @if (Model.ShowCost) { <td class="text-end">@r.AvgCost.ToString("N4")</td><td class="text-end">@r.Value.ToString("N2")</td> }</tr>
             }
@@ -82,9 +82,9 @@
     else
     {
         <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
-            <caption class="visually-hidden">Stock on hand by item</caption>
-            <thead><tr><th scope="col">Item</th><th scope="col">Unit</th><th scope="col" class="text-end">On hand</th><th scope="col" class="text-end">Blocked or expired</th>
-                @if (Model.ShowCost) { <th scope="col" class="text-end">Average cost</th><th scope="col" class="text-end">Value</th> }</tr></thead>
+            <caption class="visually-hidden">@L["Stock on hand by item"]</caption>
+                        <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Unit"]</th><th scope="col" class="text-end">@L["On hand"]</th><th scope="col" class="text-end">@L["Blocked or expired"]</th>
+                            @if (Model.ShowCost) { <th scope="col" class="text-end">@L["Average cost"]</th><th scope="col" class="text-end">@L["Value"]</th> }</tr></thead>
             <tbody>
             @foreach (var r in Model.Rows)
             {
@@ -94,7 +94,7 @@
             </tbody>
             @if (Model.ShowCost && Model.Tab == "valuation")
             {
-                <tfoot><tr><th colspan="5" class="text-end">Total value</th><th class="text-end">@Model.TotalValue.ToString("N2")</th></tr></tfoot>
+                <tfoot><tr><th colspan="5" class="text-end">@L["Total value"]</th><th class="text-end">@Model.TotalValue.ToString("N2")</th></tr></tfoot>
             }
         </table></div>
     }

@@ -1,20 +1,20 @@
 @model HistoryModel
 <div class="card mb-3">
-    <div class="card-header"><h2 class="card-title">History</h2></div>
+    <div class="card-header">    <h2 class="card-title">@L["History"]</h2></div>
     @if (Model.Events.Count == 0)
     {
-        <div class="card-body text-secondary">No history yet.</div>
+            <div class="card-body text-secondary">@L["No history yet."]</div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table card-table table-vcenter">
-                <caption class="visually-hidden">History</caption>
-                <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Event</th><th scope="col">Note</th></tr></thead>
+                    <caption class="visually-hidden">@L["History"]</caption>
+                    <thead><tr><th scope="col">@L["When"]</th><th scope="col">@L["Who"]</th><th scope="col">@L["Event"]</th><th scope="col">@L["Note"]</th></tr></thead>
                 <tbody>
                 @foreach (var e in Model.Events)
                 {
-                    <tr><td class="text-nowrap">@e.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@e.CreatedBy</td><td>@e.Event</td><td style="white-space:pre-line">@e.Note</td></tr>
+                        <tr><td class="text-nowrap">@e.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@e.CreatedBy</td><td>@L.Translate(e.Event)</td><td style="white-space:pre-line">@L.Translate(e.Note)</td></tr>
                 }
                 </tbody>
             </table>

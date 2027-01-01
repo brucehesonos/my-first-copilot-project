@@ -1,51 +1,51 @@
-@model IReadOnlyList<RoleListItem>
+﻿@model IReadOnlyList<RoleListItem>
 @{ ViewData["Title"] = "Roles"; }
 
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Administration</div>
-            <h1 class="page-title">Roles</h1>
+            <div class="page-pretitle">@L["Administration"]</div>
+            <h1 class="page-title">@L["Roles"]</h1>
         </div>
-        <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New role</a></div>
+        <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L["New role"]</a></div>
     </div>
 </div>
 
 <div class="card">
     <div class="table-responsive">
         <table class="table card-table table-vcenter table-hover text-nowrap">
-            <caption class="visually-hidden">Roles</caption>
+            <caption class="visually-hidden">@L["Roles"]</caption>
             <thead><tr>
-                <th scope="col">Name</th><th scope="col">Description</th><th scope="col">Users</th><th scope="col">Permissions</th><th scope="col" class="w-1"><span class="visually-hidden">Actions</span></th>
+                <th scope="col">@L["Name"]</th><th scope="col">@L["Description"]</th><th scope="col">@L["Users"]</th><th scope="col">@L["Permissions"]</th><th scope="col" class="w-1"><span class="visually-hidden">@L["Actions"]</span></th>
             </tr></thead>
             <tbody>
             @foreach (var r in Model)
             {
                 <tr>
-                    <td>@r.Name @if (r.IsSystem) { <span class="badge bg-dark text-dark-fg ms-1">System</span> }</td>
-                    <td>@r.Description</td>
+                    <td>@L[r.Name] @if (r.IsSystem) { <span class="badge bg-dark text-dark-fg ms-1">@L["System"]</span> }</td>
+                    <td>@L[r.Description ?? ""]</td>
                     <td>@r.UserCount</td>
                     <td title="@string.Join(", ", r.Permissions)">
-                        @if (r.IsSystem) { <span>All</span> }
+                        @if (r.IsSystem) { <span>@L["All"]</span> }
                         else
                         {
                             <div class="d-flex flex-wrap gap-1 align-items-center">
                                 @foreach (var p in r.Permissions.Take(4)) { <span class="badge badge-outline text-secondary">@p</span> }
-                                @if (r.Permissions.Count > 4) { <span class="text-secondary small">+@(r.Permissions.Count - 4) more</span> }
-                                @if (r.Permissions.Count == 0) { <span class="text-secondary">None</span> }
+                                @if (r.Permissions.Count > 4) {                                 <span class="text-secondary small">@L["+{0} more", r.Permissions.Count - 4]</span> }
+                                                                @if (r.Permissions.Count == 0) { <span class="text-secondary">@L["None"]</span> }
                             </div>
                         }
                     </td>
                     <td class="text-end">
                         @if (r.IsSystem)
                         {
-                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1" aria-hidden="true"></i>View</a>
+                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1"                             aria-hidden="true"></i>@L["View"]</a>
                         }
                         else
                         {
-                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1" aria-hidden="true"></i>Edit</a>
-                            if (r.UserCount > 0) { <span class="btn btn-sm disabled" title="In use by @r.UserCount user(s)" aria-disabled="true"><i class="ti ti-trash me-1" aria-hidden="true"></i>Delete</span> }
-                            else { <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-ghost-danger"><i class="ti ti-trash me-1" aria-hidden="true"></i>Delete</a> }
+                                                        <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1" aria-hidden="true"></i>@L["Edit"]</a>
+                                                        if (r.UserCount > 0) { <span class="btn btn-sm disabled" title="@L["In use by {0} user(s)", r.UserCount]" aria-disabled="true"><i class="ti ti-trash me-1" aria-hidden="true"></i>@L["Delete"]</span> }
+                                                        else { <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-ghost-danger"><i class="ti ti-trash me-1" aria-hidden="true"></i>@L["Delete"]</a> }
                         }
                     </td>
                 </tr>

@@ -1,4 +1,4 @@
-@model UserFormViewModel
+﻿@model UserFormViewModel
 @{
     var isEdit = Model.Id != 0;
     ViewData["Title"] = isEdit ? "Edit user" : "New user";
@@ -8,16 +8,16 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Administration</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Administration"]</div>
+            <h1 class="page-title">@L[isEdit ? "Edit user" : "New user"]</h1>
         </div>
         @if (isEdit)
         {
             <div class="col-auto ms-auto d-flex gap-2">
-                <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm"><i class="ti ti-key me-1" aria-hidden="true"></i>Reset password</a>
+                <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm"><i class="ti ti-key me-1" aria-hidden="true"></i>@L["Reset password"]</a>
                 @if (Model.IsLocked)
                 {
-                    <form asp-action="Unlock" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-secondary btn-sm"><i class="ti ti-lock-open me-1" aria-hidden="true"></i>Unlock</button></form>
+                    <form asp-action="Unlock" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-secondary btn-sm"><i class="ti ti-lock-open me-1" aria-hidden="true"></i>@L["Unlock"]</button></form>
                 }
             </div>
         }
@@ -27,8 +27,8 @@
 {
     <div class="text-secondary mb-3">
         <div class="d-flex flex-wrap gap-1 mb-1">
-            @if (Model.IsLocked) { <span class="badge bg-warning-lt"><i class="ti ti-lock me-1" aria-hidden="true"></i>Locked</span> }
-            @if (Model.MustChangePassword) { <span class="badge bg-info-lt">Must change password</span> }
+            @if (Model.IsLocked) { <span class="badge bg-warning-lt"><i class="ti ti-lock me-1"             aria-hidden="true"></i>@L["Locked"]</span> }
+                        @if (Model.MustChangePassword) { <span class="badge bg-info-lt">@L["Must change password"]</span> }
         </div>
         @Model.AuditLine
     </div>
@@ -39,7 +39,7 @@
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
         <input type="hidden" asp-for="ConcurrencyStamp" />
         <div class="mb-3">
-            <label asp-for="UserName" class="form-label required">Username</label>
+            <label asp-for="UserName" class="form-label required">@L["Username"]</label>
             @if (isEdit)
             {
                 <input asp-for="UserName" class="form-control" readonly aria-readonly="true" />
@@ -48,35 +48,35 @@
             {
                 <input asp-for="UserName" class="form-control" autofocus autocomplete="off" aria-required="true" />
             }
-            <div class="form-hint">Cannot be changed after the user is created.</div>
+            <div class="form-hint">@L["Cannot be changed after the user is created."]</div>
             <span asp-validation-for="UserName" class="invalid-feedback d-block"></span>
         </div>
         <div class="mb-3">
-            <label asp-for="FullName" class="form-label required">Full name</label>
+            <label asp-for="FullName" class="form-label required">@L["Full name"]</label>
             <input asp-for="FullName" class="form-control" autocomplete="off" aria-required="true" autofocus="@isEdit" />
             <span asp-validation-for="FullName" class="invalid-feedback d-block"></span>
         </div>
         <div class="mb-3">
-            <label asp-for="Email" class="form-label required">Email</label>
+            <label asp-for="Email" class="form-label required">@L["Email"]</label>
             <input asp-for="Email" type="email" class="form-control" autocomplete="off" aria-required="true" />
             <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
         </div>
         @if (!isEdit)
         {
             <div class="mb-3">
-                <label asp-for="Password" class="form-label required">Initial password</label>
+                <label asp-for="Password" class="form-label required">@L["Initial password"]</label>
                 <input asp-for="Password" class="form-control" autocomplete="new-password" aria-required="true" aria-describedby="pwd-help" />
-                <div id="pwd-help" class="form-hint"><partial name="_PasswordPolicyHelp" /> The user must change it at first sign-in.</div>
+                <div id="pwd-help" class="form-hint"><partial name="_PasswordPolicyHelp" /> @L["The user must change it at first sign-in."]</div>
                 <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="ConfirmPassword" class="form-label required">Confirm password</label>
+                <label asp-for="ConfirmPassword" class="form-label required">@L["Confirm password"]</label>
                 <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" />
                 <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
             </div>
         }
         <fieldset class="mb-3">
-            <legend class="form-label required">Roles</legend>
+            <legend class="form-label required">@L["Roles"]</legend>
             @foreach (var r in Model.Roles)
             {
                 var locked = lockAdmin && r.Id == Model.AdministratorRoleId;
@@ -84,11 +84,11 @@
                     <input type="checkbox" class="form-check-input" id="role-@r.Id" name="SelectedRoleIds" value="@r.Id"
                            checked="@Model.SelectedRoleIds.Contains(r.Id)" disabled="@locked" />
                     @if (locked) { <input type="hidden" name="SelectedRoleIds" value="@r.Id" /> }
-                    <span class="form-check-label">@r.Name @if (!string.IsNullOrEmpty(r.Description)) { <span class="text-secondary small">@r.Description</span> }</span>
+                    <span class="form-check-label">@L[r.Name] @if (!string.IsNullOrEmpty(r.Description)) { <span class="text-secondary small">@L[r.Description]</span> }</span>
                 </label>
             }
             <span asp-validation-for="SelectedRoleIds" class="invalid-feedback d-block"></span>
-            @if (lockAdmin) { <div class="form-hint">This is the only active Administrator.</div> }
+            @if (lockAdmin) { <div class="form-hint">@L["This is the only active Administrator."]</div> }
         </fieldset>
         @if (isEdit)
         {
@@ -96,16 +96,16 @@
                 <label class="form-check form-switch">
                     <input asp-for="IsActive" class="form-check-input" disabled="@lockAdmin" />
                     @if (lockAdmin) { <input type="hidden" name="IsActive" value="true" /> }
-                    <span class="form-check-label">Active</span>
+                    <span class=                    "form-check-label">@L["Active"]</span>
                 </label>
-                <div class="form-hint">Inactive users cannot sign in; their current session ends on the next request. Users are never deleted.</div>
-                @if (lockAdmin) { <div class="form-hint">This is the only active Administrator.</div> }
+                                    <div class="form-hint">@L["Inactive users cannot sign in; their current session ends on the next request. Users are never deleted."]</div>
+                                    @if (lockAdmin) { <div class="form-hint">@L["This is the only active Administrator."]</div> }
             </div>
         }
     </div>
     <div class="card-footer text-end">
-        <a asp-action="Index" class="btn btn-link">Cancel</a>
-        <button class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="        btn btn-link">@L["Cancel"]</a>
+                <button class="btn btn-primary">@L["Save"]</button>
     </div>
 </form>
 

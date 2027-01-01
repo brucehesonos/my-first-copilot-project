@@ -24,3 +24,13 @@ span.field-validation-error,
 .nav-group-toggle .nav-group-caret { transition: transform .15s; font-size: 1rem; }
 .nav-group-toggle:not(.collapsed) .nav-group-caret { transform: rotate(180deg); }
 .nav-group-items { padding-left: 1.25rem; }
+
+/* Login / auth pages */
+.auth-body { background: #071a33 url("../img/login-bg.svg") center / cover no-repeat fixed; min-height: 100vh; }
+.auth-body .auth-brand .navbar-brand { color: #fff; font-size: 2rem; font-weight: 700; }
+.auth-body .auth-tagline { color: rgba(255,255,255,.75); letter-spacing: .04em; font-size: .9rem; }
+.auth-body .auth-foot { color: rgba(255,255,255,.6); }
+.auth-card { background: rgba(255,255,255,.94); border: 1px solid rgba(255,255,255,.5); border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+.lang-float { position: fixed; top: 1rem; right: 1rem; z-index: 1030; }
+.lang-float .nav-link { color: #fff; background: rgba(255,255,255,.14); border-radius: 8px; padding: .4rem .75rem; }
+.lang-menu .dropdown-item.active { background: var(--tblr-primary); color: #fff; }
