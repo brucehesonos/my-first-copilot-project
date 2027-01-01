@@ -3,10 +3,10 @@
 @if (Model.TotalPages > 1)
 {
     <div class="card-footer d-flex align-items-center flex-wrap gap-2">
-        <p class="m-0 text-secondary">Page <b>@Model.Page</b> of <b>@Model.TotalPages</b></p>
+        <p class="m-0 text-secondary">@Html.Raw(L["Page {0} of {1}", "<b>" + Model.Page + "</b>", "<b>" + Model.TotalPages + "</b>"])</p>
         <ul class="pagination m-0 ms-auto flex-wrap">
             <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)" aria-label="Previous"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
+                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)" aria-label="@L["Previous"]"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>
             </li>
             @for (var i = 1; i <= Model.TotalPages; i++)
             {
@@ -15,7 +15,7 @@
                 </li>
             }
             <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)" aria-label="Next"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)" aria-label="@L["Next"]"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
             </li>
         </ul>
     </div>

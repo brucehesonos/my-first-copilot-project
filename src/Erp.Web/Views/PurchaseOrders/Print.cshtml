@@ -5,10 +5,10 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@L.Lang">
 <head>
 <meta charset="utf-8" />
-<title>@ViewData["Title"]</title>
+<title>@L.Translate(ViewData["Title"]?.ToString())</title>
 <style>
  body{font-family:Segoe UI,Arial,sans-serif;margin:2rem;color:#111}
  table{width:100%;border-collapse:collapse;margin-top:1rem} th,td{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}
@@ -17,15 +17,15 @@
 </style>
 </head>
 <body>
-<div class="noprint"><button onclick="window.print()">Print / Save as PDF</button> <a asp-action="Details" asp-route-id="@p.Id">Back</a></div>
-<h1>Purchase order @p.Number <small>(revision @p.Revision)</small></h1>
+<div class="noprint"><button onclick="window.print()">@L["Print / Save as PDF"]</button> <a asp-action="Details" asp-route-id="@p.Id">@L["Back"]</a></div>
+<h1>@L["Purchase order"] @p.Number <small>(@L["revision {0}", p.Revision])</small></h1>
 <table class="meta">
-<tr><td>Supplier</td><td>@p.Supplier?.Code - @p.Supplier?.Name</td><td>Order date</td><td>@p.OrderDate.ToString("yyyy-MM-dd")</td></tr>
-<tr><td>Deliver to</td><td>@p.Warehouse?.Name</td><td>Required</td><td>@p.RequiredDate.ToString("yyyy-MM-dd")</td></tr>
-<tr><td>Terms</td><td>@Erp.Domain.Purchasing.PaymentTerms.Label(p.PaymentTerm)</td><td>Supplier ref</td><td>@p.SupplierReference</td></tr>
+<tr><td>@L["Supplier"]</td><td>@p.Supplier?.Code - @p.Supplier?.Name</td><td>@L["Order date"]</td><td>@p.OrderDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>@L["Deliver to"]</td><td>@p.Warehouse?.Name</td><td>@L["Required"]</td><td>@p.RequiredDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>@L["Terms"]</td><td>@L[Erp.Domain.Purchasing.PaymentTerms.Label(p.PaymentTerm)]</td><td>@L["Supplier ref"]</td><td>@p.SupplierReference</td></tr>
 </table>
 <table>
-<thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Disc %</th><th>Tax</th><th class="r">Line total</th></tr></thead>
+<thead><tr><th>#</th><th>@L["Item"]</th><th class="r">@L["Qty"]</th><th class="r">@L["Unit price"]</th><th class="r">@L["Disc %"]</th><th>@L["Tax"]</th><th class="r">@L["Line total"]</th></tr></thead>
 <tbody>
 @foreach (var l in p.Lines.OrderBy(x => x.LineNo))
 {
@@ -33,9 +33,9 @@
 }
 </tbody>
 <tfoot>
-<tr><th colspan="6" class="r">Subtotal</th><td class="r">@p.Subtotal.ToString("N2")</td></tr>
-<tr><th colspan="6" class="r">Tax</th><td class="r">@p.TaxTotal.ToString("N2")</td></tr>
-<tr><th colspan="6" class="r">Total</th><td class="r"><strong>@p.Total.ToString("N2")</strong></td></tr>
+<tr><th colspan="6" class="r">@L["Subtotal"]</th><td class="r">@p.Subtotal.ToString("N2")</td></tr>
+<tr><th colspan="6" class="r">@L["Tax"]</th><td class="r">@p.TaxTotal.ToString("N2")</td></tr>
+<tr><th colspan="6" class="r">@L["Total"]</th><td class="r"><strong>@p.Total.ToString("N2")</strong></td></tr>
 </tfoot>
 </table>
 @if (!string.IsNullOrEmpty(p.Note)) { <p>@p.Note</p> }

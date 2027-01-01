@@ -10,7 +10,27 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+Erp.Web.Localization.I18n.Load(builder.Environment.ContentRootPath);
+builder.Services.AddSingleton<Microsoft.Extensions.Localization.IStringLocalizerFactory, Erp.Web.Localization.LocLocalizerFactory>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.DataAnnotations.IValidationAttributeAdapterProvider, Erp.Web.Localization.LocValidationAttributeAdapterProvider>();
+builder.Services.AddSingleton<Erp.Web.Localization.ILoc, Erp.Web.Localization.Loc>();
+builder.Services.AddControllersWithViews(o =>
+    {
+        o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+        var m = o.ModelBindingMessageProvider;
+        m.SetAttemptedValueIsInvalidAccessor((v, f) => Erp.Web.Localization.I18n.T("The value '{0}' is not valid for {1}.", v, Erp.Web.Localization.I18n.T(f)));
+        m.SetValueIsInvalidAccessor(v => Erp.Web.Localization.I18n.T("The value '{0}' is invalid.", v));
+        m.SetValueMustBeANumberAccessor(f => Erp.Web.Localization.I18n.T("The field {0} must be a number.", Erp.Web.Localization.I18n.T(f)));
+        m.SetValueMustNotBeNullAccessor(v => Erp.Web.Localization.I18n.T("The value '{0}' is invalid.", v));
+    })
+    .AddDataAnnotationsLocalization(o =>
+        o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(Erp.Web.Localization.I18n)));
+builder.Services.Configure<Microsoft.AspNetCore.Builder.RequestLocalizationOptions>(o =>
+{
+    var codes = Erp.Web.Localization.I18n.Languages.Select(l => l.Code).ToArray();
+    o.SetDefaultCulture(Erp.Web.Localization.I18n.DefaultCulture).AddSupportedCultures(codes).AddSupportedUICultures(codes);
+    o.RequestCultureProviders = [new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider(), new Microsoft.AspNetCore.Localization.AcceptLanguageHeaderRequestCultureProvider()];
+});
 builder.Services.AddHttpContextAccessor();
 
 // Under IIS the app-pool identity has no user profile, so keys would otherwise live in memory only and every
@@ -101,6 +121,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
 app.Use((ctx, next) =>
 {

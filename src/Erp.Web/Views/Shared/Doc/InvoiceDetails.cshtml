@@ -9,80 +9,80 @@
 }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
-        <div class="col"><div class="page-pretitle">Payables</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col"><div class="page-pretitle">@L["Payables"]</div><h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1></div>
         <div class="col-auto ms-auto d-flex gap-2 align-items-center flex-wrap">
-            <span class="badge bg-secondary-lt" id="doc-status">@(i.Status switch { InvoiceStatus.OnHold => "On hold", InvoiceStatus.PendingApproval => "Pending approval", InvoiceStatus.Approved => "Approved for payment", InvoiceStatus.PartiallyPaid => "Partially paid", _ => i.Status.ToString() })</span>
-            @if (manage && (i.Status == InvoiceStatus.Draft || i.Status == InvoiceStatus.OnHold && !exp)) { <a asp-controller="@ctrl" asp-action="Edit" asp-route-id="@i.Id" class="btn">Edit</a> }
-            @if (Ctx.Has(Permissions.PayablesPay) && i.Status is InvoiceStatus.Approved or InvoiceStatus.PartiallyPaid) { <a asp-controller="Payments" asp-action="Create" asp-route-supplierId="@i.SupplierId" class="btn btn-primary">Pay</a> }
+                    <span class="badge bg-secondary-lt" id="doc-status">@L[i.Status switch { InvoiceStatus.OnHold => "On hold", InvoiceStatus.PendingApproval => "Pending approval", InvoiceStatus.Approved => "Approved for payment", InvoiceStatus.PartiallyPaid => "Partially paid", _ => i.Status.ToString() }]</span>
+                    @if (manage && (i.Status == InvoiceStatus.Draft || i.Status == InvoiceStatus.OnHold && !exp)) { <a asp-controller="@ctrl" asp-action="Edit" asp-route-id="@i.Id" class="btn">@L["Edit"]</a> }
+                    @if (Ctx.Has(Permissions.PayablesPay) && i.Status is InvoiceStatus.Approved or InvoiceStatus.PartiallyPaid) { <a asp-controller="Payments" asp-action="Create" asp-route-supplierId="@i.SupplierId" class="btn btn-primary">@L["Pay"]</a> }
         </div>
     </div>
 </div>
 <partial name="_Flash" />
 @if (i.Status == InvoiceStatus.OnHold && !string.IsNullOrEmpty(i.HoldReasons))
 {
-    <div class="alert alert-warning" role="status" id="hold-reasons"><div class="fw-bold mb-1">This invoice is on hold</div><ul class="mb-0">@foreach (var r in i.HoldReasons.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <li>@r</li> }</ul></div>
+    <div class="alert alert-warning" role="status" id="hold-reasons">    <div class="fw-bold mb-1">@L["This invoice is on hold"]</div><ul class="mb-0">@foreach (var r in i.HoldReasons.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <li>@L.Translate(r)</li> }</ul></div>
 }
 <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
-    <dt class="col-sm-3">Supplier</dt><dd class="col-sm-9">@i.Supplier?.Code - @i.Supplier?.Name</dd>
-    <dt class="col-sm-3">Supplier invoice no.</dt><dd class="col-sm-9">@i.SupplierInvoiceNumber</dd>
-    <dt class="col-sm-3">Invoice / due date</dt><dd class="col-sm-9">@i.InvoiceDate.ToString("yyyy-MM-dd") / @i.DueDate.ToString("yyyy-MM-dd") (@Erp.Domain.Purchasing.PaymentTerms.Label(i.PaymentTerm))</dd>
-    @if (Erp.Domain.Purchasing.PaymentTerms.DiscountNote(i.PaymentTerm) is { } dn) { <dt class="col-sm-3">Early-payment terms</dt><dd class="col-sm-9">@dn</dd> }
+        <dt class="col-sm-3">@L["Supplier"]</dt><dd class="col-sm-9">@i.Supplier?.Code - @i.Supplier?.Name</dd>
+        <dt class="col-sm-3">@L["Supplier invoice no."]</dt><dd class="col-sm-9">@i.SupplierInvoiceNumber</dd>
+        <dt class="col-sm-3">@L["Invoice / due date"]</dt><dd class="col-sm-9">@i.InvoiceDate.ToString("yyyy-MM-dd") / @i.DueDate.ToString("yyyy-MM-dd") (@L.Translate(Erp.Domain.Purchasing.PaymentTerms.Label(i.PaymentTerm)))</dd>
+        @if (Erp.Domain.Purchasing.PaymentTerms.DiscountNote(i.PaymentTerm) is { } dn) { <dt class="col-sm-3">@L["Early-payment terms"]</dt><dd class="col-sm-9">@L.Translate(dn)</dd> }
     @if (amounts)
     {
-        <dt class="col-sm-3">Subtotal / tax / total</dt><dd class="col-sm-9">@i.Subtotal.ToString("N2") / @i.TaxTotal.ToString("N2") / <strong id="inv-total">@i.Total.ToString("N2")</strong></dd>
-        <dt class="col-sm-3">Paid / open</dt><dd class="col-sm-9">@i.PaidAmount.ToString("N2") / @i.Open.ToString("N2")</dd>
+            <dt class="col-sm-3">@L["Subtotal / tax / total"]</dt><dd class="col-sm-9">@i.Subtotal.ToString("N2") / @i.TaxTotal.ToString("N2") / <strong id="inv-total">@i.Total.ToString("N2")</strong></dd>
+            <dt class="col-sm-3">@L["Paid / open"]</dt><dd class="col-sm-9">@i.PaidAmount.ToString("N2") / @i.Open.ToString("N2")</dd>
     }
-    @if (!string.IsNullOrEmpty(i.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@i.Note</dd> }
-    @if (!string.IsNullOrEmpty(i.ReleasedBy)) { <dt class="col-sm-3">Released by</dt><dd class="col-sm-9">@i.ReleasedBy: @i.ReleaseReason</dd> }
-    @if (!string.IsNullOrEmpty(i.Reason)) { <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">@i.Reason</dd> }
+        @if (!string.IsNullOrEmpty(i.Note)) { <dt class="col-sm-3">@L["Note"]</dt><dd class="col-sm-9">@i.Note</dd> }
+        @if (!string.IsNullOrEmpty(i.ReleasedBy)) { <dt class="col-sm-3">@L["Released by"]</dt><dd class="col-sm-9">@i.ReleasedBy: @i.ReleaseReason</dd> }
+        @if (!string.IsNullOrEmpty(i.Reason)) { <dt class="col-sm-3">@L["Reason"]</dt><dd class="col-sm-9">@i.Reason</dd> }
 </dl></div></div>
 <div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
-    <caption class="visually-hidden">Lines</caption>
-    <thead><tr><th scope="col">#</th><th scope="col">@(exp ? "Description" : "Goods")</th>@if (exp) { <th scope="col">Category</th> } else { <th scope="col">Receipt</th><th scope="col" class="text-end">Qty</th> }
-        @if (amounts) { <th scope="col" class="text-end">Unit price</th>@if (!exp) { <th scope="col" class="text-end">PO price</th> }<th scope="col" class="text-end">Net</th><th scope="col" class="text-end">Tax</th> }
-        @if (!exp) { <th scope="col">Match</th> }</tr></thead>
+        <caption class="visually-hidden">@L["Lines"]</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">@(exp ? L["Description"] : L["Goods"])</th>@if (exp) { <th scope="col">@L["Category"]</th> } else { <th scope="col">@L["Receipt"]</th><th scope="col" class="text-end">@L["Qty"]</th> }
+            @if (amounts) { <th scope="col" class="text-end">@L["Unit price"]</th>@if (!exp) { <th scope="col" class="text-end">@L["PO price"]</th> }<th scope="col" class="text-end">@L["Net"]</th><th scope="col" class="text-end">@L["Tax"]</th> }
+            @if (!exp) { <th scope="col">@L["Match"]</th> }</tr></thead>
     <tbody>
     @foreach (var l in i.Lines.OrderBy(x => x.LineNo))
     {
         <tr><td>@l.LineNo</td><td>@(exp ? l.Description : $"{l.Item?.Code} - {l.Item?.Name}")</td>
         @if (exp) { <td>@l.ExpenseCategory?.Name</td> } else { <td>@l.GoodsReceiptLine?.GoodsReceipt?.Number</td><td class="text-end">@l.Quantity.ToString("0.####")</td> }
         @if (amounts) { <td class="text-end">@l.UnitPrice.ToString("N4")</td>@if (!exp) { <td class="text-end">@l.PoUnitPrice.ToString("N4")</td> }<td class="text-end">@l.LineNet.ToString("N2")</td><td class="text-end">@l.LineTax.ToString("N2")</td> }
-        @if (!exp) { <td title="@l.MatchMessage">@l.MatchResult</td> }</tr>
+        @if (!exp) { <td title="@L.Translate(l.MatchMessage)">@L[l.MatchResult.ToString()]</td> }</tr>
     }
     </tbody>
 </table></div></div>
 
 @if (i.Status == InvoiceStatus.OnHold && manage)
 {
-    <div class="card mb-3"><div class="card-header"><h2 class="card-title">Release hold</h2></div><div class="card-body">
-        <p class="text-secondary">Edit the invoice to correct it, or accept the variance and release it for payment.</p>
+    <div class="card mb-3"><div class="card-header">    <h2 class="card-title">@L["Release hold"]</h2></div><div class="card-body">
+            <p class="text-secondary">@L["Edit the invoice to correct it, or accept the variance and release it for payment."]</p>
         <form method="post" asp-controller="@ctrl" asp-action="Release" asp-route-id="@i.Id" class="d-flex gap-2 flex-wrap align-items-center">
-            <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Release reason" />
-            <label class="form-check mb-0"><input type="checkbox" name="acceptVariance" value="true" class="form-check-input" /><span class="form-check-label">I accept the variance</span></label>
-            <button class="btn btn-warning">Release</button></form>
+                <input name="reason" class="form-control w-auto" placeholder="@L["Reason"]" maxlength="250" aria-label="@L["Release reason"]" />
+                <label class="form-check mb-0"><input type="checkbox" name="acceptVariance" value="true" class="form-check-input" /><span class="form-check-label">@L["I accept the variance"]</span></label>
+                <button class="btn btn-warning">@L["Release"]</button></form>
     </div></div>
 }
 @if (exp && i.Status == InvoiceStatus.PendingApproval && Ctx.Has(Permissions.PurchasingApprove))
 {
     <div class="card mb-3"><div class="card-body">
-        @if (Model.ApproveHint != null) { <div class="alert alert-warning" role="status" id="approve-hint">@Model.ApproveHint</div> }
+        @if (Model.ApproveHint != null) { <div class="alert alert-warning" role="status"         id="approve-hint">@L.Translate(Model.ApproveHint)</div> }
         <div class="d-flex gap-2 flex-wrap align-items-end">
-            @if (Model.CanApprove) { <form method="post" asp-controller="ExpenseInvoices" asp-action="Approve" asp-route-id="@i.Id"><button class="btn btn-success">Approve</button></form> }
+                    @if (Model.CanApprove) { <form method="post" asp-controller="ExpenseInvoices" asp-action="Approve" asp-route-id="@i.Id"><button class="btn btn-success">@L["Approve"]</button></form> }
             <form method="post" asp-controller="ExpenseInvoices" asp-action="Reject" asp-route-id="@i.Id" class="d-flex gap-2">
-                <input name="reason" class="form-control" placeholder="Reason" maxlength="250" aria-label="Rejection reason" /><button class="btn btn-outline-danger">Reject</button></form>
+                        <input name="reason" class="form-control" placeholder="@L["Reason"]" maxlength="250" aria-label="@L["Rejection reason"]" /><button class="btn btn-outline-danger">@L["Reject"]</button></form>
         </div>
     </div></div>
 }
 @if (manage && i.Status is InvoiceStatus.Draft or InvoiceStatus.OnHold or InvoiceStatus.PendingApproval or InvoiceStatus.Approved && i.PaidAmount == 0)
 {
-    <form method="post" asp-controller="@ctrl" asp-action="Cancel" asp-route-id="@i.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Cancel this invoice?');">
-        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Cancel reason" /><button class="btn btn-outline-danger">Cancel invoice</button></form>
+    <form method="post" asp-controller="@ctrl" asp-action="Cancel" asp-route-id="@i.Id" class="d-flex gap-2 mb-3"     onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["Cancel this invoice?"]">
+            <input name="reason" class="form-control w-auto" placeholder="@L["Reason"]" maxlength="250" aria-label="@L["Cancel reason"]" /><button class="btn btn-outline-danger">@L["Cancel invoice"]</button></form>
 }
 @if (Model.Payments.Count > 0 && amounts)
 {
-    <div class="card mb-3"><div class="card-header"><h2 class="card-title">Payments</h2></div><div class="table-responsive"><table class="table card-table">
-        <thead><tr><th scope="col">Payment</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th></tr></thead>
-        <tbody>@foreach (var p in Model.Payments) { <tr><td><a asp-controller="Payments" asp-action="Details" asp-route-id="@p.Id">@p.Number</a></td><td>@p.Date.ToString("yyyy-MM-dd")</td><td>@p.Status</td><td class="text-end">@p.Amount.ToString("N2")</td></tr> }</tbody>
+        <div class="card mb-3"><div class="card-header"><h2 class="card-title">@L["Payments"]</h2></div><div class="table-responsive"><table class="table card-table">
+            <thead><tr><th scope="col">@L["Payment"]</th><th scope="col">@L["Date"]</th><th scope="col">@L["Status"]</th><th scope="col" class="text-end">@L["Amount"]</th></tr></thead>
+            <tbody>@foreach (var p in Model.Payments) { <tr><td><a asp-controller="Payments" asp-action="Details" asp-route-id="@p.Id">@p.Number</a></td><td>@p.Date.ToString("yyyy-MM-dd")</td><td>@L[p.Status.ToString()]</td><td class="text-end">@p.Amount.ToString("N2")</td></tr> }</tbody>
     </table></div></div>
 }
 <partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

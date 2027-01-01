@@ -6,41 +6,41 @@
 }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
-        <div class="col"><div class="page-pretitle">Receivables</div><h1 class="page-title">@label</h1></div>
+        <div class="col">        <div class="page-pretitle">@L["Receivables"]</div><h1 class="page-title">@(r.Type == ReceiptType.Refund ? L["Refund {0}", string.IsNullOrEmpty(r.Number) ? L["(draft)"] : r.Number] : L["Receipt {0}", string.IsNullOrEmpty(r.Number) ? L["(draft)"] : r.Number])</h1></div>
         <div class="col-auto ms-auto d-flex gap-2 align-items-center">
-            <span class="badge bg-blue-lt" id="doc-status">@r.Status</span>
-            @if (r.Status == ReceiptStatus.Draft && Ctx.Has(Permissions.ReceivablesManage)) { <a asp-action="Edit" asp-route-id="@r.Id" class="btn">Edit</a> }
-            @if (r.Status == ReceiptStatus.Draft && Ctx.Has(Permissions.ReceivablesCollect)) { <form method="post" asp-action="Post" asp-route-id="@r.Id"><button class="btn btn-primary">Post receipt</button></form> }
+                    <span class="badge bg-blue-lt" id="doc-status">@L.Enum(r.Status)</span>
+                    @if (r.Status == ReceiptStatus.Draft && Ctx.Has(Permissions.ReceivablesManage)) { <a asp-action="Edit" asp-route-id="@r.Id" class="btn">@L["Edit"]</a> }
+                    @if (r.Status == ReceiptStatus.Draft && Ctx.Has(Permissions.ReceivablesCollect)) { <form method="post" asp-action="Post" asp-route-id="@r.Id"><button class="btn btn-primary">@L["Post receipt"]</button></form> }
         </div>
     </div>
 </div>
 <partial name="_Flash" />
 <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
-    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">@r.Customer?.Name</dd>
-    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@r.Date.ToString("yyyy-MM-dd")</dd>
-    <dt class="col-sm-3">Method</dt><dd class="col-sm-9">@r.Method</dd>
-    @if (!string.IsNullOrEmpty(r.Reference)) { <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@r.Reference</dd> }
-    <dt class="col-sm-3">Amount</dt><dd class="col-sm-9">@r.Amount.ToString("N2")</dd>
-    @if (r.CreditNote != null) { <dt class="col-sm-3">Credit note</dt><dd class="col-sm-9"><a asp-controller="CreditNotes" asp-action="Details" asp-route-id="@r.CreditNoteId">@r.CreditNote.Number</a></dd> }
-    @if (!string.IsNullOrEmpty(r.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@r.Note</dd> }
-    @if (r.Status == ReceiptStatus.Voided) { <dt class="col-sm-3">Void reason</dt><dd class="col-sm-9">@r.VoidReason (@r.VoidedBy)</dd> }
+            <dt class="col-sm-3">@L["Customer"]</dt><dd class="col-sm-9">@r.Customer?.Name</dd>
+            <dt class="col-sm-3">@L["Date"]</dt><dd class="col-sm-9">@r.Date.ToString("yyyy-MM-dd")</dd>
+            <dt class="col-sm-3">@L["Method"]</dt><dd class="col-sm-9">@L.Enum(r.Method)</dd>
+            @if (!string.IsNullOrEmpty(r.Reference)) { <dt class="col-sm-3">@L["Reference"]</dt><dd class="col-sm-9">@r.Reference</dd> }
+            <dt class="col-sm-3">@L["Amount"]</dt><dd class="col-sm-9">@r.Amount.ToString("N2")</dd>
+            @if (r.CreditNote != null) { <dt class="col-sm-3">@L["Credit note"]</dt><dd class="col-sm-9"><a asp-controller="CreditNotes" asp-action="Details" asp-route-id="@r.CreditNoteId">@r.CreditNote.Number</a></dd> }
+            @if (!string.IsNullOrEmpty(r.Note)) { <dt class="col-sm-3">@L["Note"]</dt><dd class="col-sm-9">@r.Note</dd> }
+            @if (r.Status == ReceiptStatus.Voided) { <dt class="col-sm-3">@L["Void reason"]</dt><dd class="col-sm-9">@r.VoidReason (@r.VoidedBy)</dd> }
 </dl></div></div>
 @if (Model.Allocations.Count > 0)
 {
     <div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
-        <caption class="visually-hidden">Allocations</caption>
-        <thead><tr><th scope="col">Invoice</th><th scope="col" class="text-end">Amount</th></tr></thead>
+                <caption class="visually-hidden">@L["Allocations"]</caption>
+                <thead><tr><th scope="col">@L["Invoice"]</th><th scope="col" class="text-end">@L["Amount"]</th></tr></thead>
         <tbody>@foreach (var a in Model.Allocations) { <tr><td><a asp-controller="CustomerInvoices" asp-action="Details" asp-route-id="@a.Id">@a.Number</a></td><td class="text-end">@a.Amount.ToString("N2")</td></tr> }</tbody>
     </table></div></div>
 }
 @if (Model.CanVoid)
 {
-    <form method="post" asp-action="Void" asp-route-id="@r.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Void this receipt?');">
-        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Void reason" /><button class="btn btn-outline-danger">Void</button></form>
+            <form method="post" asp-action="Void" asp-route-id="@r.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm(@Html.Raw(Json.Serialize(L["Void this receipt?"])));">
+                <input name="reason" class="form-control w-auto" placeholder="@L["Reason"]" maxlength="250" aria-label="@L["Void reason"]" /><button class="btn btn-outline-danger">@L["Void"]</button></form>
 }
-else if (Model.VoidHint != null) { <div class="alert alert-info">@Model.VoidHint</div> }
+        else if (Model.VoidHint != null) { <div class="alert alert-info">@L.Translate(Model.VoidHint)</div> }
 @if (r.Status == ReceiptStatus.Draft && Ctx.Has(Permissions.ReceivablesManage))
 {
-    <form method="post" asp-action="Delete" asp-route-id="@r.Id" class="mb-3" onsubmit="return confirm('Delete this draft?');"><button class="btn btn-outline-danger">Delete draft</button></form>
+            <form method="post" asp-action="Delete" asp-route-id="@r.Id" class="mb-3" onsubmit="return confirm(@Html.Raw(Json.Serialize(L["Delete this draft?"])));"><button class="btn btn-outline-danger">@L["Delete draft"]</button></form>
 }
 <partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

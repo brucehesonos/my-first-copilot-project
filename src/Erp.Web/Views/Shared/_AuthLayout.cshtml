@@ -1,22 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="@L.Lang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ERP</title>
+    <title>@L.Translate(ViewData["Title"] as string) - ERP</title>
     <link rel="stylesheet" href="~/lib/tabler/css/tabler.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/tabler/icons/tabler-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column">
+<body class="d-flex flex-column auth-body">
+    <div class="lang-float"><partial name="_LanguageMenu" /></div>
     <div class="page page-center">
         <main class="container container-tight py-4" id="main">
-            <div class="text-center mb-4">
+            <div class="text-center mb-4 auth-brand">
                 <a asp-controller="Home" asp-action="Index" class="navbar-brand navbar-brand-autodark"><i class="ti ti-building-factory-2 me-2" aria-hidden="true"></i>ERP</a>
+                <div class="auth-tagline">@L["Enterprise resource planning"]</div>
             </div>
             <partial name="_Flash" />
             @RenderBody()
-            <div class="text-center text-secondary mt-3 small">&copy; 2026 ERP</div>
+            <div class="text-center mt-3 small auth-foot">&copy; 2026 ERP</div>
         </main>
     </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

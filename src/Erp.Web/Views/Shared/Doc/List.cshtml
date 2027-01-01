@@ -8,6 +8,7 @@
         decimal m => d.AmountColumns.Contains(col) ? m.ToString("N2") : m.ToString("0.####"),
         DateOnly dt => dt.ToString("yyyy-MM-dd"),
         DateTime dt => dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+        Enum e => L.Enum(e),
         _ => v.ToString() ?? "",
     };
     bool Right(object? v) => v is decimal or int;
@@ -16,14 +17,14 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">@Model.PreTitle</div>
-            <h1 class="page-title">@Model.Data.Title</h1>
+            <div class="page-pretitle">@L.Translate(Model.PreTitle)</div>
+            <h1 class="page-title">@L.Translate(Model.Data.Title)</h1>
         </div>
         <div class="col-auto ms-auto d-flex gap-2">
-            <a asp-action="Export" asp-all-route-data="exportQuery" class="btn btn-outline-secondary" aria-label="Export @Model.Data.Title.ToLowerInvariant() to CSV"><i class="ti ti-download me-1" aria-hidden="true"></i>Export CSV</a>
+            <a asp-action="Export" asp-all-route-data="exportQuery" class="btn btn-outline-secondary" aria-label="@L["Export {0} to CSV", L.Translate(Model.Data.Title).ToLowerInvariant()]"><i class="ti ti-download me-1" aria-hidden="true"></i>@L["Export CSV"]</a>
             @if (Model.CanCreate)
             {
-                <a asp-action="@(Model.CreateAction ?? "Create")" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@Model.CreateText</a>
+                <a asp-action="@(Model.CreateAction ?? "Create")" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L.Translate(Model.CreateText)</a>
             }
         </div>
     </div>
@@ -36,40 +37,40 @@
         <form method="get" class="d-flex w-100 gap-2 flex-wrap" role="search">
             <div class="input-icon flex-grow-1 search-box">
                 <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
-                <input name="search" value="@Model.Search" class="form-control" placeholder="Search number or reference" aria-label="Search number or reference" />
+                <input name="search" value="@Model.Search" class="form-control"                 placeholder="@L["Search number or reference"]" aria-label="@L["Search number or reference"]" />
             </div>
             @if (Model.Suppliers != null)
             {
-                <select name="@Model.PartyParam" class="form-select w-auto" aria-label="@Model.PartyLabel">
-                    <option value="">All @(Model.PartyLabel)s</option>
+                                <select name="@Model.PartyParam" class="form-select w-auto" aria-label="@L.Translate(Model.PartyLabel)">
+                                    <option value="">@L.Translate("All " + Model.PartyLabel + "s")</option>
                     @foreach (var o in Model.Suppliers) { <option value="@o.Value" selected="@(o.Value == Model.SupplierId?.ToString())">@o.Text</option> }
                 </select>
             }
             @if (Model.StatusNames.Length > 0)
             {
-                <select name="status" class="form-select w-auto" aria-label="Status">
-                    <option value="">All statuses</option>
-                    @foreach (var s in Model.StatusNames) { <option value="@s" selected="@(Model.Status == s)">@s</option> }
+                                <select name="status" class="form-select w-auto" aria-label="@L["Status"]">
+                                    <option value="">@L["All statuses"]</option>
+                                    @foreach (var s in Model.StatusNames) { <option value="@s" selected="@(Model.Status == s)">@L[s]</option> }
                 </select>
             }
-            <button class="btn">Search</button>
+                            <button class="btn">@L["Search"]</button>
         </form>
     </div>
     @if (d.Rows.Count == 0)
     {
         <div class="empty">
             <div class="empty-icon"><i class="ti ti-file-off" aria-hidden="true"></i></div>
-            <p class="empty-title">No @Model.Data.Title.ToLowerInvariant() found.</p>
-            @if (Model.CanCreate) { <div class="empty-action"><a asp-action="@(Model.CreateAction ?? "Create")" class="btn btn-primary">@Model.CreateText</a></div> }
+            <p class="empty-title">@L["No {0} found.", L.Translate(Model.Data.Title).ToLowerInvariant()]</p>
+                        @if (Model.CanCreate) { <div class="empty-action"><a asp-action="@(Model.CreateAction ?? "Create")" class="btn btn-primary">@L.Translate(Model.CreateText)</a></div> }
         </div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table card-table table-vcenter table-hover text-nowrap">
-                <caption class="visually-hidden">@Model.Data.Title</caption>
+                <caption class="visually-hidden">@L.Translate(Model.Data.Title)</caption>
                 <thead><tr>
-                    @for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@d.Headers[c]</th> }
+                                    @for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@L.Translate(d.Headers[c])</th> }
                 </tr></thead>
                 <tbody>
                 @for (var r = 0; r < d.Rows.Count; r++)
@@ -81,7 +82,7 @@
                             var text = Fmt(row[c], c);
                             <td class="@(Right(row[c]) ? "text-end" : "")">
                                 @if (c == 0 && r < d.RowLinks.Count && d.RowLinks[r] != null) { <a href="@d.RowLinks[r]">@text</a> }
-                                else if (d.Headers.Length > c && (d.Headers[c] == "Status")) { <span class="badge bg-secondary-lt">@text</span> }
+                                else if (d.Headers.Length > c && (d.Headers[c] == "Status")) { <span class="badge bg-secondary-lt">@L[text]</span> }
                                 else { @text }
                             </td>
                         }
@@ -95,7 +96,7 @@
     {
         var pq = new Dictionary<string, string?>(exportQuery);
         <div class="card-footer d-flex align-items-center flex-wrap gap-2">
-            <p class="m-0 text-secondary">Page <b>@Model.Page</b> of <b>@Model.TotalPages</b></p>
+            <p class="m-0 text-secondary">@Html.Raw(L["Page {0} of {1}", "<b>" + Model.Page + "</b>", "<b>" + Model.TotalPages + "</b>"])</p>
             <ul class="pagination m-0 ms-auto flex-wrap">
                 @for (var i = 1; i <= Model.TotalPages; i++)
                 {

@@ -5,10 +5,10 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@L.Lang">
 <head>
 <meta charset="utf-8" />
-<title>@ViewData["Title"]</title>
+<title>@L["Invoice {0}", i.Number]</title>
 <style>
  body{font-family:Segoe UI,Arial,sans-serif;margin:2rem;color:#111}
  table{width:100%;border-collapse:collapse;margin-top:1rem} th,td{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}
@@ -17,14 +17,14 @@
 </style>
 </head>
 <body>
-<div class="noprint"><button onclick="window.print()">Print / Save as PDF</button> <a asp-action="Details" asp-route-id="@i.Id">Back</a></div>
-<h1>Invoice @i.Number</h1>
+<div class="noprint"><button onclick="window.print()">@L["Print / Save as PDF"]</button> <a asp-action="Details" asp-route-id="@i.Id">@L["Back"]</a></div>
+<h1>@L["Invoice {0}", i.Number]</h1>
 <table class="meta">
-<tr><td>Customer</td><td>@i.Customer?.Name</td><td>Invoice date</td><td>@i.InvoiceDate.ToString("yyyy-MM-dd")</td></tr>
-<tr><td>Reference</td><td>@i.Reference</td><td>Due date</td><td>@i.DueDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>@L["Customer"]</td><td>@i.Customer?.Name</td><td>@L["Invoice date"]</td><td>@i.InvoiceDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>@L["Reference"]</td><td>@i.Reference</td><td>@L["Due date"]</td><td>@i.DueDate.ToString("yyyy-MM-dd")</td></tr>
 </table>
 <table>
-<thead><tr><th>#</th><th>Description</th><th class="r">Quantity</th><th class="r">Unit price</th><th class="r">Tax %</th><th class="r">Amount</th></tr></thead>
+<thead><tr><th>#</th><th>@L["Description"]</th><th class="r">@L["Quantity"]</th><th class="r">@L["Unit price"]</th><th class="r">@L["Tax %"]</th><th class="r">@L["Amount"]</th></tr></thead>
 <tbody>
 @foreach (var l in i.Lines.OrderBy(x => x.LineNo))
 {
@@ -32,9 +32,9 @@
 }
 </tbody>
 <tfoot>
-<tr><td colspan="5" class="r">Net</td><td class="r">@i.Net.ToString("N2")</td></tr>
-<tr><td colspan="5" class="r">Tax</td><td class="r">@i.Tax.ToString("N2")</td></tr>
-<tr><td colspan="5" class="r"><strong>Total</strong></td><td class="r"><strong>@i.Total.ToString("N2")</strong></td></tr>
+<tr><td colspan="5" class="r">@L["Net"]</td><td class="r">@i.Net.ToString("N2")</td></tr>
+<tr><td colspan="5" class="r">@L["Tax"]</td><td class="r">@i.Tax.ToString("N2")</td></tr>
+<tr><td colspan="5" class="r"><strong>@L["Total"]</strong></td><td class="r"><strong>@i.Total.ToString("N2")</strong></td></tr>
 </tfoot>
 </table>
 @if (!string.IsNullOrEmpty(i.Note)) { <p>@i.Note</p> }

@@ -1,0 +1,22 @@
+{
+  "Home Page": "首页",
+  "New requisition": "新建请购单",
+  "New purchase order": "新建采购订单",
+  "All customers": "全部客户",
+  "All suppliers": "全部供应商",
+  "Administrator": "系统管理员",
+  "Purchasing": "采购",
+  "Sales": "销售",
+  "Sales manager": "销售经理",
+  "Warehouse": "仓库",
+  "Finance": "财务",
+  "Viewer": "只读用户",
+  "General": "常规",
+  "Full access, including user and role management.": "拥有全部权限，包括用户和角色管理。",
+  "Purchasing staff.": "采购人员。",
+  "Sales staff.": "销售人员。",
+  "Warehouse staff.": "仓库人员。",
+  "Finance staff.": "财务人员。",
+  "Approves sales orders, releases credit holds and sees margin.": "审批销售订单、解除信用冻结并可查看毛利。",
+  "Read-only access to master data and stock.": "只读访问主数据和库存。"
+}

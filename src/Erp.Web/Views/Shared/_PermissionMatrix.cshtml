@@ -6,46 +6,46 @@
     var dis = Model.ReadOnly ? "disabled" : null;
 }
 <fieldset class="mb-3">
-    <legend class="form-label">Permissions</legend>
+    <legend class="form-label">@L["Permissions"]</legend>
     <div class="card">
         <div class="table-responsive">
             <table class="table table-vcenter card-table text-center" data-permission-matrix>
-                <thead><tr><th scope="col" class="text-start">Module</th><th scope="col">View</th><th scope="col">Manage</th></tr></thead>
+                <thead><tr><th scope="col" class="text-start">@L["Module"]</th><th scope="col">@L["View"]</th><th scope="col">@L["Manage"]</th></tr></thead>
                 <tbody>
                 @foreach (var m in Permissions.Modules)
                 {
                     <tr>
-                        <th scope="row" class="text-start fw-normal">@(m.Module == "Security" ? "Security (users & roles)" : m.Label)</th>
+                        <th scope="row" class="text-start fw-normal">@(m.Module == "Security" ? L["Security (users & roles)"] : L[m.Label])</th>
                         <td>
                             @if (m.HasView)
                             {
-                                <input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).View" checked="@selected.Contains(m.Module + ".View")" disabled="@(dis != null)" aria-label="@m.Label View" data-view />
+                                <input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).View" checked="@selected.Contains(m.Module + ".View")" disabled="@(dis != null)" aria-label="@L["{0} View", L[m.Label]]" data-view />
                             }
                             else { <span class="text-secondary">-</span> }
                         </td>
-                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).Manage" checked="@selected.Contains(m.Module + ".Manage")" disabled="@(dis != null)" aria-label="@m.Label Manage" data-manage /></td>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@(m.Module).Manage" checked="@selected.Contains(m.Module + ".Manage")" disabled="@(dis != null)" aria-label="@L["{0} Manage", L[m.Label]]" data-manage /></td>
                     </tr>
                 }
                     <tr>
-                        <th scope="row" class="text-start fw-normal">Inventory unit costs</th>
-                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.InventoryViewCost" checked="@selected.Contains(Permissions.InventoryViewCost)" disabled="@(dis != null)" aria-label="Inventory unit costs View" /></td>
+                        <th scope="row" class="text-start fw-normal">@L["Inventory unit costs"]</th>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.InventoryViewCost" checked="@selected.Contains(Permissions.InventoryViewCost)" disabled="@(dis != null)" aria-label="@L["Inventory unit costs View"]" /></td>
                         <td><span class="text-secondary">-</span></td>
                     </tr>
                     <tr>
-                        <th scope="row" class="text-start fw-normal">Purchase order &amp; requisition approval</th>
-                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.PurchasingApprove" checked="@selected.Contains(Permissions.PurchasingApprove)" disabled="@(dis != null)" aria-label="Purchasing approval" /></td>
+                        <th scope="row" class="text-start fw-normal">@L["Purchase order & requisition approval"]</th>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.PurchasingApprove" checked="@selected.Contains(Permissions.PurchasingApprove)" disabled="@(dis != null)" aria-label="@L["Purchasing approval"]" /></td>
                         <td><span class="text-secondary">-</span></td>
                     </tr>
                     <tr>
-                        <th scope="row" class="text-start fw-normal">Supplier payments</th>
-                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.PayablesPay" checked="@selected.Contains(Permissions.PayablesPay)" disabled="@(dis != null)" aria-label="Payables payments" /></td>
+                        <th scope="row" class="text-start fw-normal">@L["Supplier payments"]</th>
+                        <td><input type="checkbox" class="form-check-input m-0" name="Permissions" value="@Permissions.PayablesPay" checked="@selected.Contains(Permissions.PayablesPay)" disabled="@(dis != null)" aria-label="@L["Payables payments"]" /></td>
                         <td><span class="text-secondary">-</span></td>
                     </tr>                </tbody>
             </table>
         </div>
         <div class="card-footer text-secondary small">
-            <div class="form-hint">Manage includes View: ticking Manage also ticks View.</div>
-            <div class="form-hint">Approval implies Purchasing View and payments imply Payables View. Sales and Finance screens are not available yet. Inventory unit costs controls who sees costs and valuation.</div>
+            <div class="form-hint">@L["Manage includes View: ticking Manage also ticks View."]</div>
+                        <div class="form-hint">@L["Approval implies Purchasing View and payments imply Payables View. Sales and Finance screens are not available yet. Inventory unit costs controls who sees costs and valuation."]</div>
         </div>
     </div>
 </fieldset>

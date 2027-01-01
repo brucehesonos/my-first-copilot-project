@@ -17,46 +17,46 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Master Data</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Master Data"]</div>
+            <h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1>
         </div>
         @if (canManage)
         {
-            <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New</a></div>
+            <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L["New"]</a></div>
         }
     </div>
 </div>
 
-@if (!canManage) { <div class="text-secondary small mb-3">You have read-only access.</div> }
+@if (!canManage) { <div class="text-secondary small mb-3">@L["You have read-only access."]</div> }
 
 <div class="card">
     <div class="card-header">
         <form method="get" class="d-flex w-100 gap-2" role="search">
             <div class="input-icon flex-grow-1 search-box">
                 <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
-                <input name="search" value="@Model.Search" class="form-control" placeholder="Search code or name" aria-label="Search code or name" />
+                <input name="search" value="@Model.Search" class="form-control"                 placeholder="@L["Search code or name"]" aria-label="@L["Search code or name"]" />
             </div>
-            <button class="btn">Search</button>
-            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a asp-action="Index" class="btn btn-link">Clear</a> }
+                            <button class="btn">@L["Search"]</button>
+                            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a asp-action="Index" class="btn btn-link">@L["Clear"]</a> }
         </form>
     </div>
     @if (Model.Items.Count == 0)
     {
         <div class="empty">
             <div class="empty-icon"><i class="ti ti-database-off" aria-hidden="true"></i></div>
-            <p class="empty-title">No records.</p>
-            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <p class="empty-subtitle text-secondary">Try a different search.</p> }
-            @if (canManage) { <div class="empty-action"><a asp-action="Create" class="btn btn-primary">New</a></div> }
+            <p class="empty-title">@L["No records."]</p>
+                        @if (!string.IsNullOrWhiteSpace(Model.Search)) { <p class="empty-subtitle text-secondary">@L["Try a different search."]</p> }
+                        @if (canManage) { <div class="empty-action"><a asp-action="Create" class="btn btn-primary">@L["New"]</a></div> }
         </div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table card-table table-vcenter table-hover text-nowrap">
-                <caption class="visually-hidden">@ViewData["Title"]</caption>
+                <caption class="visually-hidden">@L.Translate(ViewData["Title"] as string)</caption>
                 <thead><tr>
-                    @foreach (var p in props) { <th scope="col">@Label(p)</th> }
-                    @if (canManage) { <th scope="col" class="w-1"><span class="visually-hidden">Actions</span></th> }
+                    @foreach (var p in props) {                     <th scope="col">@L[Label(p)]</th> }
+                                        @if (canManage) { <th scope="col" class="w-1"><span class="visually-hidden">@L["Actions"]</span></th> }
                 </tr></thead>
                 <tbody>
                 @foreach (var item in Model.Items)
@@ -70,18 +70,19 @@
                             {
                                 @(opts.FirstOrDefault(o => o.Value == value?.ToString())?.Text)
                             }
-                            else if (value is bool b) { <span class="badge @(b ? "bg-success-lt" : "bg-secondary-lt")">@(b ? "Yes" : "No")</span> }
+                            else if (value is bool b) { <span class="badge @(b ? "bg-success-lt" : "bg-secondary-lt")">                            @(b ? L["Yes"] : L["No"])</span> }
                             else if (value is decimal d) { @d.ToString("N2") }
+                                                        else if (value is Enum en) { @L.Enum(en) }
                             else { @value }
                             </td>
                         }
                         @if (canManage)
                         {
                             <td class="text-end">
-                                @if (item is Erp.Domain.MasterData.Customer && Ctx.Has(Permissions.ReceivablesView)) { <a asp-action="CreditTerms" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-scale me-1" aria-hidden="true"></i>Credit &amp; ship-to</a> }
-                                @if (item is Erp.Domain.MasterData.Supplier && Ctx.Has(Permissions.PayablesManage)) { <a asp-action="PaymentDetails" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-building-bank me-1" aria-hidden="true"></i>Payment details</a> }
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1" aria-hidden="true"></i>Edit</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-danger"><i class="ti ti-trash me-1" aria-hidden="true"></i>Delete</a>
+                                @if (item is Erp.Domain.MasterData.Customer && Ctx.Has(Permissions.ReceivablesView)) { <a asp-action="CreditTerms" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-scale me-1" aria-hidden="true"></i>@L["Credit & ship-to"]</a> }
+                                @if (item is Erp.Domain.MasterData.Supplier && Ctx.Has(Permissions.PayablesManage)) { <a asp-action="PaymentDetails" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-building-bank me-1" aria-hidden="true"></i>@L["Payment details"]</a> }
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1"                                 aria-hidden="true"></i>@L["Edit"]</a>
+                                                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-danger"><i class="ti ti-trash me-1" aria-hidden="true"></i>@L["Delete"]</a>
                             </td>
                         }
                     </tr>

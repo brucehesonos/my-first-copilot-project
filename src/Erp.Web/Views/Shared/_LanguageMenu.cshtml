@@ -1,0 +1,15 @@
+@{
+    var ret = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="nav-item dropdown me-2 lang-menu">
+    <a href="#" class="nav-link d-flex align-items-center lh-1" data-bs-toggle="dropdown" aria-haspopup="true" aria-label="@L["Language"]" title="@L["Language"]">
+        <i class="ti ti-language me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">@L.Current.Native</span>
+    </a>
+    <div class="dropdown-menu dropdown-menu-end">
+        @foreach (var lang in Erp.Web.Localization.I18n.Languages)
+        {
+            <a class="dropdown-item @(lang.Code == L.Current.Code ? "active" : "")" lang="@lang.Code" hreflang="@lang.Code"
+               asp-controller="Culture" asp-action="Set" asp-route-culture="@lang.Code" asp-route-returnUrl="@ret">@lang.Native</a>
+        }
+    </div>
+</div>

@@ -1,4 +1,4 @@
-@model GrnDetails
+﻿@model GrnDetails
 @{
     var g = Model.Grn;
     ViewData["Title"] = "Goods receipt " + g.Number;
@@ -6,33 +6,33 @@
 }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
-        <div class="col"><div class="page-pretitle">Purchasing</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col">        <div class="page-pretitle">@L["Purchasing"]</div><h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1></div>
         <div class="col-auto ms-auto d-flex gap-2 align-items-center">
-            <span class="badge @(g.Status == GoodsReceiptStatus.Posted ? "bg-green-lt" : "bg-secondary-lt")" id="doc-status">@g.Status</span>
-            @if (g.Status == GoodsReceiptStatus.Posted && Ctx.Has(Permissions.PurchasingManage)) { <a asp-controller="SupplierReturns" asp-action="Create" asp-route-grnId="@g.Id" class="btn">Return to supplier</a> }
+                    <span class="badge @(g.Status == GoodsReceiptStatus.Posted ? "bg-green-lt" : "bg-secondary-lt")" id="doc-status">@L.Enum(g.Status)</span>
+                    @if (g.Status == GoodsReceiptStatus.Posted && Ctx.Has(Permissions.PurchasingManage)) { <a asp-controller="SupplierReturns" asp-action="Create" asp-route-grnId="@g.Id" class="btn">@L["Return to supplier"]</a> }
         </div>
     </div>
 </div>
 <partial name="_Flash" />
 <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
-    <dt class="col-sm-3">Purchase order</dt><dd class="col-sm-9"><a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@g.PurchaseOrderId">@g.PurchaseOrder?.Number</a></dd>
-    <dt class="col-sm-3">Supplier</dt><dd class="col-sm-9">@g.Supplier?.Name</dd>
-    <dt class="col-sm-3">Warehouse</dt><dd class="col-sm-9">@g.Warehouse?.Name</dd>
-    <dt class="col-sm-3">Receipt date</dt><dd class="col-sm-9">@g.ReceiptDate.ToString("yyyy-MM-dd")</dd>
-    <dt class="col-sm-3">Delivery note</dt><dd class="col-sm-9">@g.DeliveryNote</dd>
-    @if (!string.IsNullOrEmpty(g.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@g.Note</dd> }
-    @if (g.StockDocument != null && Ctx.HasAny(Permissions.InventoryView, Permissions.InventoryManage)) { <dt class="col-sm-3">Inventory receipt</dt><dd class="col-sm-9"><a asp-controller="StockDocuments" asp-action="Details" asp-route-id="@g.StockDocumentId">@g.StockDocument.Number</a></dd> }
-    @if (g.Status == GoodsReceiptStatus.Reversed) { <dt class="col-sm-3">Reversal reason</dt><dd class="col-sm-9">@g.ReversalReason</dd> }
-    @if (Model.Returns.Count > 0) { <dt class="col-sm-3">Returns</dt><dd class="col-sm-9">@foreach (var r in Model.Returns) { <a asp-controller="SupplierReturns" asp-action="Details" asp-route-id="@r.Id" class="me-2">@r.Number</a> }</dd> }
+    <dt class="col-sm-3">@L["Purchase order"]</dt><dd class="col-sm-9"><a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@g.PurchaseOrderId">@g.PurchaseOrder?.Number</a></dd>
+    <dt class="col-sm-3">@L["Supplier"]</dt><dd class="col-sm-9">@g.Supplier?.Name</dd>
+    <dt class="col-sm-3">@L["Warehouse"]</dt><dd class="col-sm-9">@g.Warehouse?.Name</dd>
+    <dt class="col-sm-3">@L["Receipt date"]</dt><dd class="col-sm-9">@g.ReceiptDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">@L["Delivery note"]</dt><dd class="col-sm-9">@g.DeliveryNote</dd>
+    @if (!string.IsNullOrEmpty(g.Note)) { <dt class="col-sm-3">@L["Note"]</dt><dd class="col-sm-9">@g.Note</dd> }
+    @if (g.StockDocument != null && Ctx.HasAny(Permissions.InventoryView, Permissions.InventoryManage)) { <dt class="col-sm-3">@L["Inventory receipt"]</dt><dd class="col-sm-9"><a asp-controller="StockDocuments" asp-action="Details" asp-route-id="@g.StockDocumentId">@g.StockDocument.Number</a></dd> }
+    @if (g.Status == GoodsReceiptStatus.Reversed) {     <dt class="col-sm-3">@L["Reversal reason"]</dt><dd class="col-sm-9">@g.ReversalReason</dd> }
+        @if (Model.Returns.Count > 0) { <dt class="col-sm-3">@L["Returns"]</dt><dd class="col-sm-9">@foreach (var r in Model.Returns) { <a asp-controller="SupplierReturns" asp-action="Details" asp-route-id="@r.Id" class="me-2">@r.Number</a> }</dd> }
 </dl></div></div>
 <div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
-    <caption class="visually-hidden">Lines</caption>
-    <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col" class="text-end">Quantity</th><th scope="col">Location</th><th scope="col">Lot</th>@if (amounts) { <th scope="col" class="text-end">Unit cost</th> }<th scope="col" class="text-end">Returned</th></tr></thead>
+    <caption class="visually-hidden">@L["Lines"]</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">@L["Item"]</th><th scope="col" class="text-end">@L["Quantity"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th>@if (amounts) { <th scope="col" class="text-end">@L["Unit cost"]</th> }<th scope="col" class="text-end">@L["Returned"]</th></tr></thead>
     <tbody>@foreach (var l in g.Lines.OrderBy(x => x.LineNo)) { <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="text-end">@l.Quantity.ToString("0.####")</td><td>@l.Location?.Code</td><td>@l.LotNumber</td>@if (amounts) { <td class="text-end">@l.UnitPrice.ToString("N4")</td> }<td class="text-end">@l.ReturnedQuantity.ToString("0.####")</td></tr> }</tbody>
 </table></div></div>
 @if (Model.CanReverse)
 {
-    <form method="post" asp-action="Reverse" asp-route-id="@g.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Reverse this goods receipt? Stock will be reduced.');">
-        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Reversal reason" /><button class="btn btn-outline-danger">Reverse receipt</button></form>
+    <form method="post" asp-action="Reverse" asp-route-id="@g.Id" class="d-flex gap-2 mb-3"     onsubmit="return confirm(@Json.Serialize(L["Reverse this goods receipt? Stock will be reduced."]));">
+            <input name="reason" class="form-control w-auto" placeholder="@L["Reason"]" maxlength="250" aria-label="@L["Reversal reason"]" /><button class="btn btn-outline-danger">@L["Reverse receipt"]</button></form>
 }
 <partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

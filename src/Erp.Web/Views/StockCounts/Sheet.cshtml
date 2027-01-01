@@ -1,9 +1,9 @@
 @model CountSheetModel
-@{ ViewData["Title"] = "Stock count " + Model.Count.Number; var canManage = Ctx.Has(Permissions.InventoryManage) && Model.Editable; }
+@{ ViewData["Title"] = L["Stock count {0}", Model.Count.Number]; var canManage = Ctx.Has(Permissions.InventoryManage) && Model.Editable; }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
-        <div class="col"><div class="page-pretitle">Stock count</div><h1 class="page-title">@Model.Count.Number - @Model.WarehouseName</h1></div>
-        <div class="col-auto ms-auto"><span class="badge bg-warning-lt">@(Model.Count.Status == StockCountStatus.InProgress ? "In progress" : Model.Count.Status.ToString())</span></div>
+        <div class="col"><div class="page-pretitle">@L["Stock count"]</div><h1 class="page-title">@Model.Count.Number - @Model.WarehouseName</h1></div>
+        <div class="col-auto ms-auto"><span class="badge bg-warning-lt">@(Model.Count.Status == StockCountStatus.InProgress ? L["In progress"] : L.Enum(Model.Count.Status))</span></div>
     </div>
 </div>
 <partial name="_Flash" />
@@ -12,34 +12,34 @@
 <div class="card mb-3">
     @if (Model.Lines.Count == 0)
     {
-        <div class="empty"><p class="empty-title">Nothing was in stock at the time of the snapshot. Add unexpected finds below.</p></div>
+        <div class="empty"><p class="empty-title">@L["Nothing was in stock at the time of the snapshot. Add unexpected finds below."]</p></div>
     }
     else
     {
         <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
-            <caption class="visually-hidden">Count sheet</caption>
-            <thead><tr><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Expiry</th><th scope="col">Serial</th><th scope="col" class="text-end">System</th><th scope="col">Counted</th></tr></thead>
+            <caption class="visually-hidden">@L["Count sheet"]</caption>
+                        <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Expiry"]</th><th scope="col">@L["Serial"]</th><th scope="col" class="text-end">@L["System"]</th><th scope="col">@L["Counted"]</th></tr></thead>
             <tbody>
             @foreach (var l in Model.Lines)
             {
-                <tr><td>@l.Item @if (l.IsUnexpected) { <span class="badge bg-info-lt">Unexpected</span> }</td><td>@l.Location</td><td>@l.Lot</td><td>@l.Expiry?.ToString("yyyy-MM-dd")</td><td>@l.Serial</td>
+                <tr><td>@l.Item @if (l.IsUnexpected) { <span class="badge bg-info-lt">@L["Unexpected"]</span> }</td><td>@l.Location</td><td>@l.Lot</td><td>@l.Expiry?.ToString("yyyy-MM-dd")</td><td>@l.Serial</td>
                     <td class="text-end">@l.System.ToString("0.####")</td>
                     <td>
                     @if (l.IsSerial)
                     {
-                        if (l.IsUnexpected) { <span>Found</span> }
+                        if (l.IsUnexpected) { <span>@L["Found"]</span> }
                         else
                         {
-                            <select name="result[@l.Id]" class="form-select form-select-sm w-auto" aria-label="Result for @l.Serial" disabled="@(!canManage)">
-                                <option value="NotCounted" selected="@(l.Result == SerialCountResult.NotCounted)">Not counted</option>
-                                <option value="Found" selected="@(l.Result == SerialCountResult.Found)">Found</option>
-                                <option value="Missing" selected="@(l.Result == SerialCountResult.Missing)">Missing</option>
+                            <select name="result[@l.Id]" class="form-select form-select-sm w-auto"                             aria-label="@L["Result for {0}", l.Serial]" disabled="@(!canManage)">
+                                                            <option value="NotCounted" selected="@(l.Result == SerialCountResult.NotCounted)">@L["Not counted"]</option>
+                                                            <option value="Found" selected="@(l.Result == SerialCountResult.Found)">@L["Found"]</option>
+                                                            <option value="Missing" selected="@(l.Result == SerialCountResult.Missing)">@L["Missing"]</option>
                             </select>
                         }
                     }
                     else
                     {
-                        <input name="counted[@l.Id]" value="@l.Counted?.ToString("0.####")" class="form-control form-control-sm text-end w-auto" aria-label="Counted quantity for @l.Item" readonly="@(!canManage || l.IsUnexpected)" />
+                        <input name="counted[@l.Id]" value="@l.Counted?.ToString("0.####")" class="form-control form-control-sm text-end w-auto" aria-label="@L["Counted quantity for {0}", l.Item]" readonly="@(!canManage || l.IsUnexpected)" />
                     }
                     </td></tr>
             }
@@ -47,27 +47,27 @@
     }
     @if (canManage)
     {
-        <div class="card-footer"><button class="btn btn-primary">Save count</button></div>
+        <div class="card-footer"><button class="btn btn-primary">@L["Save count"]</button></div>
     }
 </div>
 </form>
 
 @if (canManage)
 {
-    <div class="card mb-3"><div class="card-header"><h2 class="card-title">Add unexpected find</h2></div>
+    <div class="card mb-3"><div class="card-header"><h2 class="card-title">@L["Add unexpected find"]</h2></div>
     <form method="post" asp-action="AddUnexpected" asp-route-id="@Model.Count.Id" class="card-body row g-2 align-items-end">
-        <div class="col-md-3"><label class="form-label" for="itemId">Item</label><select id="itemId" name="itemId" class="form-select">@foreach (var i in Model.Items) { <option value="@i.Value">@i.Text</option> }</select></div>
-        <div class="col-md-2"><label class="form-label" for="locationId">Location</label><select id="locationId" name="locationId" class="form-select">@foreach (var i in Model.Locations) { <option value="@i.Value">@i.Text</option> }</select></div>
-        <div class="col-md-2"><label class="form-label" for="lotNumber">Lot</label><input id="lotNumber" name="lotNumber" class="form-control" maxlength="40" /></div>
-        <div class="col-md-2"><label class="form-label" for="expiry">Expiry</label><input id="expiry" type="date" name="expiry" class="form-control" /></div>
-        <div class="col-md-2"><label class="form-label" for="serial">Serial</label><input id="serial" name="serial" class="form-control" maxlength="60" /></div>
-        <div class="col-md-1"><label class="form-label" for="quantity">Qty</label><input id="quantity" name="quantity" value="1" class="form-control" /></div>
-        <div class="col-auto"><button class="btn">Add</button></div>
+        <div class="col-md-3"><label class="form-label" for="itemId">@L["Item"]</label><select id="itemId" name="itemId" class="form-select">@foreach (var i in Model.Items) { <option value="@i.Value">@i.Text</option> }</select></div>
+        <div class="col-md-2"><label class="form-label" for="locationId">@L["Location"]</label><select id="locationId" name="locationId" class="form-select">@foreach (var i in Model.Locations) { <option value="@i.Value">@i.Text</option> }</select></div>
+        <div class="col-md-2"><label class="form-label" for="lotNumber">@L["Lot"]</label><input id="lotNumber" name="lotNumber" class="form-control" maxlength="40" /></div>
+        <div class="col-md-2"><label class="form-label" for="expiry">@L["Expiry"]</label><input id="expiry" type="date" name="expiry" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label" for="serial">@L["Serial"]</label><input id="serial" name="serial" class="form-control" maxlength="60" /></div>
+        <div class="col-md-1"><label class="form-label" for="quantity">@L["Qty"]</label><input id="quantity" name="quantity" value="1" class="form-control" /></div>
+        <div class="col-auto"><button class="btn">@L["Add"]</button></div>
     </form></div>
 
     <div class="d-flex gap-2">
-        <form method="post" asp-action="Complete" asp-route-id="@Model.Count.Id" onsubmit="return confirm('Complete the count? A count-variance adjustment will be posted.');"><button class="btn btn-success">Complete and post adjustment</button></form>
-        <form method="post" asp-action="Cancel" asp-route-id="@Model.Count.Id" onsubmit="return confirm('Cancel this count? No stock will change.');"><button class="btn btn-outline-danger">Cancel count</button></form>
+        <form method="post" asp-action="Complete" asp-route-id="@Model.Count.Id"         onsubmit="return confirm(@Json.Serialize(L["Complete the count? A count-variance adjustment will be posted."]).ToString());"><button class="btn btn-success">@L["Complete and post adjustment"]</button></form>
+                <form method="post" asp-action="Cancel" asp-route-id="@Model.Count.Id" onsubmit="return confirm(@Json.Serialize(L["Cancel this count? No stock will change."]).ToString());"><button class="btn btn-outline-danger">@L["Cancel count"]</button></form>
     </div>
 }
-<div class="mt-3"><a asp-action="Index" class="btn btn-link ps-0">Back to counts</a></div>
+<div class="mt-3"><a asp-action="Index" class="btn btn-link ps-0">@L["Back to counts"]</a></div>

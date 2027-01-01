@@ -1,12 +1,12 @@
-@if (TempData["Success"] is string ok)
+﻿@if (TempData["Success"] is string ok)
 {
-    <div class="alert alert-success alert-dismissible" role="status"><div class="d-flex"><div><i class="ti ti-circle-check alert-icon" aria-hidden="true"></i></div><div>@ok</div></div><a class="btn-close" data-bs-dismiss="alert" aria-label="Close"></a></div>
+    <div class="alert alert-success alert-dismissible" role="status"><div class="d-flex"><div><i class="ti ti-circle-check alert-icon" aria-hidden="true"></i></div><div>@L.Translate(ok)</div></div><a class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></a></div>
 }
 @if (TempData["Error"] is string err)
 {
-    <div class="alert alert-danger alert-dismissible" role="alert"><div class="d-flex"><div><i class="ti ti-alert-circle alert-icon" aria-hidden="true"></i></div><div>@err</div></div><a class="btn-close" data-bs-dismiss="alert" aria-label="Close"></a></div>
+    <div class="alert alert-danger alert-dismissible" role="alert"><div class="d-flex"><div><i class="ti ti-alert-circle alert-icon" aria-hidden="true"></i></div><div>@L.Translate(err)</div></div><a class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></a></div>
 }
 @if (TempData["Warning"] is string warn)
 {
-    <div class="alert alert-warning alert-dismissible" role="status"><div class="d-flex"><div><i class="ti ti-alert-triangle alert-icon" aria-hidden="true"></i></div><div>@warn</div></div><a class="btn-close" data-bs-dismiss="alert" aria-label="Close"></a></div>
+    <div class="alert alert-warning alert-dismissible" role="status"><div class="d-flex"><div><i class="ti ti-alert-triangle alert-icon" aria-hidden="true"></i></div><div>@L.Translate(warn)</div></div><a class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></a></div>
 }

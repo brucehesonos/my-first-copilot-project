@@ -1,15 +1,15 @@
 @model SelectPoModel
 @{ ViewData["Title"] = "Receive goods"; }
-<div class="page-header d-print-none"><div class="page-pretitle">Purchasing</div><h1 class="page-title">Receive goods: choose a purchase order</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Purchasing"]</div><h1 class="page-title">@L["Receive goods: choose a purchase order"]</h1></div>
 <partial name="_Flash" />
 <div class="card"><div class="table-responsive"><table class="table card-table table-vcenter">
-    <caption class="visually-hidden">Purchase orders awaiting receipt</caption>
-    <thead><tr><th scope="col">PO</th><th scope="col">Supplier</th><th scope="col">Required</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+    <caption class="visually-hidden">@L["Purchase orders awaiting receipt"]</caption>
+    <thead><tr><th scope="col">@L["PO"]</th><th scope="col">@L["Supplier"]</th><th scope="col">@L["Required"]</th><th scope="col">@L["Status"]</th><th scope="col"><span class="visually-hidden">@L["Action"]</span></th></tr></thead>
     <tbody>
     @foreach (var o in Model.Orders)
     {
-        <tr><td>@o.Number</td><td>@o.Supplier</td><td>@o.Required.ToString("yyyy-MM-dd")</td><td>@o.Status</td><td class="text-end"><a asp-action="Create" asp-route-poId="@o.Id" class="btn btn-sm btn-primary">Receive</a></td></tr>
+        <tr><td>@o.Number</td><td>@o.Supplier</td><td>@o.Required.ToString("yyyy-MM-dd")</td>        <td>@L.Translate(o.Status)</td><td class="text-end"><a asp-action="Create" asp-route-poId="@o.Id" class="btn btn-sm btn-primary">@L["Receive"]</a></td></tr>
     }
-    @if (Model.Orders.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-4">No approved purchase orders are waiting for receipt.</td></tr> }
+            @if (Model.Orders.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-4">@L["No approved purchase orders are waiting for receipt."]</td></tr> }
     </tbody>
 </table></div></div>

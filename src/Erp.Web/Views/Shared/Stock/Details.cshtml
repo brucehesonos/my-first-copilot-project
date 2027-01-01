@@ -11,13 +11,13 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Inventory</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Inventory"]</div>
+            <h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1>
         </div>
         <div class="col-auto ms-auto">
-            <span class="badge bg-success-lt">Posted</span>
-            @if (d.ReversedByDocument != null) { <span class="badge bg-danger-lt">Reversed</span> }
-            @if (d.ReversesDocument != null) { <span class="badge bg-secondary-lt">Reversal</span> }
+            <span class="badge bg-success-lt">@L["Posted"]</span>
+            @if (d.ReversedByDocument != null) { <span class="badge bg-danger-lt">@L["Reversed"]</span> }
+            @if (d.ReversesDocument != null) { <span class="badge bg-secondary-lt">@L["Reversal"]</span> }
         </div>
     </div>
 </div>
@@ -27,16 +27,16 @@
 <div class="card mb-3">
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-sm-3">Posting date</dt><dd class="col-sm-9">@d.PostingDate.ToString("yyyy-MM-dd")</dd>
-            @if (d.Warehouse != null) { <dt class="col-sm-3">Warehouse</dt><dd class="col-sm-9">@d.Warehouse.Code - @d.Warehouse.Name</dd> }
-            @if (d.FromLocation != null) { <dt class="col-sm-3">From</dt><dd class="col-sm-9">@d.FromLocation.Warehouse?.Code/@d.FromLocation.Code</dd> }
-            @if (d.ToLocation != null) { <dt class="col-sm-3">To</dt><dd class="col-sm-9">@d.ToLocation.Warehouse?.Code/@d.ToLocation.Code</dd> }
-            @if (d.Reason != null) { <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">@d.Reason</dd> }
-            @if (!string.IsNullOrEmpty(d.Reference)) { <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@d.Reference</dd> }
-            @if (!string.IsNullOrEmpty(d.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@d.Note</dd> }
-            <dt class="col-sm-3">Posted</dt><dd class="col-sm-9">@d.PostedAt?.ToString("yyyy-MM-dd HH:mm") by @d.PostedBy</dd>
-            @if (d.ReversedByDocument != null) { <dt class="col-sm-3">Reversed by</dt><dd class="col-sm-9"><a asp-action="Details" asp-route-id="@d.ReversedByDocument.Id">@d.ReversedByDocument.Number</a></dd> }
-            @if (d.ReversesDocument != null) { <dt class="col-sm-3">Reverses</dt><dd class="col-sm-9"><a asp-action="Details" asp-route-id="@d.ReversesDocument.Id">@d.ReversesDocument.Number</a></dd> }
+            <dt class="col-sm-3">@L["Posting date"]</dt><dd class="col-sm-9">@d.PostingDate.ToString("yyyy-MM-dd")</dd>
+            @if (d.Warehouse != null) { <dt class="col-sm-3">@L["Warehouse"]</dt><dd class="col-sm-9">@d.Warehouse.Code - @d.Warehouse.Name</dd> }
+            @if (d.FromLocation != null) { <dt class="col-sm-3">@L["From"]</dt><dd class="col-sm-9">@d.FromLocation.Warehouse?.Code/@d.FromLocation.Code</dd> }
+            @if (d.ToLocation != null) { <dt class="col-sm-3">@L["To"]</dt><dd class="col-sm-9">@d.ToLocation.Warehouse?.Code/@d.ToLocation.Code</dd> }
+            @if (d.Reason != null) { <dt class="col-sm-3">@L["Reason"]</dt><dd class="col-sm-9">@L[d.Reason.Value.ToString()]</dd> }
+            @if (!string.IsNullOrEmpty(d.Reference)) { <dt class="col-sm-3">@L["Reference"]</dt><dd class="col-sm-9">@d.Reference</dd> }
+            @if (!string.IsNullOrEmpty(d.Note)) { <dt class="col-sm-3">@L["Note"]</dt><dd class="col-sm-9">@d.Note</dd> }
+            <dt class="col-sm-3">@L["Posted"]</dt><dd class="col-sm-9">@L["{0} by {1}", d.PostedAt?.ToString("yyyy-MM-dd HH:mm"), d.PostedBy]</dd>
+            @if (d.ReversedByDocument != null) { <dt class="col-sm-3">@L["Reversed by"]</dt><dd class="col-sm-9"><a asp-action="Details" asp-route-id="@d.ReversedByDocument.Id">@d.ReversedByDocument.Number</a></dd> }
+            @if (d.ReversesDocument != null) { <dt class="col-sm-3">@L["Reverses"]</dt><dd class="col-sm-9"><a asp-action="Details" asp-route-id="@d.ReversesDocument.Id">@d.ReversesDocument.Number</a></dd> }
         </dl>
     </div>
 </div>
@@ -44,11 +44,11 @@
 <div class="card mb-3">
     <div class="table-responsive">
         <table class="table card-table table-vcenter">
-            <caption class="visually-hidden">Lines</caption>
+            <caption class="visually-hidden">@L["Lines"]</caption>
             <thead><tr>
-                <th scope="col">#</th><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Expiry</th><th scope="col">Serial numbers</th>
-                <th scope="col" class="text-end">Quantity</th>
-                @if (costVisible) { <th scope="col" class="text-end">Unit cost</th> }
+                <th scope="col">#</th><th scope="col">@L["Item"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Expiry"]</th><th scope="col">@L["Serial numbers"]</th>
+                <th scope="col" class="text-end">@L["Quantity"]</th>
+                @if (costVisible) { <th scope="col" class="text-end">@L["Unit cost"]</th> }
             </tr></thead>
             <tbody>
             @foreach (var l in d.Lines)
@@ -72,15 +72,15 @@
 @if (canReverse)
 {
     <div class="card">
-        <div class="card-header"><h2 class="card-title">Reverse this document</h2></div>
-        <form method="post" asp-action="Reverse" asp-route-id="@d.Id" class="card-body row g-2 align-items-end" onsubmit="return confirm('Reverse @d.Number? A new posted document undoing it will be created.');">
+        <div class="card-header">        <h2 class="card-title">@L["Reverse this document"]</h2></div>
+                <form method="post" asp-action="Reverse" asp-route-id="@d.Id" class="card-body row g-2 align-items-end" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["Reverse {0}? A new posted document undoing it will be created.", d.Number]">
             <div class="col-md-8">
-                <label class="form-label required" for="note">Note</label>
+                        <label class="form-label required" for="note">@L["Note"]</label>
                 <input id="note" name="note" maxlength="500" class="form-control" required />
             </div>
-            <div class="col-auto"><button class="btn btn-danger">Reverse</button></div>
+                    <div class="col-auto"><button class="btn btn-danger">@L["Reverse"]</button></div>
         </form>
     </div>
 }
 
-<div class="mt-3"><a asp-action="Index" class="btn btn-link ps-0">Back to list</a></div>
+        <div class="mt-3"><a asp-action="Index" class="btn btn-link ps-0">@L["Back to list"]</a></div>

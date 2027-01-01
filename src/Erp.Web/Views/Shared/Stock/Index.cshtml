@@ -7,20 +7,20 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Inventory</div>
-            <h1 class="page-title">@Model.Title</h1>
+            <div class="page-pretitle">@L["Inventory"]</div>
+            <h1 class="page-title">@L.Translate(Model.Title)</h1>
         </div>
         @if (canManage)
         {
             <div class="col-auto ms-auto d-flex gap-2">
                 @if (Model.Controller == "Receipts")
                 {
-                    <a asp-action="Index" asp-route-opening="@(!Model.Opening)" class="btn">@(Model.Opening ? "Receipts" : "Opening balances")</a>
-                    <a asp-action="Create" asp-route-opening="@Model.Opening" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New @Model.Singular</a>
+                    <a asp-action="Index" asp-route-opening="@(!Model.Opening)" class="btn">@(Model.Opening ? L["Receipts"] : L["Opening balances"])</a>
+                    <a asp-action="Create" asp-route-opening="@Model.Opening" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L.Translate("New " + Model.Singular)</a>
                 }
                 else
                 {
-                    <a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>New @Model.Singular</a>
+                    <a asp-action="Create" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>@L.Translate("New " + Model.Singular)</a>
                 }
             </div>
         }
@@ -35,44 +35,44 @@
             <input type="hidden" name="opening" value="@Model.Opening.ToString().ToLowerInvariant()" />
             <div class="input-icon flex-grow-1 search-box">
                 <span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
-                <input name="search" value="@Model.Search" class="form-control" placeholder="Search number or reference" aria-label="Search number or reference" />
+                <input name="search" value="@Model.Search" class="form-control"                 placeholder="@L["Search number or reference"]" aria-label="@L["Search number or reference"]" />
             </div>
-            <select name="status" class="form-select w-auto" aria-label="Status">
-                <option value="">All statuses</option>
-                <option value="Draft" selected="@(Model.Status == "Draft")">Draft</option>
-                <option value="Posted" selected="@(Model.Status == "Posted")">Posted</option>
+                            <select name="status" class="form-select w-auto" aria-label="@L["Status"]">
+                                <option value="">@L["All statuses"]</option>
+                                <option value="Draft" selected="@(Model.Status == "Draft")">@L["Draft"]</option>
+                                <option value="Posted" selected="@(Model.Status == "Posted")">@L["Posted"]</option>
             </select>
-            <button class="btn">Search</button>
+                            <button class="btn">@L["Search"]</button>
         </form>
     </div>
     @if (Model.Rows.Count == 0)
     {
         <div class="empty">
             <div class="empty-icon"><i class="ti ti-file-off" aria-hidden="true"></i></div>
-            <p class="empty-title">No @Model.Title.ToLowerInvariant() yet.</p>
-            @if (canManage) { <div class="empty-action"><a asp-action="Create" asp-route-opening="@Model.Opening" class="btn btn-primary">New @Model.Singular</a></div> }
+                            <p class="empty-title">@L["No {0} yet.", L.Translate(Model.Title).ToLowerInvariant()]</p>
+                            @if (canManage) { <div class="empty-action"><a asp-action="Create" asp-route-opening="@Model.Opening" class="btn btn-primary">@L.Translate("New " + Model.Singular)</a></div> }
         </div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table card-table table-vcenter table-hover text-nowrap">
-                <caption class="visually-hidden">@Model.Title</caption>
-                <thead><tr><th scope="col">Number</th><th scope="col">Date</th><th scope="col">Warehouse</th><th scope="col">Reference</th><th scope="col">Lines</th><th scope="col">Status</th></tr></thead>
+                                <caption class="visually-hidden">@L.Translate(Model.Title)</caption>
+                                <thead><tr><th scope="col">@L["Number"]</th><th scope="col">@L["Date"]</th><th scope="col">@L["Warehouse"]</th><th scope="col">@L["Reference"]</th><th scope="col">@L["Lines"]</th><th scope="col">@L["Status"]</th></tr></thead>
                 <tbody>
                 @foreach (var (d, lines) in Model.Rows)
                 {
                     <tr>
-                        <td><a asp-action="Details" asp-route-id="@d.Id">@(d.Number ?? "(draft)")</a></td>
+                                        <td><a asp-action="Details" asp-route-id="@d.Id">@(d.Number ?? L["(draft)"])</a></td>
                         <td>@d.PostingDate.ToString("yyyy-MM-dd")</td>
                         <td>@d.Warehouse?.Code</td>
                         <td>@d.Reference</td>
                         <td>@lines</td>
                         <td>
-                            @if (d.Status == StockDocumentStatus.Draft) { <span class="badge bg-warning-lt">Draft</span> }
-                            else { <span class="badge bg-success-lt">Posted</span> }
-                            @if (d.ReversesDocumentId != null) { <span class="badge bg-secondary-lt">Reversal</span> }
-                            @if (d.ReversedByDocumentId != null) { <span class="badge bg-danger-lt">Reversed</span> }
+                                            @if (d.Status == StockDocumentStatus.Draft) { <span class="badge bg-warning-lt">@L["Draft"]</span> }
+                                            else { <span class="badge bg-success-lt">@L["Posted"]</span> }
+                                            @if (d.ReversesDocumentId != null) { <span class="badge bg-secondary-lt">@L["Reversal"]</span> }
+                                            @if (d.ReversedByDocumentId != null) { <span class="badge bg-danger-lt">@L["Reversed"]</span> }
                         </td>
                     </tr>
                 }

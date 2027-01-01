@@ -3,23 +3,23 @@
     var p = Model.Price;
     ViewData["Title"] = p.Id == 0 ? "New customer price" : "Edit customer price";
 }
-<div class="page-header d-print-none"><div class="page-pretitle">Master data</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Master data"]</div><h1 class="page-title">@L[p.Id == 0 ? "New customer price" : "Edit customer price"]</h1></div>
 <partial name="_Flash" />
 @if (Model.Errors.Count > 0)
 {
-    <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+    <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@L.Translate(e)</li> }</ul></div>
 }
 <form method="post" asp-action="@(p.Id == 0 ? "Create" : "Edit")" asp-route-id="@(p.Id == 0 ? null : p.Id)">
 <div class="card mb-3"><div class="card-body row g-3">
-    <div class="col-md-6"><label class="form-label" for="CustomerId">Customer</label><select id="CustomerId" name="CustomerId" class="form-select" asp-items="Model.Customers"><option value="0">Select a customer</option></select></div>
-    <div class="col-md-6"><label class="form-label" for="ItemId">Item</label><select id="ItemId" name="ItemId" class="form-select" asp-items="Model.Items"><option value="0">Select an item</option></select></div>
-    <div class="col-md-4"><label class="form-label" for="UnitPrice">Unit price</label><input id="UnitPrice" name="UnitPrice" type="number" step="0.0001" class="form-control" value="@p.UnitPrice" /></div>
-    <div class="col-md-4"><label class="form-label" for="EffectiveFrom">Effective from</label><input id="EffectiveFrom" name="EffectiveFrom" type="date" class="form-control" value="@p.EffectiveFrom.ToString("yyyy-MM-dd")" /></div>
-    <div class="col-md-4"><label class="form-label" for="EffectiveTo">Effective to (optional)</label><input id="EffectiveTo" name="EffectiveTo" type="date" class="form-control" value="@p.EffectiveTo?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-6"><label class="form-label" for="CustomerId">@L["Customer"]</label><select id="CustomerId" name="CustomerId" class="form-select" asp-items="Model.Customers"><option value="0">@L["Select a customer"]</option></select></div>
+    <div class="col-md-6"><label class="form-label" for="ItemId">@L["Item"]</label><select id="ItemId" name="ItemId" class="form-select" asp-items="Model.Items"><option value="0">@L["Select an item"]</option></select></div>
+    <div class="col-md-4"><label class="form-label" for="UnitPrice">@L["Unit price"]</label><input id="UnitPrice" name="UnitPrice" type="number" step="0.0001" class="form-control" value="@p.UnitPrice" /></div>
+    <div class="col-md-4"><label class="form-label" for="EffectiveFrom">@L["Effective from"]</label><input id="EffectiveFrom" name="EffectiveFrom" type="date" class="form-control" value="@p.EffectiveFrom.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-4"><label class="form-label" for="EffectiveTo">@L["Effective to (optional)"]</label><input id="EffectiveTo" name="EffectiveTo" type="date" class="form-control" value="@p.EffectiveTo?.ToString("yyyy-MM-dd")" /></div>
 </div></div>
-<div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a asp-action="Index" class="btn btn-link">Cancel</a></div>
+<div class="d-flex gap-2"><button class="btn btn-primary">@L["Save"]</button><a asp-action="Index" class="btn btn-link">@L["Cancel"]</a></div>
 </form>
 @if (p.Id != 0)
 {
-    <form method="post" asp-action="Delete" asp-route-id="@p.Id" class="mt-3" onsubmit="return confirm('Delete this price?');"><button class="btn btn-outline-danger">Delete</button></form>
+    <form method="post" asp-action="Delete" asp-route-id="@p.Id" class="mt-3" onsubmit="return confirm(@Html.Raw(Json.Serialize(L["Delete this price?"])));"><button class="btn btn-outline-danger">@L["Delete"]</button></form>
 }

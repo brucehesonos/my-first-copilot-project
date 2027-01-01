@@ -3,29 +3,29 @@
     var c = Model.Customer;
     ViewData["Title"] = "Balance: " + c.Name;
 }
-<div class="page-header d-print-none"><div class="page-pretitle">Receivables</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<div class="page-header d-print-none"><div class="page-pretitle">@L["Receivables"]</div><h1 class="page-title">@L["Balance: {0}", c.Name]</h1></div>
 <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
-    <dt class="col-sm-3">Credit limit</dt><dd class="col-sm-9">@c.CreditLimit.ToString("N2")</dd>
-    <dt class="col-sm-3">Balance (invoices less credits)</dt><dd class="col-sm-9 fw-bold">@Model.Balance.ToString("N2")</dd>
-    <dt class="col-sm-3">Open orders (not yet invoiced)</dt><dd class="col-sm-9">@Model.OpenOrders.ToString("N2")</dd>
-    <dt class="col-sm-3">Credit hold</dt><dd class="col-sm-9">@(c.IsOnCreditHold ? "Yes" : "No")</dd>
-    <dt class="col-sm-3">Reports</dt><dd class="col-sm-9"><a href="/CustomerStatements?customerId=@c.Id">Statement</a></dd>
+    <dt class="col-sm-3">@L["Credit limit"]</dt><dd class="col-sm-9">@c.CreditLimit.ToString("N2")</dd>
+    <dt class="col-sm-3">@L["Balance (invoices less credits)"]</dt><dd class="col-sm-9 fw-bold">@Model.Balance.ToString("N2")</dd>
+    <dt class="col-sm-3">@L["Open orders (not yet invoiced)"]</dt><dd class="col-sm-9">@Model.OpenOrders.ToString("N2")</dd>
+    <dt class="col-sm-3">@L["Credit hold"]</dt><dd class="col-sm-9">@(c.IsOnCreditHold ? L["Yes"] : L["No"])</dd>
+    <dt class="col-sm-3">@L["Reports"]</dt><dd class="col-sm-9"><a href="/CustomerStatements?customerId=@c.Id">@L["Statement"]</a></dd>
 </dl></div></div>
 <div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
-    <caption class="visually-hidden">Open invoices</caption>
-    <thead><tr><th scope="col">Invoice</th><th scope="col">Due</th><th scope="col" class="text-end">Total</th><th scope="col" class="text-end">Open</th></tr></thead>
+    <caption class="visually-hidden">@L["Open invoices"]</caption>
+    <thead><tr><th scope="col">@L["Invoice"]</th><th scope="col">@L["Due"]</th><th scope="col" class="text-end">@L["Total"]</th><th scope="col" class="text-end">@L["Open"]</th></tr></thead>
     <tbody>
     @foreach (var i in Model.Invoices) { <tr><td><a asp-controller="CustomerInvoices" asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Due.ToString("yyyy-MM-dd")</td><td class="text-end">@i.Total.ToString("N2")</td><td class="text-end">@i.Open.ToString("N2")</td></tr> }
-    @if (Model.Invoices.Count == 0) { <tr><td colspan="4" class="text-center text-secondary py-3">No open invoices.</td></tr> }
+    @if (Model.Invoices.Count == 0) { <tr><td colspan="4" class="text-center text-secondary py-3">@L["No open invoices."]</td></tr> }
     </tbody>
 </table></div></div>
 <div class="row g-3">
-    <div class="col-md-6"><div class="card"><div class="card-body"><h3 class="card-title">Open credit notes</h3><ul class="mb-0">
+    <div class="col-md-6"><div class="card"><div class="card-body"><h3 class="card-title">@L["Open credit notes"]</h3><ul class="mb-0">
         @foreach (var n in Model.Credits) { <li><a asp-controller="CreditNotes" asp-action="Details" asp-route-id="@n.Id">@n.Number</a>: @n.Open.ToString("N2")</li> }
-        @if (Model.Credits.Count == 0) { <li class="text-secondary">None.</li> }
+        @if (Model.Credits.Count == 0) { <li class="text-secondary">@L["None."]</li> }
     </ul></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><h3 class="card-title">Recent receipts</h3><ul class="mb-0">
-        @foreach (var n in Model.Receipts) { <li><a asp-controller="CustomerReceipts" asp-action="Details" asp-route-id="@n.Id">@n.Number</a> @n.Date.ToString("yyyy-MM-dd"): @n.Amount.ToString("N2") (@n.Status)</li> }
-        @if (Model.Receipts.Count == 0) { <li class="text-secondary">None.</li> }
+    <div class="col-md-6"><div class="card"><div class="card-body"><h3 class="card-title">@L["Recent receipts"]</h3><ul class="mb-0">
+        @foreach (var n in Model.Receipts) { <li><a asp-controller="CustomerReceipts" asp-action="Details" asp-route-id="@n.Id">@n.Number</a> @n.Date.ToString("yyyy-MM-dd"): @n.Amount.ToString("N2") (@L.Translate(n.Status.ToString()))</li> }
+        @if (Model.Receipts.Count == 0) { <li class="text-secondary">@L["None."]</li> }
     </ul></div></div></div>
 </div>

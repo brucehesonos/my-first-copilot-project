@@ -4,8 +4,8 @@
 <div class="page-header d-print-none">
     <div class="row align-items-center">
         <div class="col">
-            <div class="page-pretitle">Master Data</div>
-            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="page-pretitle">@L["Master Data"]</div>
+            <h1 class="page-title">@L.Translate(ViewData["Title"] as string)</h1>
         </div>
     </div>
 </div>
@@ -14,11 +14,11 @@
     <div class="card-status-top bg-danger"></div>
     <form method="post">
         <div class="card-body">
-            <p class="mb-0">Are you sure you want to delete <strong>@Model.Code - @Model.Name</strong>?</p>
+            <p class="mb-0">@L["Are you sure you want to delete"] <strong>@Model.Code - @Model.Name</strong>?</p>
         </div>
         <div class="card-footer text-end">
-            <a asp-action="Index" class="btn btn-link">Cancel</a>
-            <button type="submit" class="btn btn-danger">Delete</button>
+            <a asp-action="Index" class="            btn btn-link">@L["Cancel"]</a>
+                        <button type="submit" class="btn btn-danger">@L["Delete"]</button>
         </div>
     </form>
 </div>
