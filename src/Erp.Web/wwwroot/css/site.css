@@ -34,3 +34,10 @@ span.field-validation-error,
 .lang-float { position: fixed; top: 1rem; right: 1rem; z-index: 1030; }
 .lang-float .nav-link { color: #fff; background: rgba(255,255,255,.14); border-radius: 8px; padding: .4rem .75rem; }
 .lang-menu .dropdown-item.active { background: var(--tblr-primary); color: #fff; }
+
+/* Kinetix branding */
+.brand-mark { vertical-align: middle; margin-right: .6rem; border-radius: 8px; }
+.brand-name { letter-spacing: .04em; font-weight: 700; vertical-align: middle; }
+.auth-body .auth-brand .navbar-brand { display: inline-flex; align-items: center; }
+.auth-body .auth-brand .brand-mark { margin-right: .8rem; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.auth-body .auth-brand .brand-name { font-size: 2.4rem; }

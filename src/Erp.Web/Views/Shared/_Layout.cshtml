@@ -3,7 +3,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@L.Translate(ViewData["Title"] as string) - ERP</title>
+    <title>@L.Translate(ViewData["Title"] as string) - Kinetix ERP</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="~/img/kinetix-180.png" />
+    <meta name="theme-color" content="#0a3d82" />
     <link rel="stylesheet" href="~/lib/tabler/css/tabler.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/tabler/icons/tabler-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -16,7 +20,7 @@
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
                         aria-controls="sidebar-menu" aria-expanded="false" aria-label="@L["Toggle navigation"]"><span class="navbar-toggler-icon"></span></button>
                 <div class="navbar-brand navbar-brand-autodark">
-                    <a asp-controller="Home" asp-action="Index"><i class="ti ti-building-factory-2 me-2" aria-hidden="true"></i>ERP</a>
+                    <a asp-controller="Home" asp-action="Index"><img src="~/img/kinetix-mark.svg" alt="" class="brand-mark" width="32" height="32" /><span class="brand-name">Kinetix</span></a>
                 </div>
                 <div class="collapse navbar-collapse" id="sidebar-menu">
                     <partial name="_NavMenu" />
@@ -40,7 +44,7 @@
             </div>
             <footer class="footer footer-transparent d-print-none">
                 <div class="container-xl">
-                    <div class="text-secondary">&copy; 2026 ERP &middot; <a asp-controller="Home" asp-action="Privacy" class="link-secondary">@L["Privacy"]</a></div>
+                    <div class="text-secondary">&copy; 2026 Kinetix &middot; <a asp-controller="Home" asp-action="Privacy" class="link-secondary">@L["Privacy"]</a></div>
                 </div>
             </footer>
         </div>

@@ -3,7 +3,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@L.Translate(ViewData["Title"] as string) - ERP</title>
+    <title>@L.Translate(ViewData["Title"] as string) - Kinetix ERP</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="~/img/kinetix-180.png" />
+    <meta name="theme-color" content="#0a3d82" />
     <link rel="stylesheet" href="~/lib/tabler/css/tabler.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/tabler/icons/tabler-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,12 +17,12 @@
     <div class="page page-center">
         <main class="container container-tight py-4" id="main">
             <div class="text-center mb-4 auth-brand">
-                <a asp-controller="Home" asp-action="Index" class="navbar-brand navbar-brand-autodark"><i class="ti ti-building-factory-2 me-2" aria-hidden="true"></i>ERP</a>
+                <a asp-controller="Home" asp-action="Index" class="navbar-brand navbar-brand-autodark"><img src="~/img/kinetix-mark.svg" alt="" class="brand-mark" width="56" height="56" /><span class="brand-name">Kinetix</span></a>
                 <div class="auth-tagline">@L["Enterprise resource planning"]</div>
             </div>
             <partial name="_Flash" />
             @RenderBody()
-            <div class="text-center mt-3 small auth-foot">&copy; 2026 ERP</div>
+            <div class="text-center mt-3 small auth-foot">&copy; 2026 Kinetix</div>
         </main>
     </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
