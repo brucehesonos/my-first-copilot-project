@@ -1,0 +1,25 @@
+@model ReturnViewPage
+@{
+    var r = Model.Ret;
+    ViewData["Title"] = "Customer return " + r.Number;
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center"><div class="col"><div class="page-pretitle">Sales</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+    <div class="col-auto ms-auto"><span class="badge bg-green-lt" id="doc-status">Posted</span></div></div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Shipment</dt><dd class="col-sm-9"><a asp-controller="Shipments" asp-action="Details" asp-route-id="@r.ShipmentId">@r.Shipment?.Number</a></dd>
+    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">@r.Customer?.Name</dd>
+    <dt class="col-sm-3">Return date</dt><dd class="col-sm-9">@r.ReturnDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">@System.Text.RegularExpressions.Regex.Replace(r.Reason.ToString(), "(?<=[a-z])(?=[A-Z])", " ")</dd>
+    @if (!string.IsNullOrEmpty(r.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@r.Note</dd> }
+    @if (r.StockDocument != null && Ctx.HasAny(Permissions.InventoryView, Permissions.InventoryManage)) { <dt class="col-sm-3">Inventory receipt</dt><dd class="col-sm-9"><a asp-controller="StockDocuments" asp-action="Details" asp-route-id="@r.StockDocumentId">@r.StockDocument.Number</a></dd> }
+    @if (Model.CreditNoteNumber != null && Ctx.Has(Permissions.ReceivablesView)) { <dt class="col-sm-3">Credit note</dt><dd class="col-sm-9"><a asp-controller="CreditNotes" asp-action="Details" asp-route-id="@r.CreditNoteId">@Model.CreditNoteNumber</a></dd> }
+</dl></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
+    <caption class="visually-hidden">Lines</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col" class="text-end">Quantity</th><th scope="col">Location</th><th scope="col">Lot</th></tr></thead>
+    <tbody>@foreach (var l in r.Lines.OrderBy(x => x.LineNo)) { <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="text-end">@l.Quantity.ToString("0.####")</td><td>@l.Location?.Code</td><td>@l.LotNumber</td></tr> }</tbody>
+</table></div></div>
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

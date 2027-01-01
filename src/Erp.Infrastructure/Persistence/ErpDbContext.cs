@@ -3,6 +3,7 @@ using Erp.Domain.Common;
 using Erp.Domain.Inventory;
 using Erp.Domain.MasterData;
 using Erp.Domain.Purchasing;
+using Erp.Domain.Sales;
 using Erp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -50,6 +51,24 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
 
+    public DbSet<RevenueCategory> RevenueCategories => Set<RevenueCategory>();
+    public DbSet<CustomerShipTo> CustomerShipTos => Set<CustomerShipTo>();
+    public DbSet<CustomerPrice> CustomerPrices => Set<CustomerPrice>();
+    public DbSet<Quotation> Quotations => Set<Quotation>();
+    public DbSet<QuotationLine> QuotationLines => Set<QuotationLine>();
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    public DbSet<SalesOrderLine> SalesOrderLines => Set<SalesOrderLine>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
+    public DbSet<ShipmentLine> ShipmentLines => Set<ShipmentLine>();
+    public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
+    public DbSet<CustomerReturnLine> CustomerReturnLines => Set<CustomerReturnLine>();
+    public DbSet<CreditNote> CreditNotes => Set<CreditNote>();
+    public DbSet<CreditNoteApplication> CreditNoteApplications => Set<CreditNoteApplication>();
+    public DbSet<CustomerInvoice> CustomerInvoices => Set<CustomerInvoice>();
+    public DbSet<CustomerInvoiceLine> CustomerInvoiceLines => Set<CustomerInvoiceLine>();
+    public DbSet<CustomerReceipt> CustomerReceipts => Set<CustomerReceipt>();
+    public DbSet<CustomerReceiptAllocation> CustomerReceiptAllocations => Set<CustomerReceiptAllocation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -94,6 +113,7 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
 
         ConfigureInventory(modelBuilder);
         ConfigurePurchasing(modelBuilder);
+        ConfigureSales(modelBuilder);
         var seedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         modelBuilder.Entity<UnitOfMeasure>().HasData(
             new UnitOfMeasure { Id = 1, Code = "PCS", Name = "Piece", IsWholeNumber = true, CreatedAt = seedDate, CreatedBy = "seed" },
@@ -168,6 +188,73 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options, ICurrentUser c
                 var qty = p.Name.Contains("Quantity") || p.Name.Contains("Price") || p.Name.Contains("Pct");
                 p.SetPrecision(18);
                 p.SetScale(qty ? 4 : 2);
+            }
+            foreach (var fk in t.GetForeignKeys()) fk.DeleteBehavior = DeleteBehavior.Restrict;
+        }
+    }
+
+    private static void ConfigureSales(ModelBuilder mb)
+    {
+        mb.Entity<Customer>(b =>
+        {
+            b.HasOne(c => c.DefaultTaxCode).WithMany().HasForeignKey(c => c.DefaultTaxCodeId).OnDelete(DeleteBehavior.Restrict);
+            b.Property(c => c.CreditHoldReason).HasMaxLength(250);
+        });
+        mb.Entity<RevenueCategory>(b =>
+        {
+            b.Property(x => x.Code).HasMaxLength(30);
+            b.Property(x => x.Name).HasMaxLength(100);
+            b.HasIndex(x => x.Code).IsUnique().HasFilter("[IsDeleted] = 0");
+        });
+        mb.Entity<CustomerPrice>().HasIndex(x => new { x.CustomerId, x.ItemId });
+        mb.Entity<Quotation>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasMany(x => x.Lines).WithOne(l => l.Quotation).HasForeignKey(l => l.QuotationId);
+        });
+        mb.Entity<SalesOrder>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.Status, x.CustomerId });
+            b.HasMany(x => x.Lines).WithOne(l => l.SalesOrder).HasForeignKey(l => l.SalesOrderId);
+        });
+        mb.Entity<Shipment>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasOne(x => x.StockDocument).WithMany().HasForeignKey(x => x.StockDocumentId);
+            b.HasOne(x => x.ReversalStockDocument).WithMany().HasForeignKey(x => x.ReversalStockDocumentId);
+            b.HasMany(x => x.Lines).WithOne(l => l.Shipment).HasForeignKey(l => l.ShipmentId);
+        });
+        mb.Entity<CustomerReturn>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasOne(x => x.StockDocument).WithMany().HasForeignKey(x => x.StockDocumentId);
+            b.HasMany(x => x.Lines).WithOne(l => l.CustomerReturn).HasForeignKey(l => l.CustomerReturnId);
+        });
+        mb.Entity<CreditNote>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasMany(x => x.Applications).WithOne(a => a.CreditNote).HasForeignKey(a => a.CreditNoteId);
+        });
+        mb.Entity<CustomerInvoice>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[Number] <> '' AND [IsDeleted] = 0");
+            b.HasIndex(x => new { x.CustomerId, x.Status });
+            b.HasMany(x => x.Lines).WithOne(l => l.CustomerInvoice).HasForeignKey(l => l.CustomerInvoiceId);
+        });
+        mb.Entity<CustomerReceipt>(b =>
+        {
+            b.HasIndex(x => x.Number).IsUnique().HasFilter("[Number] <> '' AND [IsDeleted] = 0");
+            b.HasMany(x => x.Allocations).WithOne(a => a.CustomerReceipt).HasForeignKey(a => a.CustomerReceiptId);
+        });
+
+        foreach (var t in mb.Model.GetEntityTypes().Where(t => t.ClrType.Namespace == typeof(Quotation).Namespace).ToList())
+        {
+            foreach (var p in t.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
+            {
+                var four = p.Name.Contains("Quantity") || p.Name.Contains("Price") || p.Name.Contains("Pct") || p.Name.Contains("Cost") || p.Name.Contains("TaxRate");
+                p.SetPrecision(18);
+                p.SetScale(four ? 4 : 2);
             }
             foreach (var fk in t.GetForeignKeys()) fk.DeleteBehavior = DeleteBehavior.Restrict;
         }

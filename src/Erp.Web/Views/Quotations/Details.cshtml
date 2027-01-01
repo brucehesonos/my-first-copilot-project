@@ -1,0 +1,52 @@
+@model QuoteDetails
+@{
+    var q = Model.Q;
+    ViewData["Title"] = "Quotation " + q.Number;
+    var manage = Ctx.Has(Permissions.SalesManage);
+    var amounts = Ctx.CanSeeSalesAmounts;
+    var s = q.Status;
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Sales</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col-auto ms-auto d-flex gap-2 align-items-center flex-wrap">
+            <span class="badge bg-secondary-lt" id="doc-status">@s</span>
+            @if (manage && s == QuotationStatus.Draft)
+            {
+                <a asp-action="Edit" asp-route-id="@q.Id" class="btn">Edit</a>
+                <form method="post" asp-action="Send" asp-route-id="@q.Id"><button class="btn btn-primary">Mark as sent</button></form>
+            }
+            @if (manage && s == QuotationStatus.Sent) { <form method="post" asp-action="Accept" asp-route-id="@q.Id"><button class="btn btn-success">Accept</button></form> }
+            @if (manage && s is QuotationStatus.Sent or QuotationStatus.Accepted) { <form method="post" asp-action="Convert" asp-route-id="@q.Id"><button class="btn btn-primary">Convert to sales order</button></form> }
+        </div>
+    </div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">@q.Customer?.Code - @q.Customer?.Name</dd>
+    <dt class="col-sm-3">Delivery warehouse</dt><dd class="col-sm-9">@(q.Warehouse is null ? "-" : q.Warehouse.Code + " - " + q.Warehouse.Name)</dd>
+    <dt class="col-sm-3">Delivery warehouse</dt><dd class="col-sm-9">@(q.Warehouse is null ? "-" : q.Warehouse.Code + " - " + q.Warehouse.Name)</dd>
+    <dt class="col-sm-3">Date / valid until</dt><dd class="col-sm-9">@q.QuotationDate.ToString("yyyy-MM-dd") / @q.ValidUntil.ToString("yyyy-MM-dd")</dd>
+    @if (!string.IsNullOrEmpty(q.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@q.Note</dd> }
+    @if (!string.IsNullOrEmpty(q.StatusReason)) { <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">@q.StatusReason</dd> }
+    @if (Model.OrderNumber != null) { <dt class="col-sm-3">Sales order</dt><dd class="col-sm-9"><a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@q.SalesOrderId">@Model.OrderNumber</a></dd> }
+</dl></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
+    <caption class="visually-hidden">Lines</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col" class="text-end">Quantity</th>
+        @if (amounts) { <th scope="col" class="text-end">Unit price</th><th scope="col" class="text-end">Disc %</th><th scope="col" class="text-end">Tax %</th><th scope="col" class="text-end">Line net</th> }</tr></thead>
+    <tbody>
+    @foreach (var l in q.Lines.OrderBy(x => x.LineNo))
+    {
+        <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="text-end">@l.Quantity.ToString("0.####")</td>
+        @if (amounts) { <td class="text-end">@l.UnitPrice.ToString("N4")</td><td class="text-end">@l.DiscountPct.ToString("0.##")</td><td class="text-end">@l.TaxRate.ToString("0.##")</td><td class="text-end">@((l.Quantity * l.NetUnitPrice).ToString("N2"))</td> }</tr>
+    }
+    </tbody>
+    @if (amounts) { <tfoot><tr><th colspan="6" class="text-end">Net</th><td class="text-end">@q.Net.ToString("N2")</td></tr><tr><th colspan="6" class="text-end">Tax</th><td class="text-end">@q.Tax.ToString("N2")</td></tr><tr><th colspan="6" class="text-end">Total</th><td class="text-end fw-bold" id="qt-total">@q.Total.ToString("N2")</td></tr></tfoot> }
+</table></div></div>
+@if (manage && s is QuotationStatus.Sent or QuotationStatus.Accepted or QuotationStatus.Draft)
+{
+    <form method="post" asp-action="Reject" asp-route-id="@q.Id" class="d-flex gap-2 mb-3">
+        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Reject reason" /><button class="btn btn-outline-danger">Reject</button></form>
+}
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

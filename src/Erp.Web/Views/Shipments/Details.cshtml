@@ -1,0 +1,45 @@
+@model ShipDetails
+@{
+    var g = Model.Shp;
+    ViewData["Title"] = "Shipment " + g.Number;
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Sales</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col-auto ms-auto d-flex gap-2 align-items-center">
+            <span class="badge @(g.Status == ShipmentStatus.Posted ? "bg-green-lt" : "bg-secondary-lt")" id="doc-status">@g.Status</span>
+            <a asp-action="Print" asp-route-id="@g.Id" class="btn"><i class="ti ti-printer me-1" aria-hidden="true"></i>Delivery note</a>
+            @if (g.Status == ShipmentStatus.Posted && Ctx.Has(Permissions.InventoryManage)) { <a asp-controller="CustomerReturns" asp-action="Create" asp-route-shipmentId="@g.Id" class="btn">Customer return</a> }
+            @if (g.Status == ShipmentStatus.Posted && Ctx.Has(Permissions.ReceivablesManage)) { <a asp-controller="CustomerInvoices" asp-action="SelectShipments" asp-route-customerId="@g.CustomerId" class="btn">Invoice</a> }
+        </div>
+    </div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Sales order</dt><dd class="col-sm-9"><a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@g.SalesOrderId">@g.SalesOrder?.Number</a></dd>
+    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">@g.Customer?.Name</dd>
+    <dt class="col-sm-3">Warehouse</dt><dd class="col-sm-9">@g.Warehouse?.Name</dd>
+    <dt class="col-sm-3">Ship date</dt><dd class="col-sm-9">@g.ShipDate.ToString("yyyy-MM-dd")</dd>
+    @if (!string.IsNullOrEmpty(g.Reference)) { <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@g.Reference</dd> }
+    @if (!string.IsNullOrEmpty(g.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@g.Note</dd> }
+    @if (g.StockDocument != null && Ctx.HasAny(Permissions.InventoryView, Permissions.InventoryManage)) { <dt class="col-sm-3">Inventory issue</dt><dd class="col-sm-9"><a asp-controller="StockDocuments" asp-action="Details" asp-route-id="@g.StockDocumentId">@g.StockDocument.Number</a></dd> }
+    @if (g.Status == ShipmentStatus.Reversed) { <dt class="col-sm-3">Reversal reason</dt><dd class="col-sm-9">@g.ReversalReason</dd> }
+    @if (Model.Returns.Count > 0) { <dt class="col-sm-3">Returns</dt><dd class="col-sm-9">@foreach (var r in Model.Returns) { <a asp-controller="CustomerReturns" asp-action="Details" asp-route-id="@r.Id" class="me-2">@r.Number</a> }</dd> }
+</dl></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
+    <caption class="visually-hidden">Lines</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col" class="text-end">Quantity</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Serials</th>
+        @if (Ctx.CanSeeSalesAmounts) { <th scope="col" class="text-end">Unit price</th> }
+        @if (Ctx.CanSeeSalesCost) { <th scope="col" class="text-end">Unit cost</th> }
+        <th scope="col" class="text-end">Invoiced</th><th scope="col" class="text-end">Returned</th></tr></thead>
+    <tbody>@foreach (var l in g.Lines.OrderBy(x => x.LineNo)) { <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="text-end">@l.Quantity.ToString("0.####")</td><td>@l.Location?.Code</td><td>@l.LotNumber</td><td>@l.SerialsText?.Replace("\n", ", ")</td>
+        @if (Ctx.CanSeeSalesAmounts) { <td class="text-end">@l.UnitPrice.ToString("N4")</td> }
+        @if (Ctx.CanSeeSalesCost) { <td class="text-end">@l.UnitCost.ToString("N4")</td> }
+        <td class="text-end">@l.InvoicedQuantity.ToString("0.####")</td><td class="text-end">@l.ReturnedQuantity.ToString("0.####")</td></tr> }</tbody>
+</table></div></div>
+@if (Model.CanReverse)
+{
+    <form method="post" asp-action="Reverse" asp-route-id="@g.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Reverse this shipment? Stock will be returned.');">
+        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Reversal reason" /><button class="btn btn-outline-danger">Reverse shipment</button></form>
+}
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

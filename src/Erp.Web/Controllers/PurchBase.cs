@@ -22,6 +22,8 @@ public class DocListModel
     public bool CanCreate { get; init; }
     public string CreateText { get; init; } = "New";
     public string? CreateAction { get; init; }
+    public string PartyParam { get; init; } = "supplierId";
+    public string PartyLabel { get; init; } = "supplier";
     public int? SupplierId { get; init; }
     public List<SelectListItem>? Suppliers { get; init; }
     public Dictionary<string, string?> Query { get; init; } = [];
@@ -48,6 +50,7 @@ public class ReportPageModel
     public string ExportAction { get; init; } = "Export";
     public string? Intro { get; init; }
     public bool Ready { get; init; } = true;
+    public bool? AmountsVisible { get; init; }
     public Dictionary<string, string?> Query { get; init; } = [];
 }
 

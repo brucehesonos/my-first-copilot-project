@@ -1,0 +1,51 @@
+@model ShipPage
+@{
+    var f = Model.Form;
+    var so = Model.So;
+    ViewData["Title"] = "Ship goods for " + so.Number;
+}
+<div class="page-header d-print-none"><div class="page-pretitle">Sales</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<partial name="_Flash" />
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert"><div class="fw-bold mb-1">Fix the following:</div><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+}
+<form method="post" class="card">
+    <input type="hidden" name="SalesOrderId" value="@f.SalesOrderId" />
+    <div class="card-body">
+        <p class="text-secondary">Customer: <strong>@so.Customer?.Name</strong> · Warehouse: <strong>@so.Warehouse?.Name</strong>. You can ship at most the reserved quantity; the rest stays on backorder. Lot-tracked items without a lot are picked by earliest expiry.</p>
+        <div class="row g-3 mb-3">
+            <div class="col-md-3"><label class="form-label required" for="ShipDate">Ship date</label>
+                <input type="date" id="ShipDate" name="ShipDate" value="@f.ShipDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="Reference">Carrier / reference</label>
+                <input id="Reference" name="Reference" value="@f.Reference" maxlength="60" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label" for="Note">Note</label>
+                <input id="Note" name="Note" value="@f.Note" maxlength="500" class="form-control" /></div>
+        </div>
+        <div class="table-responsive"><table class="table table-vcenter">
+            <caption class="visually-hidden">Lines to ship</caption>
+            <thead><tr><th scope="col">Item</th><th scope="col" class="text-end">Ordered</th><th scope="col" class="text-end">Shipped</th><th scope="col" class="text-end">Reserved</th><th scope="col">Ship now</th><th scope="col">Location</th><th scope="col">Lot</th><th scope="col">Serial numbers</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < f.Lines.Count; i++)
+            {
+                var l = f.Lines[i];
+                var sl = so.Lines.FirstOrDefault(x => x.Id == l.SalesOrderLineId);
+                var it = sl?.Item;
+                <tr>
+                    <td>@it?.Code - @it?.Name<input type="hidden" name="Lines[@i].SalesOrderLineId" value="@l.SalesOrderLineId" /></td>
+                    <td class="text-end">@sl?.Quantity.ToString("0.####")</td><td class="text-end">@sl?.ShippedQuantity.ToString("0.####")</td><td class="text-end">@sl?.ReservedQuantity.ToString("0.####")</td>
+                    <td style="min-width:7rem"><input name="Lines[@i].Quantity" value="@l.Quantity.ToString("0.####")" inputmode="decimal" class="form-control" aria-label="Ship quantity, @it?.Code" /></td>
+                    <td style="min-width:10rem"><select name="Lines[@i].LocationId" class="form-select" aria-label="Location, @it?.Code"><option value="">-- Select --</option>
+                        @foreach (var o in Model.Locations) { <option value="@o.Value" selected="@(o.Value == l.LocationId?.ToString())">@o.Text</option> }</select></td>
+                    <td><input name="Lines[@i].LotNumber" value="@l.LotNumber" maxlength="40" placeholder="Auto (FEFO)" class="form-control" aria-label="Lot, @it?.Code" disabled="@(it?.TrackingType != TrackingType.Lot)" /></td>
+                    <td><textarea name="Lines[@i].SerialsText" rows="1" class="form-control" aria-label="Serial numbers, @it?.Code" disabled="@(it?.TrackingType != TrackingType.Serial)">@l.SerialsText</textarea></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@so.Id" class="btn btn-link ms-auto">Cancel</a>
+        <button type="submit" class="btn btn-primary">Post shipment</button>
+    </div>
+</form>

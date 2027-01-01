@@ -1,0 +1,74 @@
+@model Erp.Web.Controllers.CustomersController.CreditTermsPage
+@{
+    var c = Model.Customer;
+    ViewData["Title"] = "Credit & ship-to - " + c.Name;
+    var amounts = Ctx.CanSeeSalesAmounts;
+}
+<div class="page-header d-print-none"><div class="page-pretitle">Master Data</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+<partial name="_Flash" />
+<div class="row row-cards">
+    <div class="col-lg-6">
+        <form method="post" asp-action="CreditTerms" asp-route-id="@c.Id" class="card">
+            <div class="card-header"><h2 class="card-title">Credit and terms</h2></div>
+            <div class="card-body">
+                @if (amounts)
+                {
+                    <div class="mb-3"><label class="form-label" for="creditLimit">Credit limit (0 = payment before shipment)</label>
+                        <input id="creditLimit" name="creditLimit" value="@c.CreditLimit.ToString("0.##")" inputmode="decimal" class="form-control" disabled="@(!Model.CanManage)" /></div>
+                    <div class="mb-3 text-secondary">Open balance: <b id="cust-balance">@Model.Balance.ToString("N2")</b></div>
+                }
+                <div class="mb-3"><label class="form-label" for="paymentTerm">Payment terms</label>
+                    <select id="paymentTerm" name="paymentTerm" class="form-select" disabled="@(!Model.CanManage)">
+                    @foreach (var t in Enum.GetValues<Erp.Domain.Purchasing.PaymentTerm>()) { <option value="@((int)t)" selected="@(t == c.PaymentTerm)">@Erp.Domain.Purchasing.PaymentTerms.Label(t)</option> }</select></div>
+                <div class="mb-3"><label class="form-label" for="defaultTaxCodeId">Default tax code</label>
+                    <select id="defaultTaxCodeId" name="defaultTaxCodeId" class="form-select" disabled="@(!Model.CanManage)"><option value="">-- None --</option>
+                    @foreach (var o in Model.Taxes) { <option value="@o.Value" selected="@(o.Value == c.DefaultTaxCodeId?.ToString())">@o.Text</option> }</select></div>
+                <div class="mb-0">Tax number: @(string.IsNullOrEmpty(c.TaxNumber) ? "-" : c.TaxNumber)</div>
+            </div>
+            @if (Model.CanManage) { <div class="card-footer"><button class="btn btn-primary">Save</button></div> }
+        </form>
+        <div class="card mt-3">
+            <div class="card-header"><h2 class="card-title">Credit hold</h2></div>
+            <div class="card-body">
+                @if (c.IsOnCreditHold)
+                {
+                    <div class="alert alert-danger" role="status" id="customer-hold">On credit hold@(string.IsNullOrEmpty(c.CreditHoldReason) ? "" : ": " + c.CreditHoldReason)</div>
+                }
+                @if (Model.CanHold)
+                {
+                    <form method="post" asp-action="SetCreditHold" asp-route-id="@c.Id" class="d-flex gap-2">
+                        <input type="hidden" name="on" value="@((!c.IsOnCreditHold).ToString().ToLowerInvariant())" />
+                        <input name="reason" class="form-control" placeholder="Reason" maxlength="250" aria-label="Credit hold reason" />
+                        <button class="btn @(c.IsOnCreditHold ? "btn-success" : "btn-outline-danger")">@(c.IsOnCreditHold ? "Clear hold" : "Place on hold")</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Ship-to addresses</h2></div>
+            <div class="table-responsive"><table class="table card-table table-vcenter">
+                <caption class="visually-hidden">Ship-to addresses</caption>
+                <thead><tr><th scope="col">Name</th><th scope="col">Address</th><th scope="col">Default</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.ShipTos)
+                {
+                    <tr><td>@s.Name</td><td>@s.Address</td><td>@(s.IsDefault ? "Yes" : "")</td>
+                    <td>@if (Ctx.Has(Permissions.MasterDataManage)) { <form method="post" asp-action="RemoveShipTo" asp-route-id="@c.Id" asp-route-shipToId="@s.Id"><button class="btn btn-sm btn-ghost-danger">Remove</button></form> }</td></tr>
+                }
+                @if (Model.ShipTos.Count == 0) { <tr><td colspan="4" class="text-secondary">No ship-to addresses.</td></tr> }
+                </tbody>
+            </table></div>
+            @if (Ctx.Has(Permissions.MasterDataManage))
+            {
+                <form method="post" asp-action="AddShipTo" asp-route-id="@c.Id" class="card-body border-top">
+                    <div class="mb-2"><label class="form-label" for="st-name">Name</label><input id="st-name" name="name" maxlength="100" class="form-control" /></div>
+                    <div class="mb-2"><label class="form-label" for="st-address">Address</label><input id="st-address" name="address" maxlength="500" class="form-control" /></div>
+                    <div class="form-check mb-2"><input type="checkbox" id="st-default" name="isDefault" value="true" class="form-check-input" /><label class="form-check-label" for="st-default">Default</label></div>
+                    <button class="btn">Add ship-to</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+@model CustInvDetails
+@{
+    var i = Model.Inv;
+    ViewData["Title"] = "Invoice " + i.Number;
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>@ViewData["Title"]</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;margin:2rem;color:#111}
+ table{width:100%;border-collapse:collapse;margin-top:1rem} th,td{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}
+ .r{text-align:right} .meta td{border:0;padding:.15rem .4rem}
+ @@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="noprint"><button onclick="window.print()">Print / Save as PDF</button> <a asp-action="Details" asp-route-id="@i.Id">Back</a></div>
+<h1>Invoice @i.Number</h1>
+<table class="meta">
+<tr><td>Customer</td><td>@i.Customer?.Name</td><td>Invoice date</td><td>@i.InvoiceDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>Reference</td><td>@i.Reference</td><td>Due date</td><td>@i.DueDate.ToString("yyyy-MM-dd")</td></tr>
+</table>
+<table>
+<thead><tr><th>#</th><th>Description</th><th class="r">Quantity</th><th class="r">Unit price</th><th class="r">Tax %</th><th class="r">Amount</th></tr></thead>
+<tbody>
+@foreach (var l in i.Lines.OrderBy(x => x.LineNo))
+{
+    <tr><td>@l.LineNo</td><td>@(l.Item != null ? l.Item.Code + " - " + l.Item.Name : l.RevenueCategory?.Name + ": " + l.Description)</td><td class="r">@l.Quantity.ToString("0.####")</td><td class="r">@l.UnitPrice.ToString("N4")</td><td class="r">@l.TaxRate.ToString("0.##")</td><td class="r">@((l.Quantity * l.UnitPrice).ToString("N2"))</td></tr>
+}
+</tbody>
+<tfoot>
+<tr><td colspan="5" class="r">Net</td><td class="r">@i.Net.ToString("N2")</td></tr>
+<tr><td colspan="5" class="r">Tax</td><td class="r">@i.Tax.ToString("N2")</td></tr>
+<tr><td colspan="5" class="r"><strong>Total</strong></td><td class="r"><strong>@i.Total.ToString("N2")</strong></td></tr>
+</tfoot>
+</table>
+@if (!string.IsNullOrEmpty(i.Note)) { <p>@i.Note</p> }
+</body>
+</html>

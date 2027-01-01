@@ -1,6 +1,7 @@
 using Erp.Domain.Inventory;
 using Erp.Domain.MasterData;
 using Erp.Domain.Purchasing;
+using Erp.Domain.Sales;
 using Erp.Domain.Security;
 using Erp.Web.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -54,9 +55,95 @@ public class ItemsController(ErpDbContext db) : MasterController<Item>(db)
     }
 }
 
-public class CustomersController(ErpDbContext db) : MasterController<Customer>(db)
+public class CustomersController(ErpDbContext db, Erp.Infrastructure.Sales.SalesService sales, IUserContext ctx) : MasterController<Customer>(db)
 {
     protected override string Title => "Customer";
+
+    // Credit fields are changed only through the gated actions below, never through the generic edit form (DEF-PTP-01).
+    protected override IReadOnlySet<string> ExtraProtectedProperties { get; } =
+        new HashSet<string> { nameof(Customer.CreditLimit), nameof(Customer.IsOnCreditHold), nameof(Customer.CreditHoldReason) };
+
+    protected override Task LoadLookupsAsync() => Lookup(nameof(Customer.DefaultTaxCodeId), Db.TaxCodes.Where(t => t.IsActive));
+
+    public class CreditTermsPage
+    {
+        public required Customer Customer { get; init; }
+        public List<CustomerShipTo> ShipTos { get; init; } = [];
+        public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> Taxes { get; init; } = [];
+        public decimal Balance { get; init; }
+        public bool CanManage { get; init; }
+        public bool CanHold { get; init; }
+    }
+
+    private async Task<CreditTermsPage?> PageAsync(int id)
+    {
+        var c = await Db.Customers.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        if (c is null) return null;
+        return new CreditTermsPage
+        {
+            Customer = c, ShipTos = await Db.CustomerShipTos.AsNoTracking().Where(s => s.CustomerId == id && !s.IsDeleted).OrderBy(s => s.Name).ToListAsync(),
+            Taxes = await Db.TaxCodes.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.Code).Select(t => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(t.Code + " - " + t.Name, t.Id.ToString())).ToListAsync(),
+            Balance = await sales.BalanceAsync(id),
+            CanManage = ctx.Has(Permissions.ReceivablesManage),
+            CanHold = ctx.HasAny(Permissions.ReceivablesManage, Permissions.SalesApprove),
+        };
+    }
+
+    [HasPermission(Permissions.ReceivablesView)]
+    public async Task<IActionResult> CreditTerms(int id)
+    {
+        var m = await PageAsync(id);
+        return m is null ? NotFound() : View(m);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, HasPermission(Permissions.ReceivablesManage)]
+    public async Task<IActionResult> CreditTerms(int id, decimal creditLimit, PaymentTerm paymentTerm, int? defaultTaxCodeId)
+    {
+        var res = await sales.SaveCreditTermsAsync(id, creditLimit, paymentTerm, defaultTaxCodeId);
+        TempData[res.Ok ? "Success" : "Error"] = res.Ok ? "Credit terms saved." : string.Join(" ", res.Errors);
+        return RedirectToAction(nameof(CreditTerms), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetCreditHold(int id, bool on, string? reason)
+    {
+        if (!ctx.HasAny(Permissions.ReceivablesManage, Permissions.SalesApprove)) return Forbid();
+        var res = await sales.SetCustomerHoldAsync(id, on, reason);
+        TempData[res.Ok ? "Success" : "Error"] = res.Ok ? (on ? "Customer placed on credit hold." : "Customer credit hold cleared.") : string.Join(" ", res.Errors);
+        return RedirectToAction(nameof(CreditTerms), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, HasPermission(Permissions.MasterDataManage)]
+    public async Task<IActionResult> AddShipTo(int id, string? name, string? address, bool isDefault)
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(address)) { TempData["Error"] = "Ship-to name and address are required."; return RedirectToAction(nameof(CreditTerms), new { id }); }
+        if (!await Db.Customers.AnyAsync(c => c.Id == id)) return NotFound();
+        if (isDefault) foreach (var s in await Db.CustomerShipTos.Where(s => s.CustomerId == id && s.IsDefault).ToListAsync()) s.IsDefault = false;
+        Db.CustomerShipTos.Add(new CustomerShipTo { CustomerId = id, Name = name.Trim(), Address = address.Trim(), IsDefault = isDefault });
+        await Db.SaveChangesAsync();
+        TempData["Success"] = "Ship-to address added.";
+        return RedirectToAction(nameof(CreditTerms), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, HasPermission(Permissions.MasterDataManage)]
+    public async Task<IActionResult> RemoveShipTo(int id, int shipToId)
+    {
+        var s = await Db.CustomerShipTos.FirstOrDefaultAsync(x => x.Id == shipToId && x.CustomerId == id);
+        if (s is null) return NotFound();
+        if (await Db.SalesOrders.AnyAsync(o => o.ShipToId == shipToId)) { TempData["Error"] = "This address is used on sales orders and cannot be removed."; return RedirectToAction(nameof(CreditTerms), new { id }); }
+        s.IsDeleted = true;
+        await Db.SaveChangesAsync();
+        TempData["Success"] = "Ship-to address removed.";
+        return RedirectToAction(nameof(CreditTerms), new { id });
+    }
+}
+
+public class RevenueCategoriesController(ErpDbContext db) : MasterController<RevenueCategory>(db)
+{
+    protected override string Title => "Revenue Category";
+
+    protected override async Task<string?> DeleteBlockAsync(RevenueCategory c) =>
+        await Db.CustomerInvoiceLines.AnyAsync(l => l.RevenueCategoryId == c.Id) ? "This category is used on invoices and cannot be deleted. Deactivate it instead." : null;
 }
 
 public class SuppliersController(ErpDbContext db) : MasterController<Supplier>(db)

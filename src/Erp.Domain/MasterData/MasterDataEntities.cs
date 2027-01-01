@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Erp.Domain.Common;
 
 namespace Erp.Domain.MasterData;
@@ -73,8 +73,19 @@ public abstract class BusinessPartner : MasterEntity
 
 public class Customer : BusinessPartner
 {
-    [Range(0, double.MaxValue), Display(Name = "Credit limit")]
+    // Credit fields are edited only through the Receivables pages, never on the generic form.
+    [ScaffoldColumn(false), Range(0, double.MaxValue), Display(Name = "Credit limit")]
     public decimal CreditLimit { get; set; }
+
+    [Display(Name = "Payment terms")]
+    public Purchasing.PaymentTerm PaymentTerm { get; set; } = Purchasing.PaymentTerm.Net30;
+
+    [Display(Name = "Default tax code")]
+    public int? DefaultTaxCodeId { get; set; }
+    public Purchasing.TaxCode? DefaultTaxCode { get; set; }
+
+    [ScaffoldColumn(false)] public bool IsOnCreditHold { get; set; }
+    [ScaffoldColumn(false), StringLength(250)] public string? CreditHoldReason { get; set; }
 }
 
 public class Supplier : BusinessPartner
