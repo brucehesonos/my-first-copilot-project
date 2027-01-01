@@ -228,3 +228,9 @@ Quotation â”€â–º (accept) â”€â–º Sales order â”€â–º c
 3. **Test engineer** â€“ `03-test-report.md` covering AC-1â€¦AC-27, including concurrency.
 4. I review, commit and open the PR. This release adds a database migration.
 
+
+### Raised by UI design review – confirmed by owner (v1.1)
+| # | Decision |
+|---|---|
+| Q15 | All 30 open questions in `02-ui-design.md` are accepted as the designer proposed, including: approval above 50,000 needs `Sales.Approve` plus Administrator/Finance role (configurable role list); approval first, then credit check on Confirm/Revise only. |
+
