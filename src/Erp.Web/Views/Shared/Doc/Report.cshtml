@@ -98,4 +98,4 @@
         <div class="card-footer text-secondary small">@foot</div>
     }
 </div>
-@functions { bool Amounts() => Ctx.CanSeePurchaseAmounts; }
+@functions { bool Amounts() => Model.AmountsVisible ?? Ctx.CanSeePurchaseAmounts; }

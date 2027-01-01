@@ -5,6 +5,7 @@ using Erp.Domain.MasterData;
 using Erp.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Erp.Infrastructure.Inventory;
 
@@ -20,7 +21,7 @@ public record LotAllocation(string LotNumber, DateOnly? ExpiryDate, decimal Quan
 /// (and one for the document-number sequence), so concurrent postings of the same item are serialized: stock can
 /// never go negative, a serial is issued exactly once and numbers are gapless.
 /// </summary>
-public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
+public partial class StockService(ErpDbContext db, ICurrentUser currentUser, IServiceProvider services)
 {
     public const string ConcurrencyMessage = "Stock changed while posting. Nothing was posted; review and try again.";
     public const int BackDatingDays = 30;
@@ -61,7 +62,8 @@ public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
     /// Posts a document that is attached to the context (new, or an existing draft with edited lines) but not yet saved.
     /// On any failure nothing is persisted and the change tracker is cleared.
     /// </summary>
-    public async Task<StockResult> PostAsync(StockDocument doc, Func<Task>? inTransaction = null)
+    /// <param name="honourReservations">False only for shipments, which consume the reservation they are posted against.</param>
+    public async Task<StockResult> PostAsync(StockDocument doc, Func<Task>? inTransaction = null, bool honourReservations = true)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
         try
@@ -84,6 +86,9 @@ public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
             doc.Number = await NextNumberAsync(Prefix(doc.Type));
             if (inTransaction is not null) await inTransaction();
             await db.SaveChangesAsync();
+            var removes = doc.Type is StockDocumentType.Issue or StockDocumentType.Transfer || (doc.Type == StockDocumentType.Adjustment && lines.Any(l => !l.IsIncrease));
+            if (honourReservations && removes && await ReservationBreachAsync(run, itemIds, LocationIds(doc, lines)) is { } breach) return await Abort(tx, [breach]);
+            if (doc.Type != StockDocumentType.Issue) await Reservations.FillCoreAsync(itemIds);
             await tx.CommitAsync();
             return new StockResult(true, [], doc);
         }
@@ -184,6 +189,8 @@ public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
             original.ReversedByDocument = reversal;
             if (inTransaction is not null) await inTransaction(reversal);
             await db.SaveChangesAsync();
+            if (original.Type != StockDocumentType.Issue && await ReservationBreachAsync(run, itemIds, locIds) is { } breach) return await Abort(tx, [breach]);
+            await Reservations.FillCoreAsync(itemIds);
             await tx.CommitAsync();
             return new StockResult(true, [], reversal);
         }
@@ -281,11 +288,27 @@ public partial class StockService(ErpDbContext db, ICurrentUser currentUser)
         return $"{prefix}-{year}-{seq.LastNumber:D6}";
     }
 
+    private Sales.ReservationService Reservations => services.GetRequiredService<Sales.ReservationService>();
+
+    /// <summary>Stock reserved for sales orders must stay on hand: refuses a posting that leaves less usable stock than is reserved.</summary>
+    private async Task<string?> ReservationBreachAsync(Run run, List<int> itemIds, List<int> locationIds)
+    {
+        var warehouses = locationIds.Where(run.Locations.ContainsKey).Select(l => run.Locations[l].WarehouseId).ToHashSet();
+        var snap = await Reservations.SnapshotAsync(itemIds);
+        foreach (var ((itemId, warehouseId), s) in snap.OrderBy(k => k.Key.Item).ThenBy(k => k.Key.Warehouse))
+        {
+            if (!warehouses.Contains(warehouseId) || s.Usable >= s.Reserved) continue;
+            var code = run.Items.TryGetValue(itemId, out var it) ? it.Code : itemId.ToString();
+            return $"Cannot post: {Fmt(s.Reserved)} of {code} is reserved for sales orders, so at least {Fmt(s.Reserved)} must stay on hand; only {Fmt(s.Usable)} would remain usable. Cancel or close the reserving orders first.";
+        }
+        return null;
+    }
+
     // ---- infrastructure ----
 
     public sealed class StockBusyException() : Exception("Could not obtain the stock lock.");
 
-    private async Task LockAsync(string resource)
+    public async Task LockAsync(string resource)
     {
         var result = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.Output };
         await db.Database.ExecuteSqlRawAsync(

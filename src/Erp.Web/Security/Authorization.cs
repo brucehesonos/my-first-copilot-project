@@ -1,4 +1,4 @@
-﻿using Erp.Domain.Security;
+using Erp.Domain.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 
@@ -15,6 +15,10 @@ public interface IUserContext
     IReadOnlyCollection<string> Roles { get; }
     /// <summary>Amounts on purchasing/payables screens and reports are hidden from users without any money-related permission.</summary>
     bool CanSeePurchaseAmounts { get; }
+    /// <summary>Selling prices, discounts, totals and credit limits are hidden from users with only Sales.View.</summary>
+    bool CanSeeSalesAmounts { get; }
+    /// <summary>Unit cost and margin on sales screens (Sales.ViewCost or Administrator).</summary>
+    bool CanSeeSalesCost { get; }
     void Load(string fullName, bool mustChangePassword, IEnumerable<string> permissions, IEnumerable<string>? roles = null);
 }
 
@@ -23,6 +27,9 @@ public class UserContext : IUserContext
     private HashSet<string> _permissions = [];
     public IReadOnlyCollection<string> Roles { get; private set; } = [];
     public bool CanSeePurchaseAmounts => HasAny(Permissions.PurchasingManage, Permissions.PurchasingApprove, Permissions.PayablesView, Permissions.PayablesManage, Permissions.PayablesPay, Permissions.InventoryViewCost);
+
+    public bool CanSeeSalesAmounts => HasAny(Permissions.SalesManage, Permissions.SalesApprove, Permissions.ReceivablesView, Permissions.ReceivablesManage, Permissions.ReceivablesCollect) || Roles.Contains(Permissions.AdministratorRole);
+    public bool CanSeeSalesCost => Has(Permissions.SalesViewCost) || Roles.Contains(Permissions.AdministratorRole);
 
     public bool IsLoaded { get; private set; }
     public string FullName { get; private set; } = string.Empty;

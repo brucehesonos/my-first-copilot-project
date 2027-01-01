@@ -11,12 +11,12 @@ public class ExtraTests(ServerFixture fx)
     {
         var expected = new Dictionary<string, string[]>
         {
-            ["Administrator"] = ["Finance.Manage", "Finance.View", "Inventory.Manage", "Inventory.View", "Inventory.ViewCost", "MasterData.Manage", "MasterData.View", "Payables.Manage", "Payables.Pay", "Payables.View", "Purchasing.Approve", "Purchasing.Manage", "Purchasing.View", "Sales.Manage", "Sales.View", "Security.Manage"],
-            ["Purchasing"] = ["Inventory.View", "MasterData.View", "Purchasing.Approve", "Purchasing.Manage", "Purchasing.View"],
+            ["Administrator"] = ["Finance.Manage", "Finance.View", "Inventory.Manage", "Inventory.View", "Inventory.ViewCost", "MasterData.Manage", "MasterData.View", "Payables.Manage", "Payables.Pay", "Payables.View", "Purchasing.Approve", "Purchasing.Manage", "Purchasing.View", "Receivables.Collect", "Receivables.Manage", "Receivables.View", "Sales.Approve", "Sales.Manage", "Sales.View", "Sales.ViewCost", "Security.Manage"],
+            ["Purchasing"] = ["Inventory.View", "MasterData.View", "Purchasing.Approve", "Purchasing.Manage", "Purchasing.View", "Sales.View"],
             ["Sales"] = ["Inventory.View", "MasterData.View", "Purchasing.View", "Sales.Manage", "Sales.View"],
-            ["Warehouse"] = ["Inventory.Manage", "Inventory.View", "Inventory.ViewCost", "MasterData.View", "Purchasing.View"],
-            ["Finance"] = ["Finance.Manage", "Finance.View", "Inventory.View", "Inventory.ViewCost", "MasterData.View", "Payables.Manage", "Payables.Pay", "Payables.View", "Purchasing.Approve", "Purchasing.View"],
-            ["Viewer"] = ["Inventory.View", "MasterData.View", "Purchasing.View"],
+            ["Warehouse"] = ["Inventory.Manage", "Inventory.View", "Inventory.ViewCost", "MasterData.View", "Purchasing.View", "Sales.View"],
+            ["Finance"] = ["Finance.Manage", "Finance.View", "Inventory.View", "Inventory.ViewCost", "MasterData.View", "Payables.Manage", "Payables.Pay", "Payables.View", "Purchasing.Approve", "Purchasing.View", "Receivables.Collect", "Receivables.Manage", "Receivables.View", "Sales.Approve", "Sales.View", "Sales.ViewCost"],
+            ["Viewer"] = ["Inventory.View", "MasterData.View", "Purchasing.View", "Sales.View"],
         };
         foreach (var (role, perms) in expected)
             Assert.Equal(perms.OrderBy(x => x, StringComparer.Ordinal), (await fx.RolePermissions(role)).OrderBy(x => x, StringComparer.Ordinal));

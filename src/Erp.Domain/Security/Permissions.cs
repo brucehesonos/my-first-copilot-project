@@ -15,6 +15,11 @@ public static class Permissions
     public const string PayablesPay = "Payables.Pay";
     public const string SalesView = "Sales.View";
     public const string SalesManage = "Sales.Manage";
+    public const string SalesApprove = "Sales.Approve";
+    public const string SalesViewCost = "Sales.ViewCost";
+    public const string ReceivablesView = "Receivables.View";
+    public const string ReceivablesManage = "Receivables.Manage";
+    public const string ReceivablesCollect = "Receivables.Collect";
     public const string InventoryView = "Inventory.View";
     public const string InventoryManage = "Inventory.Manage";
     public const string InventoryViewCost = "Inventory.ViewCost";
@@ -29,6 +34,7 @@ public static class Permissions
         ("Purchasing", "Purchasing", true),
         ("Payables", "Payables", true),
         ("Sales", "Sales", true),
+        ("Receivables", "Receivables", true),
         ("Inventory", "Inventory", true),
         ("Finance", "Finance", true),
         ("Security", "Security", false),
@@ -39,6 +45,9 @@ public static class Permissions
         .Append(InventoryViewCost)
         .Append(PurchasingApprove)
         .Append(PayablesPay)
+        .Append(SalesApprove)
+        .Append(SalesViewCost)
+        .Append(ReceivablesCollect)
         .ToList();
 
     /// <summary>Drops unknown names and adds View for every Manage permission (Manage implies View).</summary>
@@ -53,6 +62,8 @@ public static class Permissions
         // Approve implies Purchasing.View, Pay implies Payables.View.
         if (set.Contains(PurchasingApprove)) set.Add(PurchasingView);
         if (set.Contains(PayablesPay)) set.Add(PayablesView);
+        if (set.Contains(SalesApprove) || set.Contains(SalesViewCost)) set.Add(SalesView);
+        if (set.Contains(ReceivablesCollect)) set.Add(ReceivablesView);
         return set;
     }
 }

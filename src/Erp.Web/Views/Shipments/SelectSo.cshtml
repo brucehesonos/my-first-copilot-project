@@ -1,0 +1,15 @@
+@model SelectSoModel
+@{ ViewData["Title"] = "Ship goods"; }
+<div class="page-header d-print-none"><div class="page-pretitle">Sales</div><h1 class="page-title">Ship goods: choose a sales order</h1></div>
+<partial name="_Flash" />
+<div class="card"><div class="table-responsive"><table class="table card-table table-vcenter">
+    <caption class="visually-hidden">Sales orders awaiting shipment</caption>
+    <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Requested</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model.Orders)
+    {
+        <tr><td>@o.Number</td><td>@o.Customer</td><td>@o.Requested?.ToString("yyyy-MM-dd")</td><td>@o.Status</td><td class="text-end"><a asp-action="Create" asp-route-soId="@o.Id" class="btn btn-sm btn-primary">Ship</a></td></tr>
+    }
+    @if (Model.Orders.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-4">No confirmed sales orders are waiting for shipment.</td></tr> }
+    </tbody>
+</table></div></div>

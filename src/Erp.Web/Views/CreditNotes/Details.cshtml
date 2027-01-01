@@ -1,0 +1,58 @@
+@model CnPage
+@{
+    var c = Model.Cn;
+    ViewData["Title"] = "Credit note " + c.Number;
+    var canManage = Ctx.Has(Permissions.ReceivablesManage);
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Receivables</div><h1 class="page-title">@ViewData["Title"]</h1></div>
+        <div class="col-auto ms-auto"><span class="badge bg-blue-lt" id="doc-status">@c.Status</span></div>
+    </div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">@c.Customer?.Name</dd>
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@c.Date.ToString("yyyy-MM-dd")</dd>
+    @if (Model.ReturnId != null) { <dt class="col-sm-3">Customer return</dt><dd class="col-sm-9"><a asp-controller="CustomerReturns" asp-action="Details" asp-route-id="@Model.ReturnId">@Model.ReturnNumber</a></dd> }
+    <dt class="col-sm-3">Total</dt><dd class="col-sm-9">@c.Total.ToString("N2")</dd>
+    <dt class="col-sm-3">Applied to invoices</dt><dd class="col-sm-9">@c.AppliedAmount.ToString("N2")</dd>
+    <dt class="col-sm-3">Refunded</dt><dd class="col-sm-9">@c.RefundedAmount.ToString("N2")</dd>
+    <dt class="col-sm-3">Open</dt><dd class="col-sm-9 fw-bold">@c.Open.ToString("N2")</dd>
+</dl></div></div>
+@if (Model.Applications.Count > 0 || Model.Refunds.Count > 0)
+{
+    <div class="card mb-3"><div class="card-body"><h3 class="card-title">Settlements</h3><ul class="mb-0">
+    @foreach (var a in Model.Applications) { <li>Applied to <a asp-controller="CustomerInvoices" asp-action="Details" asp-route-id="@a.InvoiceId">@a.Invoice</a>: @a.Amount.ToString("N2") (@a.Date.ToString("yyyy-MM-dd"))</li> }
+    @foreach (var r in Model.Refunds) { <li>Refund <a asp-controller="CustomerReceipts" asp-action="Details" asp-route-id="@r.Id">@r.Number</a>: @r.Amount.ToString("N2") (@r.Status)</li> }
+    </ul></div></div>
+}
+@if (canManage && c.Open > 0)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="card"><div class="card-body">
+            <h3 class="card-title">Apply to an invoice</h3>
+            @if (Model.OpenInvoices.Count == 0) { <p class="text-secondary mb-0">No open invoices for this customer.</p> }
+            else
+            {
+                <form method="post" asp-action="Apply" asp-route-id="@c.Id" class="row g-2">
+                    <div class="col-12"><label class="form-label" for="invoiceId">Invoice</label>
+                        <select id="invoiceId" name="invoiceId" class="form-select">@foreach (var i in Model.OpenInvoices) { <option value="@i.Id">@i.Number (open @i.Open.ToString("N2"))</option> }</select></div>
+                    <div class="col-6"><label class="form-label" for="applyAmount">Amount</label><input id="applyAmount" name="amount" type="number" step="0.01" class="form-control" value="@c.Open.ToString("0.00")" /></div>
+                    <div class="col-6 d-flex align-items-end"><button class="btn btn-primary">Apply credit</button></div>
+                </form>
+            }
+        </div></div></div>
+        <div class="col-md-6"><div class="card"><div class="card-body">
+            <h3 class="card-title">Record a refund</h3>
+            <form method="post" asp-action="Refund" asp-route-id="@c.Id" class="row g-2">
+                <div class="col-6"><label class="form-label" for="refundAmount">Amount</label><input id="refundAmount" name="amount" type="number" step="0.01" class="form-control" value="@c.Open.ToString("0.00")" /></div>
+                <div class="col-6"><label class="form-label" for="method">Method</label><select id="method" name="method" class="form-select" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select></div>
+                <div class="col-6"><label class="form-label" for="reference">Reference</label><input id="reference" name="reference" class="form-control" maxlength="60" /></div>
+                <div class="col-6"><label class="form-label" for="note">Note</label><input id="note" name="note" class="form-control" /></div>
+                <div class="col-12"><button class="btn btn-outline-primary">Record refund</button></div>
+            </form>
+        </div></div></div>
+    </div>
+}
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />

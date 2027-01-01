@@ -1,0 +1,44 @@
+@model SoDetails
+@{
+    var p = Model.So;
+    ViewData["Title"] = "Sales order " + p.Number;
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>@ViewData["Title"]</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;margin:2rem;color:#111}
+ table{width:100%;border-collapse:collapse;margin-top:1rem} th,td{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}
+ .r{text-align:right} .meta td{border:0;padding:.15rem .4rem}
+ @@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="noprint"><button onclick="window.print()">Print / Save as PDF</button> <a asp-action="Details" asp-route-id="@p.Id">Back</a></div>
+<h1>Sales order @p.Number <small>(revision @p.Revision)</small></h1>
+<table class="meta">
+<tr><td>Customer</td><td>@p.Customer?.Code - @p.Customer?.Name</td><td>Order date</td><td>@p.OrderDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>Ship from</td><td>@p.Warehouse?.Name</td><td>Requested</td><td>@p.RequestedDate?.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>Ship to</td><td>@p.ShipTo?.Address</td><td>Customer ref</td><td>@p.CustomerReference</td></tr>
+<tr><td>Terms</td><td>@Erp.Domain.Purchasing.PaymentTerms.Label(p.PaymentTerm)</td><td></td><td></td></tr>
+</table>
+<table>
+<thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Disc %</th><th class="r">Tax %</th><th class="r">Line net</th></tr></thead>
+<tbody>
+@foreach (var l in p.Lines.OrderBy(x => x.LineNo))
+{
+    <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="r">@l.Quantity.ToString("0.####") @l.Item?.UnitOfMeasure?.Code</td><td class="r">@l.UnitPrice.ToString("N4")</td><td class="r">@l.DiscountPct.ToString("0.##")</td><td class="r">@l.TaxRate.ToString("0.##")</td><td class="r">@((l.Quantity * l.NetUnitPrice).ToString("N2"))</td></tr>
+}
+</tbody>
+<tfoot>
+<tr><th colspan="6" class="r">Net</th><td class="r">@p.Net.ToString("N2")</td></tr>
+<tr><th colspan="6" class="r">Tax</th><td class="r">@p.Tax.ToString("N2")</td></tr>
+<tr><th colspan="6" class="r">Total</th><td class="r"><strong>@p.Total.ToString("N2")</strong></td></tr>
+</tfoot>
+</table>
+@if (!string.IsNullOrEmpty(p.Note)) { <p>@p.Note</p> }
+</body>
+</html>

@@ -1,5 +1,6 @@
-﻿@inject Erp.Web.Services.InventoryAlertService Alerts
+@inject Erp.Web.Services.InventoryAlertService Alerts
 @inject Erp.Web.Services.PurchasingAlertService PAlerts
+@inject Erp.Web.Services.SalesAlertService SAlerts
 @{
     var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
     bool Is(string c) => string.Equals(c, controller, StringComparison.OrdinalIgnoreCase);
@@ -16,6 +17,7 @@
                 ("Items", "Items", "ti-package", 0), ("ItemCategories", "Item Categories", "ti-category", 0),
                 ("UnitsOfMeasure", "Units of Measure", "ti-ruler-measure", 0), ("Customers", "Customers", "ti-users", 0), ("Suppliers", "Suppliers", "ti-truck", 0),
                 ("TaxCodes", "Tax codes", "ti-percentage", 0), ("ExpenseCategories", "Expense categories", "ti-tags", 0),
+                ("CustomerPrices", "Customer prices", "ti-tag", 0), ("RevenueCategories", "Revenue categories", "ti-chart-pie", 0),
             }));
         }
         if (Ctx.Has(Permissions.InventoryView))
@@ -24,7 +26,7 @@
             var expired = await Alerts.ExpiredLotCountAsync();
             groups.Add(("inventory", "Inventory", "ti-building-warehouse", new()
             {
-                ("StockOnHand", "Stock on hand", "ti-packages", 0), ("StockLedger", "Stock ledger", "ti-list-details", 0), ("Traceability", "Traceability", "ti-barcode", 0),
+                ("StockOnHand", "Stock on hand", "ti-packages", 0), ("StockAvailability", "Availability", "ti-stack-2", 0), ("StockLedger", "Stock ledger", "ti-list-details", 0), ("Traceability", "Traceability", "ti-barcode", 0),
                 ("LowStock", "Low stock", "ti-alert-triangle", low), ("ExpiryReport", "Expiry report", "ti-calendar-time", expired),
                 ("Receipts", "Receipts", "ti-download", 0), ("Issues", "Issues", "ti-upload", 0), ("Transfers", "Transfers", "ti-arrows-exchange", 0),
                 ("Adjustments", "Adjustments", "ti-adjustments", 0), ("StockCounts", "Stock counts", "ti-clipboard-list", 0), ("Warehouses", "Warehouses", "ti-building-warehouse", 0),
@@ -50,6 +52,31 @@
                 ("SupplierInvoices", "Supplier invoices", "ti-file-dollar", 0), ("ExpenseInvoices", "Expense invoices", "ti-receipt", 0),
                 ("InvoicesOnHold", "Invoices on hold", "ti-hand-stop", hold), ("DebitNotes", "Debit notes", "ti-file-minus", 0), ("Payments", "Payments", "ti-credit-card", 0),
                 ("ApAging", "AP aging", "ti-chart-bar", 0), ("SupplierStatement", "Supplier statement", "ti-file-text", 0),
+            }));
+        }
+        if (Ctx.Has(Permissions.SalesView))
+        {
+            var spend = await SAlerts.PendingMyApprovalAsync();
+            var shold = await SAlerts.OnCreditHoldAsync();
+            var sover = await SAlerts.OverdueOrdersAsync();
+            var sl = new List<(string C, string Label, string Icon, int Badge)>
+            {
+                ("Quotations", "Quotations", "ti-file-description", 0), ("SalesOrders", "Sales orders", "ti-file-invoice", spend), ("CreditHolds", "Credit holds", "ti-hand-stop", shold),
+                ("Shipments", "Shipments", "ti-truck-delivery", 0), ("CustomerReturns", "Customer returns", "ti-package-export", 0),
+                ("OpenOrders", "Open orders", "ti-list-check", sover), ("Backorders", "Backorders", "ti-clock-pause", 0),
+            };
+            if (!Ctx.Has(Permissions.InventoryView)) sl.Add(("StockAvailability", "Availability", "ti-stack-2", 0));
+            if (Ctx.CanSeeSalesAmounts) { sl.Add(("ShippedNotInvoiced", "Shipped, not invoiced", "ti-receipt-off", 0)); sl.Add(("SalesHistory", "Sales history", "ti-history", 0)); }
+            if (Ctx.CanSeeSalesCost) sl.Add(("MarginReport", "Margin report", "ti-percentage", 0));
+            groups.Add(("sales", "Sales", "ti-shopping-bag", sl));
+        }
+        if (Ctx.Has(Permissions.ReceivablesView))
+        {
+            var iover = await SAlerts.OverdueInvoicesAsync();
+            groups.Add(("receivables", "Receivables", "ti-cash-banknote", new()
+            {
+                ("CustomerInvoices", "Customer invoices", "ti-file-dollar", iover), ("CreditNotes", "Credit notes", "ti-file-minus", 0), ("CustomerReceipts", "Receipts", "ti-cash", 0),
+                ("CustomerBalances", "Customer balances", "ti-scale", 0), ("ArAging", "AR aging", "ti-chart-bar", iover), ("CustomerStatement", "Customer statement", "ti-file-text", 0),
             }));
         }
         if (Ctx.Has(Permissions.SecurityManage))

@@ -11,7 +11,7 @@
         _ => v.ToString() ?? "",
     };
     bool Right(object? v) => v is decimal or int;
-    var exportQuery = new Dictionary<string, string?>(Model.Query) { ["search"] = Model.Search, ["status"] = Model.Status, ["supplierId"] = Model.SupplierId?.ToString() };
+    var exportQuery = new Dictionary<string, string?>(Model.Query) { ["search"] = Model.Search, ["status"] = Model.Status, [Model.PartyParam] = Model.SupplierId?.ToString() };
 }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
@@ -40,8 +40,8 @@
             </div>
             @if (Model.Suppliers != null)
             {
-                <select name="supplierId" class="form-select w-auto" aria-label="Supplier">
-                    <option value="">All suppliers</option>
+                <select name="@Model.PartyParam" class="form-select w-auto" aria-label="@Model.PartyLabel">
+                    <option value="">All @(Model.PartyLabel)s</option>
                     @foreach (var o in Model.Suppliers) { <option value="@o.Value" selected="@(o.Value == Model.SupplierId?.ToString())">@o.Text</option> }
                 </select>
             }

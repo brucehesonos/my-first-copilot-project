@@ -1,0 +1,38 @@
+@model ShipDetails
+@{
+    var g = Model.Shp;
+    ViewData["Title"] = "Delivery note " + g.Number;
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>@ViewData["Title"]</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;margin:2rem;color:#111}
+ table{width:100%;border-collapse:collapse;margin-top:1rem} th,td{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}
+ .r{text-align:right} .meta td{border:0;padding:.15rem .4rem}
+ @@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="noprint"><button onclick="window.print()">Print / Save as PDF</button> <a asp-action="Details" asp-route-id="@g.Id">Back</a></div>
+<h1>Delivery note @g.Number</h1>
+<table class="meta">
+<tr><td>Customer</td><td>@g.Customer?.Name</td><td>Ship date</td><td>@g.ShipDate.ToString("yyyy-MM-dd")</td></tr>
+<tr><td>Sales order</td><td>@g.SalesOrder?.Number</td><td>Reference</td><td>@g.Reference</td></tr>
+<tr><td>Ship from</td><td>@g.Warehouse?.Name</td><td></td><td></td></tr>
+</table>
+<table>
+<thead><tr><th>#</th><th>Item</th><th class="r">Quantity</th><th>Lot</th><th>Serials</th></tr></thead>
+<tbody>
+@foreach (var l in g.Lines.OrderBy(x => x.LineNo))
+{
+    <tr><td>@l.LineNo</td><td>@l.Item?.Code - @l.Item?.Name</td><td class="r">@l.Quantity.ToString("0.####") @l.Item?.UnitOfMeasure?.Code</td><td>@l.LotNumber</td><td>@l.SerialsText?.Replace("\n", ", ")</td></tr>
+}
+</tbody>
+</table>
+@if (!string.IsNullOrEmpty(g.Note)) { <p>@g.Note</p> }
+</body>
+</html>

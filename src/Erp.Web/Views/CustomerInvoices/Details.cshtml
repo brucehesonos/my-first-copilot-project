@@ -1,0 +1,65 @@
+@model CustInvDetails
+@{
+    var i = Model.Inv;
+    var label = string.IsNullOrEmpty(i.Number) ? "Draft invoice" : "Invoice " + i.Number;
+    ViewData["Title"] = label;
+    var canManage = Ctx.Has(Permissions.ReceivablesManage);
+}
+<div class="page-header d-print-none">
+    <div class="row align-items-center">
+        <div class="col"><div class="page-pretitle">Receivables</div><h1 class="page-title">@label</h1></div>
+        <div class="col-auto ms-auto d-flex gap-2 align-items-center">
+            <span class="badge bg-blue-lt" id="doc-status">@System.Text.RegularExpressions.Regex.Replace(i.Status.ToString(), "(?<=[a-z])(?=[A-Z])", " ")</span>
+            @if (i.Status != CustomerInvoiceStatus.Draft && i.Status != CustomerInvoiceStatus.Cancelled) { <a asp-action="Print" asp-route-id="@i.Id" class="btn"><i class="ti ti-printer me-1" aria-hidden="true"></i>Print</a> }
+            @if (i.Status == CustomerInvoiceStatus.Draft && canManage)
+            {
+                <form method="post" asp-action="Post" asp-route-id="@i.Id"><button class="btn btn-primary">Post invoice</button></form>
+            }
+        </div>
+    </div>
+</div>
+<partial name="_Flash" />
+<div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">@i.Customer?.Name</dd>
+    <dt class="col-sm-3">Invoice date</dt><dd class="col-sm-9">@i.InvoiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Due date</dt><dd class="col-sm-9">@i.DueDate.ToString("yyyy-MM-dd")</dd>
+    @if (!string.IsNullOrEmpty(i.Reference)) { <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">@i.Reference</dd> }
+    @if (!string.IsNullOrEmpty(i.Note)) { <dt class="col-sm-3">Note</dt><dd class="col-sm-9">@i.Note</dd> }
+    @if (Model.Shipments.Count > 0) { <dt class="col-sm-3">Shipments</dt><dd class="col-sm-9">@foreach (var s in Model.Shipments) { <a asp-controller="Shipments" asp-action="Details" asp-route-id="@s.Id" class="me-2">@s.Number</a> }</dd> }
+    @if (i.Status == CustomerInvoiceStatus.Cancelled) { <dt class="col-sm-3">Cancel reason</dt><dd class="col-sm-9">@i.CancelReason</dd> }
+</dl></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table card-table table-vcenter">
+    <caption class="visually-hidden">Lines</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Description</th><th scope="col" class="text-end">Quantity</th><th scope="col" class="text-end">Unit price</th><th scope="col" class="text-end">Tax %</th><th scope="col" class="text-end">Amount</th></tr></thead>
+    <tbody>@foreach (var l in i.Lines.OrderBy(x => x.LineNo))
+    {
+        <tr><td>@l.LineNo</td><td>@(l.Item != null ? l.Item.Code + " - " + l.Item.Name : l.RevenueCategory?.Name + ": " + l.Description)</td><td class="text-end">@l.Quantity.ToString("0.####")</td><td class="text-end">@l.UnitPrice.ToString("N4")</td><td class="text-end">@l.TaxRate.ToString("0.##")</td><td class="text-end">@((l.Quantity * l.UnitPrice).ToString("N2"))</td></tr>
+    }</tbody>
+    <tfoot>
+        <tr><td colspan="5" class="text-end">Net</td><td class="text-end">@i.Net.ToString("N2")</td></tr>
+        <tr><td colspan="5" class="text-end">Tax</td><td class="text-end">@i.Tax.ToString("N2")</td></tr>
+        <tr><td colspan="5" class="text-end fw-bold">Total</td><td class="text-end fw-bold">@i.Total.ToString("N2")</td></tr>
+        @if (i.Status is CustomerInvoiceStatus.Posted or CustomerInvoiceStatus.PartiallyPaid or CustomerInvoiceStatus.Paid)
+        {
+            <tr><td colspan="5" class="text-end">Paid</td><td class="text-end">@i.PaidAmount.ToString("N2")</td></tr>
+            <tr><td colspan="5" class="text-end">Credited</td><td class="text-end">@i.CreditedAmount.ToString("N2")</td></tr>
+            <tr><td colspan="5" class="text-end fw-bold">Open</td><td class="text-end fw-bold">@i.Open.ToString("N2")</td></tr>
+        }
+    </tfoot>
+</table></div></div>
+@if (Model.Payments.Count > 0 || Model.Credits.Count > 0)
+{
+    <div class="card mb-3"><div class="card-body">
+        <h3 class="card-title">Settlements</h3>
+        <ul class="mb-0">
+        @foreach (var p in Model.Payments) { <li>Receipt <a asp-controller="CustomerReceipts" asp-action="Details" asp-route-id="@p.Id">@p.Number</a>: @p.Amount.ToString("N2")</li> }
+        @foreach (var c in Model.Credits) { <li>Credit note <a asp-controller="CreditNotes" asp-action="Details" asp-route-id="@c.Id">@c.Number</a>: @c.Amount.ToString("N2")</li> }
+        </ul>
+    </div></div>
+}
+@if (canManage && i.Status == CustomerInvoiceStatus.Draft)
+{
+    <form method="post" asp-action="Cancel" asp-route-id="@i.Id" class="d-flex gap-2 mb-3" onsubmit="return confirm('Cancel this invoice?');">
+        <input name="reason" class="form-control w-auto" placeholder="Reason" maxlength="250" aria-label="Cancel reason" /><button class="btn btn-outline-danger">Cancel invoice</button></form>
+}
+<partial name="~/Views/Shared/Doc/_History.cshtml" model="new HistoryModel { Events = Model.Events }" />
