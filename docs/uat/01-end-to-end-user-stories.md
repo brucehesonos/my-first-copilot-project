@@ -63,8 +63,8 @@ Use these values so the numbers in the scenarios reconcile. Anything that alread
 | Revenue category | `SERVICES` |
 
 Checklist
-- [ ] All master data above created without error
-- [ ] `viewer` can open the lists but has no Create/Edit/Delete buttons
+- [x] All master data above created without error
+- [x] `viewer` can open the lists but has no Create/Edit/Delete buttons
 
 ---
 

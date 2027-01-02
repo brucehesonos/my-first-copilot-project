@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract ERP dashboard illustration">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract ERP dashboard illustration">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071a33"/><stop offset="0.55" stop-color="#0d3a6e"/><stop offset="1" stop-color="#1263a6"/></linearGradient>
 <radialGradient id="g1" cx="0.2" cy="0.25" r="0.6"><stop offset="0" stop-color="#3fa9ff" stop-opacity="0.45"/><stop offset="1" stop-color="#3fa9ff" stop-opacity="0"/></radialGradient>
@@ -8,9 +8,6 @@
 <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity="0.05"/></pattern>
 </defs>
 <rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/><rect width="1920" height="1080" fill="url(#g1)"/><rect width="1920" height="1080" fill="url(#g2)"/>
-<path d="M150 170H420V260H690V170H960V250H1230" fill="none" stroke="#8be0ff" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 8"/>
-<g fill="#0b2a52" stroke="#8be0ff" stroke-opacity="0.7" stroke-width="2"><rect x="90" y="132" width="120" height="76" rx="14"/><rect x="360" y="222" width="120" height="76" rx="14"/><rect x="630" y="132" width="120" height="76" rx="14"/><rect x="900" y="212" width="120" height="76" rx="14"/><rect x="1170" y="212" width="120" height="76" rx="14"/></g>
-<g fill="#bfe6ff" font-family="Segoe UI, Arial, sans-serif" font-size="20" text-anchor="middle"><text x="150" y="176">Purchase</text><text x="420" y="266">Receive</text><text x="690" y="176">Stock</text><text x="960" y="256">Ship</text><text x="1230" y="256">Invoice</text></g>
 <path d="M1500 120L1620 200L1760 130L1840 250L1700 330L1620 200M1700 330L1560 380" fill="none" stroke="#8be0ff" stroke-opacity="0.25" stroke-width="1.5"/>
 <g fill="#8be0ff" fill-opacity="0.6"><circle cx="1500" cy="120" r="7"/><circle cx="1620" cy="200" r="9"/><circle cx="1760" cy="130" r="6"/><circle cx="1840" cy="250" r="7"/><circle cx="1700" cy="330" r="9"/><circle cx="1560" cy="380" r="6"/></g>
 <rect width="1920" height="1080" fill="#04122a" fill-opacity="0.3"/>

@@ -76,6 +76,7 @@
                             else if (value is bool b) { <span class="badge @(b ? "bg-success-lt" : "bg-secondary-lt")">                            @(b ? L["Yes"] : L["No"])</span> }
                             else if (value is decimal d) { @d.ToString("N2") }
                                                         else if (value is Enum en) { @L.Enum(en) }
+                            else if (p.Name == "Code" && canManage) { <a asp-action="Edit" asp-route-id="@item.Id" class="fw-bold">@value</a> }
                             else { @value }
                             </td>
                         }
@@ -84,7 +85,6 @@
                             <td class="text-end">
                                 @if (item is Erp.Domain.MasterData.Customer && Ctx.Has(Permissions.ReceivablesView)) { <a asp-action="CreditTerms" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-scale me-1" aria-hidden="true"></i>@L["Credit & ship-to"]</a> }
                                 @if (item is Erp.Domain.MasterData.Supplier && Ctx.Has(Permissions.PayablesManage)) { <a asp-action="PaymentDetails" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-building-bank me-1" aria-hidden="true"></i>@L["Payment details"]</a> }
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1"                                 aria-hidden="true"></i>@L["Edit"]</a>
                                                                 <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-ghost-danger"><i class="ti ti-trash me-1" aria-hidden="true"></i>@L["Delete"]</a>
                             </td>
                         }

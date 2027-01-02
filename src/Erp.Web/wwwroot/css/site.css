@@ -49,3 +49,7 @@ span.field-validation-error,
 .grid-col-hidden { display: none !important; }
 th.grid-sortable { cursor: pointer; user-select: none; }
 th.grid-sortable:hover { color: var(--tblr-primary); }
+
+.grid-columns .dropdown-menu .form-check{display:flex;align-items:center;gap:.5rem;padding:.4rem .75rem;cursor:pointer}
+.grid-columns .dropdown-menu .form-check .form-check-input{float:none;margin:0;flex:none}
+.grid-columns .dropdown-menu .form-check .form-check-label{margin:0;white-space:nowrap}
