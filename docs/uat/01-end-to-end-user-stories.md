@@ -20,11 +20,12 @@ Starting password for all UAT users: `Uat!Erp#2027x` (change if your password po
 | 3 | `pmgr` | Paula Purchasing-Manager | Purchasing | Approves requisitions/POs up to 10,000 (a different person from `buyer`, because creators cannot approve their own PO) |
 | 4 | `recv` | Ray Receiving | Warehouse | Goods receipts, supplier returns' stock side, stock counts, adjustments |
 | 5 | `ship` | Sam Shipping | Warehouse | Shipments, customer returns (stock side) – a second warehouse user to prove separation |
-| 6 | `fin_ap` | Fiona Finance-AP | Finance | Supplier invoices, invoice matching, payments, approves POs/expense invoices **above 10,000** |
+| 6 | `fin_ap` | Fiona Finance-AP | Finance | Supplier invoices, invoice matching, approves POs/expense invoices **above 10,000** |
 | 7 | `fin_ar` | Felix Finance-AR | Finance | Customer invoices, receipts, credit notes, credit-hold release above 10,000, SO approval above 50,000 |
 | 8 | `rep` | Rita Sales-Rep | Sales | Quotations, sales orders |
 | 9 | `smgr` | Sandy Sales-Manager | Sales manager | Approves SOs (discount > 10 % or total > 10,000), releases credit holds up to 10,000, sees margin |
 | 10 | `viewer` | Vic Viewer | Viewer | Read-only / negative tests |
+| 11 | `fin_pay` | Pat Finance-Payments | Finance | **Pays** supplier invoices. Needed because of segregation of duties: the user who entered a supplier invoice (`fin_ap`) cannot pay it ("You entered this invoice; someone else must pay it."). |
 
 ### What each role can and cannot do (use for the security checks in S13)
 
@@ -89,8 +90,8 @@ Conventions: **Menu path** is shown as *Group → Item*. "Expect" lines are pass
 | 1.9 | `recv` | *Inventory → Stock on hand*. | `ITM-100` on hand **100** at MAIN. Stock ledger shows a receipt line for the GRN. |
 | 1.10 | `fin_ap` | *Payables → Supplier invoices* → New. Supplier `SUP-A`, invoice no. `A-INV-001`, link to the PO/GRN lines: qty 100 @ 50.00. | Match result **Matched**; status **Approved for payment**. Due date = invoice date + 30. |
 | 1.11 | `fin_ap` | Enter the same supplier + invoice no. again. | Refused as a duplicate. |
-| 1.12 | `fin_ap` | *Payables → Payments* → New. Supplier `SUP-A`, method Bank transfer, allocate **5,500.00** to `A-INV-001`. | Payment `PAY-2027-…` posted; invoice **Paid**. |
-| 1.13 | `fin_ap` | *Payables → Supplier statement* and *AP aging* for `SUP-A`. | Statement shows invoice and payment; balance **0.00**; invoice not in aging. |
+| 1.12 | `fin_pay` | *Payables → Payments* → New. Supplier `SUP-A`, method Bank transfer, allocate **5,500.00** to `A-INV-001`. | Payment `PAY-2027-…` posted; invoice **Paid**. |
+| 1.13 | `fin_pay` | *Payables → Supplier statement* and *AP aging* for `SUP-A`. | Statement shows invoice and payment; balance **0.00**; invoice not in aging. |
 
 ### S2 – High-value PO needs Finance approval
 
@@ -116,9 +117,9 @@ Conventions: **Menu path** is shown as *Group → Item*. "Expect" lines are pass
 | Step | User | Action | Expect |
 |---|---|---|---|
 | 4.1 | `fin_ap` | Invoice the S2 receipt (12 × `ITM-200`) from `SUP-B`, no. `B-INV-001`, but price **1,080.00** (8 % above PO, tolerance is ±5 %). | Invoice goes **On hold** with a price-variance reason per line. Cannot be paid. |
-| 4.2 | `fin_ap` | Try to pay it. | Not allowed. |
+| 4.2 | `fin_pay` | Try to pay it. | Not allowed. |
 | 4.3 | `fin_ap` | Release the hold with a reason and *accept variance*. | Invoice becomes **Approved for payment**, match result **Accepted variance**. Stock value is not revalued. |
-| 4.4 | `fin_ap` | Pay part: allocate half of the invoice total. | Invoice **Partially paid**; AP aging shows the remainder. |
+| 4.4 | `fin_pay` | Pay part: allocate half of the invoice total. | Invoice **Partially paid**; AP aging shows the remainder. |
 | 4.5 | `fin_ap` | Enter a utility bill as an **Expense invoice**: category `UTILITIES`, 300.00. | Approved (under 10,000). An expense over 10,000 should require Finance/Administrator approval. |
 
 ### S5 – Supplier return and debit note
@@ -202,7 +203,7 @@ Conventions: **Menu path** is shown as *Group → Item*. "Expect" lines are pass
 | 12.1 | `recv` | Reverse a goods receipt that has **not** been invoiced. | Stock reduced; PO returns to *Sent/Partially received*. |
 | 12.2 | `recv` | Try to reverse a receipt already invoiced. | Refused or blocked with a clear reason. |
 | 12.3 | `ship` | Reverse a shipment that has **not** been invoiced. | Stock restored; reservation restored; SO status returns to *Confirmed/Partially shipped*. |
-| 12.4 | `fin_ap` / `fin_ar` | Void a payment / receipt with a reason. | Invoice returns to *Approved for payment / Posted*; balances restored. |
+| 12.4 | `fin_pay` / `fin_ar` | Void a payment / receipt with a reason. | Invoice returns to *Approved for payment / Posted*; balances restored. |
 
 ### S13 – Security and access (negative tests)
 
@@ -224,7 +225,7 @@ Run once on a clean item (`ITM-300`) to prove the numbers tie out across modules
 |---|---|---|---|
 | 14.1 | `buyer`/`pmgr` | PO to `SUP-A`: `ITM-300` 100 @ **10.00**, VAT10; approve, send. | Total 1,100.00. |
 | 14.2 | `recv` | Receive 100. | On hand 100. |
-| 14.3 | `fin_ap` | Invoice and pay 1,100.00. | AP balance 0. |
+| 14.3 | `fin_ap` / `fin_pay` | `fin_ap` enters the invoice for 1,100.00; `fin_pay` pays it. | AP balance 0. |
 | 14.4 | `rep`/`smgr` | SO to `CUS-A`: 60 @ 20.00 = 1,200 + 120 tax = 1,320.00. Confirm. | Reserved 60; available 40. |
 | 14.5 | `ship` | Ship 60. | On hand **40**. |
 | 14.6 | `fin_ar` | Invoice, post, receive 1,320.00. | AR balance 0. |
