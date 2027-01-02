@@ -56,7 +56,6 @@
                         <td class="text-end">
                             @if (canManage)
                             {
-                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn-sm btn-ghost-primary" aria-label="@L["Edit {0}", w.Code]"><i class="ti ti-pencil me-1" aria-hidden="true"></i>@L["Edit"]</a>
                                 @if (used)
                                 {
                                     <span class="btn btn-sm btn-ghost-secondary disabled" title="@L["Has stock history: deactivate instead"]"><i class="ti ti-lock me-1" aria-hidden="true"></i>@L["Delete"]<span class="visually-hidden"> - @L["Has stock history: deactivate instead"]</span></span>

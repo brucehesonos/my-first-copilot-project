@@ -40,7 +40,6 @@
                     <td><partial name="_StatusBadges" model="u" /></td>
                     <td>@if (u.LastSignInAt is { } t) { @t.ToLocalTime().ToString("yyyy-MM-dd HH:mm") } else { <span class="text-secondary">@L["Never"]</span> }</td>
                     <td class="text-end">
-                        <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-ghost-primary"><i class="ti ti-pencil me-1"                         aria-hidden="true"></i>@L["Edit"]</a>
                                                 <a asp-action="ResetPassword" asp-route-id="@u.Id" class="btn btn-sm btn-ghost-secondary"><i class="ti ti-key me-1" aria-hidden="true"></i>@L["Reset password"]</a>
                         @if (u.IsLocked)
                         {
