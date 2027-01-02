@@ -42,7 +42,8 @@
                             else
                             {
                                 if (r.InvoiceId != null) { <input type="hidden" name="Lines[@n].SupplierInvoiceId" value="@r.InvoiceId" /> } else { <input type="hidden" name="Lines[@n].DebitNoteId" value="@r.DebitNoteId" /> }
-                                <input name="Lines[@n].Amount" value="@(f.Lines.FirstOrDefault(x => x.SupplierInvoiceId == r.InvoiceId && x.DebitNoteId == r.DebitNoteId)?.Amount.ToString("0.##") ?? "0")" inputmode="decimal" class="form-control" aria-label="@L["Amount for {0}", r.Number]" />
+                                <input name="Lines[@n].Amount" value="@(f.Lines.FirstOrDefault(x => x.SupplierInvoiceId == r.InvoiceId && x.DebitNoteId == r.DebitNoteId)?.Amount.ToString("0.##") ?? "0")" inputmode="decimal" class="form-control pay-amount" data-open="@r.Open.ToString("0.##")" aria-label="@L["Amount for {0}", r.Number]" />
+                                <button type="button" class="btn btn-sm btn-link px-0 pay-full">@L["Pay full"]</button>
                                 n++;
                             }
                         </td>
@@ -50,8 +51,19 @@
                 }
                 @if (Model.Rows.Count == 0) { <tr><td colspan="5" class="text-center text-secondary                 py-4">@L["No open invoices for this supplier."]</td></tr> }
                 </tbody>
+            <tfoot><tr><th colspan="4" class="text-end">@L["Payment total"]</th><th id="pay-total" class="text-end">0.00</th></tr></tfoot>
             </table></div>
                             <p class="text-secondary small mb-0">@L["Enter the amount to pay against each invoice. Amounts on debit notes are deducted from the payment."]</p>
+            <p class="text-secondary small mb-0">@L["There is no separate total field: the payment total is the sum of the amounts you enter against the invoices above."]</p>
+            <script>
+            (function () {
+                var inputs = document.querySelectorAll(".pay-amount"), total = document.getElementById("pay-total");
+                function sum() { var t = 0; inputs.forEach(function (i) { var v = parseFloat(i.value.replace(",", "")); if (!isNaN(v)) t += v; }); total.textContent = t.toFixed(2); }
+                inputs.forEach(function (i) { i.addEventListener("input", sum); });
+                document.querySelectorAll(".pay-full").forEach(function (b) { b.addEventListener("click", function () { var i = b.parentNode.querySelector(".pay-amount"); i.value = i.dataset.open; sum(); }); });
+                sum();
+            })();
+            </script>
         }
     </div>
     <div class="card-footer d-flex gap-2">

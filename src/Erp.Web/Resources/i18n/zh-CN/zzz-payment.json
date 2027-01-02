@@ -1,0 +1,5 @@
+{
+  "Pay full": "全额支付",
+  "Payment total": "付款合计",
+  "There is no separate total field: the payment total is the sum of the amounts you enter against the invoices above.": "没有单独的合计字段：付款合计等于您在上方各发票中填写的金额之和。"
+}

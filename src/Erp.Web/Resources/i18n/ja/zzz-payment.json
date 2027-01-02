@@ -1,0 +1,5 @@
+{
+  "Pay full": "全額支払",
+  "Payment total": "支払合計",
+  "There is no separate total field: the payment total is the sum of the amounts you enter against the invoices above.": "合計欄はありません。支払合計は、上の各請求書に入力した金額の合計です。"
+}
