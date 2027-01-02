@@ -25,7 +25,7 @@ public class WarehouseEditViewModel
 [HasPermission(Permissions.InventoryView)]
 public class WarehousesController(ErpDbContext db) : Controller
 {
-    private const int PageSize = 10;
+    private int PageSize => Paging.Size(Request);
 
     public async Task<IActionResult> Index(string? search, int page = 1)
     {

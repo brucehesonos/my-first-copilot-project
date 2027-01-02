@@ -51,7 +51,9 @@
     </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/tabler/js/tabler.min.js" asp-append-version="true"></script>
+    <script>window.KX = { columns: @Json.Serialize(L["Columns"].ToString()), resetColumns: @Json.Serialize(L["Reset columns"].ToString()) };</script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/grid.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -47,7 +47,7 @@ public class StockOnHandModel
 [HasPermission(Permissions.InventoryView)]
 public class StockOnHandController(ErpDbContext db, IUserContext user) : Controller
 {
-    private const int PageSize = 10;
+    private int PageSize => Paging.Size(Request);
 
     public async Task<IActionResult> Index(string? search, int? warehouseId, int? locationId, int? categoryId, string? tracking, bool expanded = false, string tab = "stock", int page = 1)
     {

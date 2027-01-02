@@ -13,7 +13,7 @@ namespace Erp.Web.Controllers;
 public class UsersController(UserManager<ApplicationUser> users, RoleManager<ApplicationRole> roles, ErpDbContext db,
     ILogger<UsersController> logger) : Controller
 {
-    private const int PageSize = 10;
+    private int PageSize => Paging.Size(Request);
     private const string LastAdminMessage = "The last active Administrator cannot be deactivated or lose the Administrator role.";
 
     public async Task<IActionResult> Index(string? search, int page = 1)

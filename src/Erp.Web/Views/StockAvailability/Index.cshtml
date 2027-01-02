@@ -9,7 +9,7 @@
         <div><label class="form-label" for="warehouseId">@L["Warehouse"]</label><select id="warehouseId" name="warehouseId" class="form-select" asp-items="Model.Warehouses"><option value="">@L["All warehouses"]</option></select></div>
         <button class="btn btn-primary">@L["Show"]</button>
 </div></form>
-<div class="card"><div class="table-responsive"><table data-paginate class="table card-table table-vcenter">
+<div class="card"><div class="table-responsive"><table data-grid class="table card-table table-vcenter">
         <caption class="visually-hidden">@L["Stock availability"]</caption>
         <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Warehouse"]</th><th scope="col" class="text-end">@L["On hand"]</th><th scope="col" class="text-end">@L["Blocked/expired"]</th><th scope="col" class="text-end">@L["Reserved"]</th><th scope="col" class="text-end">@L["Available"]</th></tr></thead>
     <tbody>

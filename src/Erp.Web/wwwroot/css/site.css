@@ -1,4 +1,4 @@
-:root,
+﻿:root,
 [data-bs-theme=light] {
   --tblr-primary: #206bc4;
   --tblr-primary-rgb: 32, 107, 196;
@@ -45,4 +45,7 @@ span.field-validation-error,
 /* No scrollbars on tables: content wraps instead */
 .table-responsive { overflow: visible; }
 .table.text-nowrap, .table .text-nowrap { white-space: normal !important; }
-.table td.text-end, .table td.w-1 { white-space: nowrap; }
+
+.grid-col-hidden { display: none !important; }
+th.grid-sortable { cursor: pointer; user-select: none; }
+th.grid-sortable:hover { color: var(--tblr-primary); }

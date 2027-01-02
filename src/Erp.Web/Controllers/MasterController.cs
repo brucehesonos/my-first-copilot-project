@@ -22,7 +22,7 @@ public class CrudIndexViewModel
 [HasPermission(Permissions.MasterDataView)]
 public abstract class MasterController<T>(ErpDbContext db) : Controller where T : MasterEntity, new()
 {
-    private const int PageSize = 10;
+    private int PageSize => Paging.Size(Request);
     private static readonly HashSet<string> ProtectedProperties =
         [nameof(BaseEntity.Id), nameof(BaseEntity.CreatedAt), nameof(BaseEntity.CreatedBy),
          nameof(BaseEntity.UpdatedAt), nameof(BaseEntity.UpdatedBy), nameof(BaseEntity.IsDeleted),

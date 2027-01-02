@@ -55,7 +55,7 @@
     else
     {
         <div class="table-responsive">
-            <table class="table card-table table-vcenter table-hover text-nowrap">
+            <table data-grid data-lock="2" class="table card-table table-vcenter table-hover text-nowrap">
                 <caption class="visually-hidden">@L.Translate(ViewData["Title"] as string)</caption>
                 <thead><tr>
                     @foreach (var p in props) {                     <th scope="col">@L[Label(p)]</th> }

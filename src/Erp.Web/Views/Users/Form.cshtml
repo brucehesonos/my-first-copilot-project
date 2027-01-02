@@ -34,11 +34,12 @@
     </div>
 }
 
-<form method="post" class="card col-md-8 col-lg-6">
+<form method="post" class="card col-lg-10 col-xl-8">
     <div class="card-body">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
         <input type="hidden" asp-for="ConcurrencyStamp" />
-        <div class="mb-3">
+        <div class="row">
+        <div class="mb-3 col-md-6">
             <label asp-for="UserName" class="form-label required">@L["Username"]</label>
             @if (isEdit)
             {
@@ -51,30 +52,31 @@
             <div class="form-hint">@L["Cannot be changed after the user is created."]</div>
             <span asp-validation-for="UserName" class="invalid-feedback d-block"></span>
         </div>
-        <div class="mb-3">
+        <div class="mb-3 col-md-6">
             <label asp-for="FullName" class="form-label required">@L["Full name"]</label>
             <input asp-for="FullName" class="form-control" autocomplete="off" aria-required="true" autofocus="@isEdit" />
             <span asp-validation-for="FullName" class="invalid-feedback d-block"></span>
         </div>
-        <div class="mb-3">
+        <div class="mb-3 col-md-6">
             <label asp-for="Email" class="form-label required">@L["Email"]</label>
             <input asp-for="Email" type="email" class="form-control" autocomplete="off" aria-required="true" />
             <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
         </div>
         @if (!isEdit)
         {
-            <div class="mb-3">
+            <div class="mb-3 col-md-6">
                 <label asp-for="Password" class="form-label required">@L["Initial password"]</label>
                 <input asp-for="Password" class="form-control" autocomplete="new-password" aria-required="true" aria-describedby="pwd-help" />
                 <div id="pwd-help" class="form-hint"><partial name="_PasswordPolicyHelp" /> @L["The user must change it at first sign-in."]</div>
                 <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
             </div>
-            <div class="mb-3">
+            <div class="mb-3 col-md-6">
                 <label asp-for="ConfirmPassword" class="form-label required">@L["Confirm password"]</label>
                 <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" />
                 <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
             </div>
         }
+                </div>
         <fieldset class="mb-3">
             <legend class="form-label required">@L["Roles"]</legend>
             @foreach (var r in Model.Roles)

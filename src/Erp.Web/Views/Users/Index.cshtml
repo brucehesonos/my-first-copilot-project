@@ -1,4 +1,4 @@
-@model UsersIndexViewModel
+﻿@model UsersIndexViewModel
 @{ ViewData["Title"] = "Users"; }
 
 <div class="page-header d-print-none">
@@ -23,7 +23,7 @@
         </form>
     </div>
     <div class="table-responsive">
-        <table class="table card-table table-vcenter table-hover text-nowrap">
+        <table data-grid class="table card-table table-vcenter table-hover text-nowrap">
             <caption class="visually-hidden">@L["Users"]</caption>
             <thead><tr>
                 <th scope="col">@L["Username"]</th><th scope="col">@L["Full name"]</th><th scope="col">@L["Email"]</th><th scope="col">@L["Roles"]</th>

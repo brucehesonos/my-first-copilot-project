@@ -21,12 +21,12 @@
 @if (Model.ShowCost && Model.Tab == "valuation")
 {
     <div class="row row-cards mb-3">
-        <div class="col-md-6"><div class="card"><div class="table-responsive"><table data-paginate class="table card-table">
+        <div class="col-md-6"><div class="card"><div class="table-responsive"><table data-grid class="table card-table">
             <caption class="visually-hidden">@L["Valuation by warehouse"]</caption>
                         <thead><tr><th scope="col">@L["Warehouse"]</th><th scope="col" class="text-end">@L["Value"]</th></tr></thead>
             <tbody>@foreach (var g in Model.ByWarehouse) { <tr><td>@g.Name</td><td class="text-end">@g.Value.ToString("N2")</td></tr> }</tbody>
         </table></div></div></div>
-        <div class="col-md-6"><div class="card"><div class="table-responsive"><table data-paginate class="table card-table">
+        <div class="col-md-6"><div class="card"><div class="table-responsive"><table data-grid class="table card-table">
             <caption class="visually-hidden">@L["Valuation by category"]</caption>
                         <thead><tr><th scope="col">@L["Category"]</th><th scope="col" class="text-end">@L["Value"]</th></tr></thead>
             <tbody>@foreach (var g in Model.ByCategory) { <tr><td>@g.Name</td><td class="text-end">@g.Value.ToString("N2")</td></tr> }</tbody>
@@ -65,7 +65,7 @@
     }
     else if (Model.Expanded)
     {
-        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+        <div class="table-responsive"><table data-grid class="table card-table table-vcenter text-nowrap">
             <caption class="visually-hidden">@L["Stock on hand by location and lot"]</caption>
                         <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Expiry"]</th><th scope="col">@L["Status"]</th><th scope="col" class="text-end">@L["Quantity"]</th>
                             @if (Model.ShowCost) { <th scope="col" class="text-end">@L["Average cost"]</th><th scope="col" class="text-end">@L["Value"]</th> }</tr></thead>
@@ -81,7 +81,7 @@
     }
     else
     {
-        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+        <div class="table-responsive"><table data-grid class="table card-table table-vcenter text-nowrap">
             <caption class="visually-hidden">@L["Stock on hand by item"]</caption>
                         <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Unit"]</th><th scope="col" class="text-end">@L["On hand"]</th><th scope="col" class="text-end">@L["Blocked or expired"]</th>
                             @if (Model.ShowCost) { <th scope="col" class="text-end">@L["Average cost"]</th><th scope="col" class="text-end">@L["Value"]</th> }</tr></thead>

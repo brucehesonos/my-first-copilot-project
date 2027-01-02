@@ -33,7 +33,7 @@ public class LedgerModel
 [HasPermission(Permissions.InventoryView)]
 public class StockLedgerController(ErpDbContext db, IUserContext user) : Controller
 {
-    private const int PageSize = 10;
+    private int PageSize => Paging.Size(Request);
 
     public async Task<IActionResult> Index(int? itemId, int? warehouseId, DateOnly? from, DateOnly? to, int page = 1)
     {

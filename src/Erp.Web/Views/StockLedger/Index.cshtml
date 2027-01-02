@@ -1,4 +1,4 @@
-@model LedgerModel
+﻿@model LedgerModel
 @{ ViewData["Title"] = "Stock ledger"; }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
@@ -32,7 +32,7 @@
     }
     else
     {
-        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+        <div class="table-responsive"><table data-grid class="table card-table table-vcenter text-nowrap">
             <caption class="visually-hidden">@L["Stock ledger"]</caption>
                         <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["Document"]</th><th scope="col">@L["Item"]</th><th scope="col">@L["Location"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Serial"]</th><th scope="col" class="text-end">@L["Quantity"]</th>
                             @if (Model.ItemId != null) { <th scope="col" class="text-end">@L["Balance"]</th> }
