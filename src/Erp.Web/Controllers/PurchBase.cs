@@ -1,4 +1,4 @@
-using Erp.Domain.Purchasing;
+﻿using Erp.Domain.Purchasing;
 using Erp.Infrastructure.Purchasing;
 using Erp.Web.Security;
 using Erp.Web.Services;
@@ -62,7 +62,7 @@ public class HistoryModel
 /// <summary>Shared helpers for the purchasing and payables controllers.</summary>
 public abstract class PurchBaseController(ErpDbContext db, IUserContext ctx) : Controller
 {
-    protected const int PageSize = 20;
+    protected const int PageSize = 10;
     protected ErpDbContext Db => db;
     protected IUserContext Ctx => ctx;
     protected bool Amounts => ctx.CanSeePurchaseAmounts;

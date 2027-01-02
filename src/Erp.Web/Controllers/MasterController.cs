@@ -1,4 +1,4 @@
-using Erp.Domain.Common;
+﻿using Erp.Domain.Common;
 using Erp.Domain.Security;
 using Erp.Web.Security;
 using Erp.Infrastructure.Persistence;
@@ -22,7 +22,7 @@ public class CrudIndexViewModel
 [HasPermission(Permissions.MasterDataView)]
 public abstract class MasterController<T>(ErpDbContext db) : Controller where T : MasterEntity, new()
 {
-    private const int PageSize = 20;
+    private const int PageSize = 10;
     private static readonly HashSet<string> ProtectedProperties =
         [nameof(BaseEntity.Id), nameof(BaseEntity.CreatedAt), nameof(BaseEntity.CreatedBy),
          nameof(BaseEntity.UpdatedAt), nameof(BaseEntity.UpdatedBy), nameof(BaseEntity.IsDeleted),

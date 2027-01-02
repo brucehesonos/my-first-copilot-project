@@ -1,4 +1,4 @@
-@model TraceModel
+﻿@model TraceModel
 @{ ViewData["Title"] = "Traceability"; }
 <div class="page-header d-print-none">
     <div class="page-pretitle">@L["Inventory"]</div><h1 class="page-title">@L["Traceability"]</h1>
@@ -40,7 +40,7 @@
                 </form>
             }
         </div>
-        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+        <div class="table-responsive"><table data-paginate class="table card-table table-vcenter text-nowrap">
             <caption class="visually-hidden">@L["Movement history"]</caption>
                         <thead><tr><th scope="col">@L["Date"]</th><th scope="col">@L["Document"]</th><th scope="col">@L["Type"]</th><th scope="col">@L["Location"]</th><th scope="col" class="text-end">@L["Quantity"]</th></tr></thead>
             <tbody>

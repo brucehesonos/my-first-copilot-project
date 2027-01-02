@@ -1,4 +1,4 @@
-using Erp.Domain.Inventory;
+﻿using Erp.Domain.Inventory;
 using Erp.Domain.Security;
 using Erp.Infrastructure.Inventory;
 using Erp.Infrastructure.Persistence;
@@ -33,7 +33,7 @@ public class LedgerModel
 [HasPermission(Permissions.InventoryView)]
 public class StockLedgerController(ErpDbContext db, IUserContext user) : Controller
 {
-    private const int PageSize = 100;
+    private const int PageSize = 10;
 
     public async Task<IActionResult> Index(int? itemId, int? warehouseId, DateOnly? from, DateOnly? to, int page = 1)
     {

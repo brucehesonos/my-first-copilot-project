@@ -1,4 +1,4 @@
-using Erp.Domain.Inventory;
+﻿using Erp.Domain.Inventory;
 using Erp.Domain.Security;
 using Erp.Infrastructure.Inventory;
 using Erp.Infrastructure.Persistence;
@@ -84,7 +84,7 @@ public class StockDocumentListModel
 [HasPermission(Permissions.InventoryView)]
 public abstract class StockDocumentsController(ErpDbContext db, StockService stock, IUserContext user) : Controller
 {
-    private const int PageSize = 20;
+    private const int PageSize = 10;
 
     protected abstract StockDocumentType[] Types { get; }
     protected abstract string Title { get; }

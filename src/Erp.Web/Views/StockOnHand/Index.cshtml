@@ -1,4 +1,4 @@
-@model StockOnHandModel
+﻿@model StockOnHandModel
 @{
     ViewData["Title"] = "Stock on hand";
     var qs = new Dictionary<string, string?> { ["search"] = Model.Search, ["warehouseId"] = Model.WarehouseId?.ToString(), ["locationId"] = Model.LocationId?.ToString(), ["categoryId"] = Model.CategoryId?.ToString(), ["tracking"] = Model.Tracking, ["expanded"] = Model.Expanded.ToString().ToLowerInvariant() };
@@ -21,12 +21,12 @@
 @if (Model.ShowCost && Model.Tab == "valuation")
 {
     <div class="row row-cards mb-3">
-        <div class="col-md-6"><div class="card"><div class="table-responsive"><table class="table card-table">
+        <div class="col-md-6"><div class="card"><div class="table-responsive"><table data-paginate class="table card-table">
             <caption class="visually-hidden">@L["Valuation by warehouse"]</caption>
                         <thead><tr><th scope="col">@L["Warehouse"]</th><th scope="col" class="text-end">@L["Value"]</th></tr></thead>
             <tbody>@foreach (var g in Model.ByWarehouse) { <tr><td>@g.Name</td><td class="text-end">@g.Value.ToString("N2")</td></tr> }</tbody>
         </table></div></div></div>
-        <div class="col-md-6"><div class="card"><div class="table-responsive"><table class="table card-table">
+        <div class="col-md-6"><div class="card"><div class="table-responsive"><table data-paginate class="table card-table">
             <caption class="visually-hidden">@L["Valuation by category"]</caption>
                         <thead><tr><th scope="col">@L["Category"]</th><th scope="col" class="text-end">@L["Value"]</th></tr></thead>
             <tbody>@foreach (var g in Model.ByCategory) { <tr><td>@g.Name</td><td class="text-end">@g.Value.ToString("N2")</td></tr> }</tbody>

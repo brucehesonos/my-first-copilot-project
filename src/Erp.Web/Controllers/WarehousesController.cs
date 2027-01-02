@@ -1,4 +1,4 @@
-using Erp.Domain.Inventory;
+﻿using Erp.Domain.Inventory;
 using Erp.Domain.Security;
 using Erp.Infrastructure.Persistence;
 using Erp.Web.Security;
@@ -25,7 +25,7 @@ public class WarehouseEditViewModel
 [HasPermission(Permissions.InventoryView)]
 public class WarehousesController(ErpDbContext db) : Controller
 {
-    private const int PageSize = 20;
+    private const int PageSize = 10;
 
     public async Task<IActionResult> Index(string? search, int page = 1)
     {

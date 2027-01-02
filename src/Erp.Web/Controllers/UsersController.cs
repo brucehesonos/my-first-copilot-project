@@ -1,4 +1,4 @@
-using Erp.Domain.Security;
+﻿using Erp.Domain.Security;
 using Erp.Infrastructure.Identity;
 using Erp.Infrastructure.Persistence;
 using Erp.Web.Models.Identity;
@@ -13,7 +13,7 @@ namespace Erp.Web.Controllers;
 public class UsersController(UserManager<ApplicationUser> users, RoleManager<ApplicationRole> roles, ErpDbContext db,
     ILogger<UsersController> logger) : Controller
 {
-    private const int PageSize = 20;
+    private const int PageSize = 10;
     private const string LastAdminMessage = "The last active Administrator cannot be deactivated or lose the Administrator role.";
 
     public async Task<IActionResult> Index(string? search, int page = 1)

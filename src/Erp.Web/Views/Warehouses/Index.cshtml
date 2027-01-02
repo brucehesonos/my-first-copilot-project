@@ -1,4 +1,4 @@
-@model WarehouseListViewModel
+﻿@model WarehouseListViewModel
 @{
     ViewData["Title"] = "Warehouses";
     var canManage = Ctx.Has(Permissions.InventoryManage);
@@ -56,15 +56,15 @@
                         <td class="text-end">
                             @if (canManage)
                             {
-                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn-sm btn-ghost-primary" aria-label="@L["Edit {0}", w.Code]"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn-sm btn-ghost-primary" aria-label="@L["Edit {0}", w.Code]"><i class="ti ti-pencil me-1" aria-hidden="true"></i>@L["Edit"]</a>
                                 @if (used)
                                 {
-                                    <span class="btn btn-sm btn-ghost-secondary disabled" title="@L["Has stock history: deactivate instead"]"><i class="ti ti-lock" aria-hidden="true"></i><span class="visually-hidden">@L["Has stock history: deactivate instead"]</span></span>
+                                    <span class="btn btn-sm btn-ghost-secondary disabled" title="@L["Has stock history: deactivate instead"]"><i class="ti ti-lock me-1" aria-hidden="true"></i>@L["Delete"]<span class="visually-hidden"> - @L["Has stock history: deactivate instead"]</span></span>
                                 }
                                 else
                                 {
                                     <form method="post" asp-action="Delete" asp-route-id="@w.Id" class="d-inline"                                     onsubmit="return confirm(@Json.Serialize(L["Delete warehouse {0}?", w.Code]).ToString());">
-                                                                            <button class="btn btn-sm btn-ghost-danger" aria-label="@L["Delete {0}", w.Code]"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                                                                            <button class="btn btn-sm btn-ghost-danger" aria-label="@L["Delete {0}", w.Code]"><i class="ti ti-trash me-1" aria-hidden="true"></i>@L["Delete"]</button>
                                     </form>
                                 }
                             }
