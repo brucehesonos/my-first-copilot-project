@@ -1,4 +1,4 @@
-@model RctForm
+﻿@model RctForm
 @{
     var f = Model.Form;
     ViewData["Title"] = f.Id == null ? "New receipt" : "Edit draft receipt";
@@ -23,7 +23,7 @@
 <div class="card mb-3"><div class="card-body row g-3">
     <div class="col-md-3"><label class="form-label" for="Date">@L["Date"]</label><input id="Date" name="Date" type="date" class="form-control" value="@f.Date?.ToString("yyyy-MM-dd")" /></div>
     <div class="col-md-3"><label class="form-label" for="Method">@L["Method"]</label><select id="Method" name="Method" class="form-select" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select></div>
-    <div class="col-md-3"><label class="form-label" for="Reference">@L["Reference"]</label><input id="Reference" name="Reference" class="form-control" maxlength="60" value="@f.Reference" /></div>
+    <div class="col-md-3"><label class="form-label" for="Reference">@L["Reference"]</label><input id="Reference" name="Reference" class="form-control" maxlength="60" value="@f.Reference" aria-describedby="ReferenceHint" /><div id="ReferenceHint" class="form-hint">@L["Required for cheques and bank transfers: cheque number or bank transaction reference."]</div></div>
     <div class="col-md-3"><label class="form-label" for="Amount">@L["Amount"]</label><input id="Amount" name="Amount" type="number" step="0.01" class="form-control" value="@f.Amount" /></div>
     <div class="col-12"><label class="form-label" for="Note">@L["Note"]</label><input id="Note" name="Note" class="form-control" value="@f.Note" /></div>
 </div></div>

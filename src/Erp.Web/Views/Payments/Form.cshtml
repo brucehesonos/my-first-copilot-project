@@ -1,4 +1,4 @@
-@model PayPage
+﻿@model PayPage
 @{
     var f = Model.Form;
     ViewData["Title"] = "New payment";
@@ -22,7 +22,7 @@
                 <select id="Method" name="Method" class="form-select">
                 @foreach (var m in Enum.GetValues<PaymentMethod>()) { <option value="@((int)m)" selected="@(m == f.Method)"                >@L.Enum(m)</option> }</select></div>
                             <div class="col-md-3"><label class="form-label" for="Reference">@L["Reference"]</label>
-                <input id="Reference" name="Reference" value="@f.Reference" maxlength="50" class="form-control" /></div>
+                <input id="Reference" name="Reference" value="@f.Reference" maxlength="50" class="form-control" aria-describedby="ReferenceHint" /><div id="ReferenceHint" class="form-hint">@L["Required for cheques and bank transfers: cheque number or bank transaction reference."]</div></div>
             <div class="col-12"><label class="form-label" for="Note">@L["Note"]</label>
                 <input id="Note" name="Note" value="@f.Note" maxlength="250" class="form-control" /></div>
         </div>
