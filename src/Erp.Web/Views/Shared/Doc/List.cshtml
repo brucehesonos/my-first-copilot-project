@@ -1,4 +1,4 @@
-@model DocListModel
+﻿@model DocListModel
 @{
     ViewData["Title"] = Model.Data.Title;
     var d = Model.Data;
@@ -67,7 +67,7 @@
     else
     {
         <div class="table-responsive">
-            <table class="table card-table table-vcenter table-hover text-nowrap">
+            <table data-grid class="table card-table table-vcenter table-hover text-nowrap">
                 <caption class="visually-hidden">@L.Translate(Model.Data.Title)</caption>
                 <thead><tr>
                                     @for (var c = 0; c < d.Headers.Length; c++) { <th scope="col" class="@(d.AmountColumns.Contains(c) ? "text-end" : "")">@L.Translate(d.Headers[c])</th> }

@@ -1,9 +1,11 @@
-@using Erp.Domain.Common
+﻿@using Erp.Domain.Common
 @model BaseEntity
 @{
     var lookups = ViewData["Lookups"] as Dictionary<string, List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>>;
     var props = ViewData.ModelMetadata.Properties
-        .Where(p => p.ShowForEdit && !typeof(BaseEntity).IsAssignableFrom(p.ModelType)).ToList();
+        .Where(p => p.ShowForEdit && !typeof(BaseEntity).IsAssignableFrom(p.ModelType))
+        .OrderBy(p => p.PropertyName == "Code" ? 0 : p.PropertyName == "Name" ? 1 : 2).ToList();
+    var twoCol = props.Count > 6;
 }
 
 <div class="page-header d-print-none">
@@ -15,17 +17,18 @@
     </div>
 </div>
 
-<form method="post" class="card col-md-8 col-lg-6">
+<form method="post" class="card @(twoCol ? "col-lg-10 col-xl-8" : "col-md-8 col-lg-6")">
     <div class="card-body">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
         @if (Model.RowVersion is not null)
         {
             <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
         }
+        <div class="@(twoCol ? "row" : null)">
         @foreach (var p in props)
         {
             var name = p.PropertyName!;
-            <div class="mb-3">
+            <div class="mb-3 @(twoCol ? "col-md-6" : null)">
                 @if (p.ModelType == typeof(bool))
                 {
                     <label class="form-check form-switch">
@@ -54,6 +57,7 @@
                 @Html.ValidationMessage(name, "", new { @class = "invalid-feedback d-block" })
             </div>
         }
+        </div>
     </div>
     <div class="card-footer text-end">
         <a asp-action="Index" class="        btn btn-link">@L["Cancel"]</a>

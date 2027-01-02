@@ -1,4 +1,4 @@
-@model StockDocumentListModel
+﻿@model StockDocumentListModel
 @{
     ViewData["Title"] = Model.Title;
     var canManage = Ctx.Has(Permissions.InventoryManage);
@@ -56,7 +56,7 @@
     else
     {
         <div class="table-responsive">
-            <table class="table card-table table-vcenter table-hover text-nowrap">
+            <table data-grid class="table card-table table-vcenter table-hover text-nowrap">
                                 <caption class="visually-hidden">@L.Translate(Model.Title)</caption>
                                 <thead><tr><th scope="col">@L["Number"]</th><th scope="col">@L["Date"]</th><th scope="col">@L["Warehouse"]</th><th scope="col">@L["Reference"]</th><th scope="col">@L["Lines"]</th><th scope="col">@L["Status"]</th></tr></thead>
                 <tbody>

@@ -1,4 +1,4 @@
-using Erp.Domain.Purchasing;
+﻿using Erp.Domain.Purchasing;
 using Erp.Infrastructure.Purchasing;
 using Erp.Web.Security;
 using Erp.Web.Services;
@@ -62,7 +62,7 @@ public class HistoryModel
 /// <summary>Shared helpers for the purchasing and payables controllers.</summary>
 public abstract class PurchBaseController(ErpDbContext db, IUserContext ctx) : Controller
 {
-    protected const int PageSize = 20;
+    protected int PageSize => Paging.Size(Request);
     protected ErpDbContext Db => db;
     protected IUserContext Ctx => ctx;
     protected bool Amounts => ctx.CanSeePurchaseAmounts;
@@ -102,7 +102,7 @@ public abstract class PurchBaseController(ErpDbContext db, IUserContext ctx) : C
 
     protected IActionResult ReportView(ReportPageModel m) => View("~/Views/Shared/Doc/Report.cshtml", m);
 
-    protected static int TotalPagesFor(int total) => Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
+    protected int TotalPagesFor(int total) => Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
 
     protected static string Pretty(Enum e) =>
         e.GetType().GetField(e.ToString())?.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.DisplayAttribute), false)

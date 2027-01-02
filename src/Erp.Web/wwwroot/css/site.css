@@ -1,4 +1,4 @@
-:root,
+﻿:root,
 [data-bs-theme=light] {
   --tblr-primary: #206bc4;
   --tblr-primary-rgb: 32, 107, 196;
@@ -41,3 +41,11 @@ span.field-validation-error,
 .auth-body .auth-brand .navbar-brand { display: inline-flex; align-items: center; }
 .auth-body .auth-brand .brand-mark { margin-right: .8rem; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 .auth-body .auth-brand .brand-name { font-size: 2.4rem; }
+
+/* No scrollbars on tables: content wraps instead */
+.table-responsive { overflow: visible; }
+.table.text-nowrap, .table .text-nowrap { white-space: normal !important; }
+
+.grid-col-hidden { display: none !important; }
+th.grid-sortable { cursor: pointer; user-select: none; }
+th.grid-sortable:hover { color: var(--tblr-primary); }

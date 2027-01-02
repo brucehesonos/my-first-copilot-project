@@ -1,4 +1,4 @@
-@using System.Reflection
+﻿@using System.Reflection
 @using System.ComponentModel.DataAnnotations
 @using Erp.Domain.Common
 @using Erp.Web.Controllers
@@ -9,7 +9,10 @@
     var lookups = ViewData["Lookups"] as Dictionary<string, List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>>;
     var props = Model.EntityType.GetProperties()
         .Where(p => !typeof(BaseEntity).IsAssignableFrom(p.PropertyType) && p.PropertyType != typeof(byte[])
-                    && p.GetCustomAttribute<ScaffoldColumnAttribute>()?.Scaffold != false).ToList();
+                    && p.GetCustomAttribute<ScaffoldColumnAttribute>()?.Scaffold != false)
+        .Where(p => !(Model.EntityType == typeof(Erp.Domain.MasterData.Item) && p.Name == "Barcode")
+                    && !(typeof(Erp.Domain.MasterData.BusinessPartner).IsAssignableFrom(Model.EntityType) && p.Name is "Email" or "Phone" or "Address" or "TaxNumber"))
+        .OrderBy(p => p.Name == "Code" ? 0 : p.Name == "Name" ? 1 : 2).ToList();
     var canManage = Ctx.Has(Permissions.MasterDataManage);
     string Label(PropertyInfo p) => p.GetCustomAttribute<DisplayAttribute>()?.Name ?? p.Name;
 }
@@ -52,7 +55,7 @@
     else
     {
         <div class="table-responsive">
-            <table class="table card-table table-vcenter table-hover text-nowrap">
+            <table data-grid data-lock="2" class="table card-table table-vcenter table-hover text-nowrap">
                 <caption class="visually-hidden">@L.Translate(ViewData["Title"] as string)</caption>
                 <thead><tr>
                     @foreach (var p in props) {                     <th scope="col">@L[Label(p)]</th> }

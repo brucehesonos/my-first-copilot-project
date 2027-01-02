@@ -1,4 +1,4 @@
-(function ($) {
+﻿(function ($) {
     // Sidebar accordion: opening one group closes the others.
     document.addEventListener("show.bs.collapse", function (e) {
         var open = e.target;

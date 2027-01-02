@@ -1,4 +1,4 @@
-@model ExpiryModel
+﻿@model ExpiryModel
 @{ ViewData["Title"] = "Expiry report"; }
 <div class="page-header d-print-none">
     <div class="row align-items-center">
@@ -20,7 +20,7 @@
     }
     else
     {
-        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+        <div class="table-responsive"><table data-grid class="table card-table table-vcenter text-nowrap">
             <caption class="visually-hidden">@L["Expiring lots"]</caption>
                         <thead><tr><th scope="col">@L["Item"]</th><th scope="col">@L["Lot"]</th><th scope="col">@L["Expiry"]</th><th scope="col" class="text-end">@L["Days left"]</th><th scope="col">@L["Status"]</th><th scope="col" class="text-end">@L["Quantity"]</th><th scope="col">@L["Locations"]</th></tr></thead>
             <tbody>

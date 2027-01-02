@@ -1,4 +1,4 @@
-@model CountListModel
+﻿@model CountListModel
 @{ ViewData["Title"] = "Stock counts"; var canManage = Ctx.Has(Permissions.InventoryManage); }
 <div class="page-header d-print-none"><div class="page-pretitle">@L["Inventory"]</div><h1 class="page-title">@L["Stock counts"]</h1></div>
 <partial name="_Flash" />
@@ -21,7 +21,7 @@
     }
     else
     {
-        <div class="table-responsive"><table class="table card-table table-vcenter text-nowrap">
+        <div class="table-responsive"><table data-grid class="table card-table table-vcenter text-nowrap">
             <caption class="visually-hidden">@L["Stock counts"]</caption>
                         <thead><tr><th scope="col">@L["Number"]</th><th scope="col">@L["Warehouse"]</th><th scope="col">@L["Started"]</th><th scope="col">@L["Status"]</th></tr></thead>
             <tbody>
